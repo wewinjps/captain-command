@@ -129,22 +129,83 @@
     return list.length ? list[0] : null;
   }
 
+  /* ── 첫 가입 1회 반값(50%) ────────────────────────────────
+   * Gumroad Offer Code WELCOME50. 아직 유료 활성키를 한 번도 쓰지 않은 첫 가입·체험자에게만
+   * 반값을 보여주고, 결제 버튼은 실제 50% 할인 링크로 보낸다. 한 번 결제(활성키 등록)하면
+   * firstDealUsed 플래그가 켜져 이후에는 정가만 보인다.
+   */
+  function dealKey() { return (C.storage && C.storage.firstDeal) || "cpt.firstdeal.v1"; }
+
+  function dealUsed() {
+    try { if (localStorage.getItem(dealKey()) === "used") return true; } catch (e) {}
+    try { return !!CR.get().paid; } catch (e) { return false; }
+  }
+
+  function dealEligible() {
+    var D = C.firstDeal;
+    if (!D || !D.enabled || !D.code) return false;
+    if (adminOn()) return false;   // 대표님(관리자) 화면에는 이벤트를 띄우지 않는다
+    return !dealUsed();
+  }
+
+  function markDealUsed() {
+    try { localStorage.setItem(dealKey(), "used"); } catch (e) {}
+  }
+
+  function dealPriceText(item) {
+    var D = C.firstDeal || {}, map = (D.price || {})[item.id];
+    if (!map) return "";
+    var cur = currencyFor(I.lang);
+    return map[cur] || map.USD || "";
+  }
+
+  /* 할인 링크 — gumroad 상품 주소는 뒤에 /코드 를 붙이면 그 코드가 자동 적용된다 */
+  function dealUrl(url) {
+    var D = C.firstDeal || {};
+    if (!url || !D.code) return url;
+    if (D.urlStyle && D.urlStyle.gumroad === "path" && /gumroad\.com\/l\//.test(url)) {
+      return url.replace(/\/+$/, "") + "/" + encodeURIComponent(D.code);
+    }
+    return url;
+  }
+
+  /* 가격표·결제 모달의 이벤트 배너를 상태에 맞춰 켜고 끈다 */
+  function paintDeal() {
+    var on = dealEligible();
+    var code = (C.firstDeal || {}).code || "";
+    var ids = ["dealBanner", "creditDeal", "lockDeal"];
+    ids.forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (!on) { el.hidden = true; return; }
+      el.hidden = false;
+      var txt = t(id === "dealBanner" ? "dealBanner" : "dealModal", { c: code });
+      var span = el.querySelector("[data-deal-text]");
+      if (span) span.textContent = txt; else el.textContent = txt;
+    });
+  }
+
   function priceCard(item, monthly) {
     var cur = currencyFor(I.lang);
     var price = (item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd);
+    var deal = dealEligible() ? dealPriceText(item) : "";
     var list = resolveCheckouts(item.id);
     var main = list[0];
     var label = main ? t("payVia", { p: main.provider }) : t("pricingBuy");
     var others = list.slice(1).map(function (o) {
-      return '<a class="pay-alt" href="' + MD.esc(o.url) + '" target="_blank" rel="noopener">' + MD.esc(o.provider) + "</a>";
+      return '<a class="pay-alt" href="' + MD.esc(deal ? dealUrl(o.url) : o.url) + '" target="_blank" rel="noopener">' + MD.esc(o.provider) + "</a>";
     }).join("");
-    var cls = "price-card" + (item.popular ? " popular" : "") + (item.pro ? " pro" : "");
+    var cls = "price-card" + (item.popular ? " popular" : "") + (item.pro ? " pro" : "") + (deal ? " has-deal" : "");
     return '<article class="' + cls + '">' +
+      (deal ? '<span class="deal-badge">' + MD.esc(t("dealBadge")) + "</span>" : "") +
       (item.popular ? '<span class="badge">' + t("pricingPopular") + "</span>" : "") +
       '<h4>' + (monthly ? t("planMonthly", { n: item.credits }) : item.credits + " " + t("pricingCreditsUnit")) + "</h4>" +
       (item.pro ? '<p class="pro-note">' + MD.esc(t("proNote")) + "</p>" : "") +
-      '<p class="price"><b>' + MD.esc(price) + "</b><span>" + (monthly ? t("pricingPerMonth") : "") + "</span></p>" +
-      '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(main ? main.url : "") + '">' + MD.esc(label) + "</button>" +
+      '<p class="price">' +
+        (deal ? '<s class="deal-was">' + MD.esc(price) + "</s>" : "") +
+        '<b' + (deal ? ' class="deal-now"' : "") + ">" + MD.esc(deal || price) + "</b><span>" + (monthly ? t("pricingPerMonth") : "") + "</span></p>" +
+      (deal ? '<p class="deal-note">' + MD.esc(t("dealNote", { c: (C.firstDeal || {}).code })) + "</p>" : "") +
+      '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(main ? (deal ? dealUrl(main.url) : main.url) : "") + '">' + MD.esc(label) + "</button>" +
       (others ? '<div class="pay-alts"><span>' + MD.esc(t("payOther")) + "</span>" + others + "</div>" : "") +
       "</article>";
   }
@@ -153,6 +214,7 @@
     var packs = $("packsGrid"), plans = $("plansGrid");
     if (packs) packs.innerHTML = C.catalog.packs.map(function (p) { return priceCard(p, false); }).join("");
     if (plans) plans.innerHTML = C.catalog.plans.map(function (p) { return priceCard(p, true); }).join("");
+    paintDeal();
     Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
       btn.addEventListener("click", function () {
         var url = btn.getAttribute("data-url");
@@ -552,6 +614,10 @@
     function grant(n, note) {
       CR.add(n, note || "unlock");
       paintCredits();
+      /* 유료 활성키를 한 번이라도 썼다 → 첫 가입 반값은 종료(1회성) */
+      markDealUsed();
+      paintPricing();
+      paintDeal();
       msg.className = "unlock-msg ok";
       maybeUnlockResume();   // 유료 전환 → 잠금 해제, 기존 작업·설정 그대로
       try { window.dispatchEvent(new Event("cpt:unlocked")); } catch (e) {}   // 익명 집계(js/captain-live.js)
@@ -882,7 +948,7 @@
       paintCredits: paintCredits,
       paintTrial: paintTrial
     };
-    window.addEventListener("cpt:admin", function () { paintCredits(); paintTrial(); });
+    window.addEventListener("cpt:admin", function () { paintCredits(); paintTrial(); paintPricing(); });
     try {
       if (new URLSearchParams(location.search).get("health") === "1") paintHealth();
     } catch (e) {}

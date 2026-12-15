@@ -539,6 +539,32 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 .price-card .pro-note { font-size: 11.5px; color: var(--gold); margin: 0; }
 .price-card.pro { border-color: rgba(243, 192, 92, .35); }
 
+/* ── 첫 가입 1회 반값(50%) 이벤트 ──────────────────────── */
+.deal-banner {
+  margin: 14px 0 0; padding: 11px 14px; border-radius: 14px;
+  border: 1px solid rgba(243, 192, 92, .55);
+  background: linear-gradient(160deg, rgba(243, 192, 92, .18), rgba(243, 192, 92, .05));
+  color: #ffe6b0; font-size: 13px; font-weight: 700; line-height: 1.5;
+}
+.price-card.has-deal { border-color: rgba(243, 192, 92, .5); }
+.price-card .deal-badge {
+  align-self: flex-start;
+  background: linear-gradient(160deg, var(--gold), var(--gold-2)); color: #1d1305;
+  font-size: 10.5px; font-weight: 850; letter-spacing: .02em;
+  padding: 3px 9px; border-radius: 999px; line-height: 1.35;
+}
+.price-card .price .deal-was {
+  font-size: 13px; color: var(--muted); text-decoration: line-through;
+  text-decoration-thickness: 1.5px; margin-right: 2px;
+}
+.price-card .price .deal-now { color: var(--gold); }
+.price-card .deal-note { margin: 0; font-size: 11px; color: #ffd98e; line-height: 1.45; }
+.deal-modal {
+  margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgba(243, 192, 92, .5); background: rgba(243, 192, 92, .1);
+  color: #ffe6b0 !important; font-size: 12.5px !important; line-height: 1.5;
+}
+
 /* ── 🖥 브라우저 작업 ───────────────────────────────────── */
 .bt-input {
   width: 100%; margin-bottom: 10px; padding: 12px 14px;

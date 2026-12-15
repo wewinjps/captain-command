@@ -1412,6 +1412,62 @@
     if (T[l]) Object.keys(EXTRA5[l]).forEach(function (k) { T[l][k] = EXTRA5[l][k]; });
   });
 
+  /* 첫 가입 1회 반값(50%) 이벤트 */
+  var EXTRA6 = {
+    ko: {
+      dealBadge: "🎁 첫 가입 1회 한정 50% 반값",
+      dealNote: "새 고객 1인 1회 · 코드 {c} 자동 적용",
+      dealBanner: "🎁 첫 가입 1회 한정 50% 반값 — 새 고객만, 1인 1회(구독은 첫 결제만)",
+      dealModal: "🎁 첫 가입 1회 한정 50% 반값이 아직 남아 있어요. 결제 화면에서 코드 {c} 이 자동으로 적용됩니다.",
+      dealUsed: "반값 혜택을 이미 사용했습니다. 이후에는 정가로 결제됩니다."
+    },
+    en: {
+      dealBadge: "🎁 First purchase only — 50% off",
+      dealNote: "New customers · code {c} applied automatically",
+      dealBanner: "🎁 First purchase only — 50% off. New customers, one use (subscriptions: first payment only)",
+      dealModal: "🎁 Your 50% first-purchase discount is still available. Code {c} is applied automatically at checkout.",
+      dealUsed: "The 50% first-purchase discount has already been used. Regular prices apply from now on."
+    },
+    ja: {
+      dealBadge: "🎁 初回購入限定 50%OFF",
+      dealNote: "新規のお客様・1回 · コード {c} 自動適用",
+      dealBanner: "🎁 初回購入限定 50%OFF — 新規のお客様のみ、1回限り(サブスクは初回決済のみ)",
+      dealModal: "🎁 初回購入 50%OFF はまだ使えます。決済画面でコード {c} が自動適用されます。",
+      dealUsed: "初回 50%OFF は使用済みです。今後は通常価格になります。"
+    },
+    zh: {
+      dealBadge: "🎁 首次购买专享 5折",
+      dealNote: "仅限新客户一次 · 代码 {c} 自动应用",
+      dealBanner: "🎁 首次购买专享 5折 — 仅限新客户，限用一次（订阅仅首次付款）",
+      dealModal: "🎁 首次购买 5折 优惠仍可使用。结算时自动应用代码 {c}。",
+      dealUsed: "首次 5折 优惠已使用，此后按原价结算。"
+    },
+    es: {
+      dealBadge: "🎁 Solo primera compra — 50% dto.",
+      dealNote: "Solo clientes nuevos · código {c} automático",
+      dealBanner: "🎁 Solo primera compra — 50% de descuento. Clientes nuevos, un uso (suscripciones: solo el primer pago)",
+      dealModal: "🎁 Tu descuento del 50% por primera compra sigue disponible. El código {c} se aplica solo en el pago.",
+      dealUsed: "El descuento del 50% por primera compra ya se usó. Desde ahora se aplican los precios normales."
+    },
+    fr: {
+      dealBadge: "🎁 Première commande — -50 %",
+      dealNote: "Nouveaux clients · code {c} automatique",
+      dealBanner: "🎁 Première commande — -50 %. Nouveaux clients, une seule fois (abonnements : premier paiement uniquement)",
+      dealModal: "🎁 Votre remise de 50 % pour la première commande est encore disponible. Le code {c} s'applique automatiquement au paiement.",
+      dealUsed: "La remise de 50 % pour la première commande a déjà été utilisée. Les prix normaux s'appliquent désormais."
+    },
+    de: {
+      dealBadge: "🎁 Nur Erstkauf — 50 % Rabatt",
+      dealNote: "Nur neue Kunden · Code {c} automatisch",
+      dealBanner: "🎁 Nur Erstkauf — 50 % Rabatt. Neue Kunden, einmalig (Abos: nur erste Zahlung)",
+      dealModal: "🎁 Ihr 50 %-Erstkaufrabatt ist noch verfügbar. Der Code {c} wird beim Bezahlen automatisch angewendet.",
+      dealUsed: "Der 50 %-Erstkaufrabatt wurde bereits genutzt. Ab jetzt gelten die regulären Preise."
+    }
+  };
+  Object.keys(EXTRA6).forEach(function (l) {
+    if (T[l]) Object.keys(EXTRA6[l]).forEach(function (k) { T[l][k] = EXTRA6[l][k]; });
+  });
+
   var current = "en";
 
   function norm(code) {

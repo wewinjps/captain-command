@@ -300,6 +300,8 @@
         </div>
       </div>
 
+      <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
+
       <div class="price-group">
         <h3 data-i18n="pricingPacks">One-off packs</h3>
         <div class="price-grid" id="packsGrid"></div>
@@ -396,6 +398,7 @@
       <button class="btn btn-ghost btn-sm modal-close" type="button" data-close="creditModal" data-i18n="close">Close</button>
     </div>
     <p class="bal" id="creditBalance">5 credits</p>
+    <p class="deal-modal" id="creditDeal" hidden><span data-deal-text></span></p>
     <ul class="credit-log" id="creditLog"></ul>
     <div class="modal-actions">
       <button class="btn btn-ghost btn-sm" type="button" id="resetBtn" data-i18n="clearData">Reset data</button>
@@ -445,6 +448,7 @@
   <div class="modal-box">
     <h3 data-i18n="lockTitle">Your free trial has ended</h3>
     <p data-i18n="lockBody">The 5-day free trial is over, so automation is paused. Switch to a paid plan and your existing settings and work history continue exactly where they were.</p>
+    <p class="deal-modal" id="lockDeal" hidden><span data-deal-text></span></p>
     <div class="modal-actions">
       <button class="btn btn-ghost btn-sm" type="button" data-close="lockModal" data-i18n="close">Close</button>
       <a class="btn btn-primary btn-sm" href="#pricing" id="lockGoPlans" data-i18n="lockCta">See plans</a>

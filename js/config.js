@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.4.0",
+  version: "1.5.0",
   build: "2026-12-15",
 
   brand: {
@@ -139,8 +139,31 @@ window.CPT_CONFIG = {
     ]
   },
 
+  /* ── 첫 가입 1회 반값(50%) 이벤트 ─────────────────────────
+   * Gumroad 상품 5종에 Offer Code WELCOME50 을 걸어 두었다(새 고객 1인 1회,
+   * 구독은 첫 결제에만). 실제 결제창에서 2026-12-15 확인한 금액:
+   *   $9.99→$4.99 · $24.99→$12.49 · $69.99→$34.99 · $19.99→$9.99(첫 달) · $49.99→$24.99(첫 달)
+   * 앱은 아직 유료 활성키를 한 번도 쓰지 않은 첫 가입·무료 체험자에게만 반값을 보여준다(1회성).
+   * price 의 현지 금액은 표시용 근사치이고, 실제 청구 금액은 결제 화면이 기준이다.
+   */
+  firstDeal: {
+    enabled: true,
+    percent: 50,
+    code: "WELCOME50",
+    /* 공급자별 할인 링크 규칙 — gumroad 는 상품 주소 뒤에 /코드 를 붙인다 */
+    urlStyle: { gumroad: "path" },
+    price: {
+      pack50:  { USD: "$4.99",  KRW: "₩6,950",  JPY: "¥780",   CNY: "¥36",  EUR: "€4.99"  },
+      pack150: { USD: "$12.49", KRW: "₩17,450", JPY: "¥1,950", CNY: "¥90",  EUR: "€12.49" },
+      pack500: { USD: "$34.99", KRW: "₩48,950", JPY: "¥5,450", CNY: "¥250", EUR: "€34.99" },
+      starter: { USD: "$9.99",  KRW: "₩13,950", JPY: "¥1,550", CNY: "¥72",  EUR: "€9.99"  },
+      pro:     { USD: "$24.99", KRW: "₩34,950", JPY: "¥3,900", CNY: "¥179", EUR: "€24.99" }
+    }
+  },
+
   storage: {
     lang: "cpt.lang",
+    firstDeal: "cpt.firstdeal.v1",
     credits: "cpt.credits.v1",
     history: "cpt.history.v1",
     unlocked: "cpt.unlocked.v1",
