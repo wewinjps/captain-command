@@ -193,7 +193,8 @@
         var tp = I.templates[idx];
         if (!tp) return;
         var loc = tp[I.lang] || tp.en;
-        if (window.CPT_STUDIO && window.CPT_STUDIO.fill) { window.CPT_STUDIO.fill(loc.prompt); return; }
+        if (window.CPT_SETTINGS && window.CPT_SETTINGS.fill) { window.CPT_SETTINGS.fill(loc.prompt); return; }
+        if (window.CPT_FREE && window.CPT_FREE.fill) { window.CPT_FREE.fill(loc.prompt); return; }
         var ta = $("chatInput");
         if (!ta) return;
         ta.value = loc.prompt;
@@ -645,7 +646,8 @@
     function global_jobs() { return window.CPT_JOBS; }
 
     add("dom.shell", !!(document.getElementById("chatInput") && document.getElementById("chatSend") && document.getElementById("chatLog")));
-    add("dom.screens-3", document.querySelectorAll(".app-tab").length === 3 && !!document.getElementById("panelAuto") && !!document.getElementById("panelOps"));
+    add("dom.screens-3", document.querySelectorAll(".app-tab").length === 3 &&
+      !!document.getElementById("panelAgent") && !!document.getElementById("panelOps") && !!document.getElementById("panelFree"));
     add("i18n.languages", I.LANGS.length === 7, I.LANGS.join(","));
 
     var missing = [];
@@ -684,19 +686,20 @@
 
     /* 상용화 앱 화면(① 부팅 ② 가입 ③ 채팅 ④ 자동화 ⑤ 관제) */
     add("app.boot", !!document.getElementById("boot"), "boot screen");
-    add("app.first-screen-chat", !!document.querySelector("#app .chat-panel"), "chat first");
+    add("app.first-screen-chat", !!document.querySelector("#app .chat-panel"), "general AI first");
     add("app.sheets", !!(document.getElementById("pricingSheet") && document.getElementById("helpSheet")), "pricing · help");
     add("app.tabs", document.querySelectorAll(".app-tab").length === 3,
       document.querySelectorAll(".app-tab").length + " tabs");
     add("app.chat", !!(document.getElementById("chatLog") && document.getElementById("chatForm") && document.getElementById("chatInput")));
     add("app.attach", !!(document.getElementById("fileImage") && document.getElementById("fileDoc") && document.getElementById("fileVideo")),
       "photo · file · video");
-    add("app.auto", !!(document.getElementById("autoMode") && document.getElementById("autoOut") && document.getElementById("autoPresets")));
-    add("app.ops", !!(document.getElementById("opsList") && document.getElementById("cntToday") && document.getElementById("cntAll")));
+    add("app.auto", !!(document.getElementById("autoMode") && document.getElementById("autoOut") &&
+      document.getElementById("autoPresets") && document.getElementById("autoSheet")));
+    add("app.ops", !!(document.getElementById("boardJobs") && document.getElementById("kpiRun") && document.getElementById("selfRepair")));
     add("app.jobs", !!(global_jobs() && typeof global_jobs().counts === "function"));
     var missApp = [];
     ["bootLoading", "introHeadline", "gateFree", "gateSubmit", "chatPlaceholder", "chatHint",
-      "autoTitle", "opsTitle", "opsToday", "opsAll"].forEach(function (k) {
+      "wTabFree", "wTabAgent", "wTabOps", "wCmdTitle", "wCmdBoard"].forEach(function (k) {
       I.LANGS.forEach(function (l) {
         if (!(I.dict[l] && I.dict[l][k])) missApp.push(l + ":" + k);
       });

@@ -600,11 +600,15 @@
     if (gEl) { gEl.value = goal; var n = $("browserChar"); if (n) n.textContent = String(goal.length); }
     wake();
 
-    if (!global.CPT_CREDITS.unlimited() && global.CPT_CREDITS.leftRuns() <= 0) {
-      return Promise.resolve({ ok: false, reason: "credits" });
+    /* 에이전트창은 1회 = 1/30 크레딧으로 직접 청구한다 → 여기서는 차감하지 않는다(opts.noSpend) */
+    var noSpend = !!opts.noSpend;
+    if (!noSpend) {
+      if (!global.CPT_CREDITS.unlimited() && global.CPT_CREDITS.leftRuns() <= 0) {
+        return Promise.resolve({ ok: false, reason: "credits" });
+      }
+      if (!global.CPT_CREDITS.spend(COST)) return Promise.resolve({ ok: false, reason: "credits" });
+      paintCreditsUi();
     }
-    if (!global.CPT_CREDITS.spend(COST)) return Promise.resolve({ ok: false, reason: "credits" });
-    paintCreditsUi();
 
     var jobId = null;
     if (global.CPT_JOBS) {

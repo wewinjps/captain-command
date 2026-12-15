@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.8.0",
+  version: "1.9.0",
   build: "2026-12-15",
 
   brand: {
@@ -61,7 +61,7 @@ window.CPT_CONFIG = {
    *  · 부팅은 탭 세션당 1회만 — 새로고침으로 매번 기다리게 하지 않는다.
    */
   app: {
-    bootMs: 2600,
+    bootMs: 2400,            /* 대문 오프닝 — 골드 방패가 반으로 갈라지며 열린다(화면에 약 3초) */
     bootAdminMs: 600,
     bootReducedMs: 900,
     introAgeBands: ["10s", "20s", "30s", "40s", "50s", "60s+"]

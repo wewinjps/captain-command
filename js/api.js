@@ -33,15 +33,16 @@
 
   function mapError(status, payload) {
     var code = payload && payload.error && payload.error.code;
+    if (code === "no_vision") return { code: "vision", status: status };
     if (status === 403 || code === "gate") return { code: "gate", status: status };
     if (status === 429 || code === "rate") return { code: "rate", status: status };
     if (code === "no_engine" || status === 502 || status === 503) return { code: "engine", status: status };
     return { code: "http", status: status };
   }
 
-  function once(url, body, signal) {
+  function once(url, body, signal, timeoutMs) {
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, C.api.timeoutMs);
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || C.api.timeoutMs);
     if (signal) {
       if (signal.aborted) ctrl.abort();
       else signal.addEventListener("abort", function () { ctrl.abort(); });
@@ -88,6 +89,8 @@
   /* 범용 채팅 — AI 고객센터처럼 다른 system 으로 돌릴 때 쓴다. */
   function chat(opts) {
     var mode = opts.mode || "fast";
+    /* 사진·PDF·동영상을 읽히는 요청은 서버가 더 오래 걸린다 — 호출부가 늘릴 수 있다. */
+    var timeoutMs = Math.max(8000, Number(opts.timeoutMs) || C.api.timeoutMs);
     var body = {
       model: "",
       mode: mode,
@@ -126,7 +129,7 @@
     function step() {
       tries++;
       var url = urls[idx];
-      return once(url, body, opts.signal).then(handle).catch(function (e) {
+      return once(url, body, opts.signal, timeoutMs).then(handle).catch(function (e) {
         if (e && e.code === "abort") throw e;
         if (e && (e.code === "rate" || e.code === "gate")) throw e;   // 재시도 무의미·과금 손해
         if (e && e.name === "AbortError") { e = new Error("timeout"); e.code = "timeout"; }

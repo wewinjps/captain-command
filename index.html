@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <noscript><style>#boot,#introGate{display:none!important}#appRoot{display:block!important}</style></noscript>
 <title>Captain AI — give it any instruction</title>
-<meta name="description" content="Captain AI · Agent Command Center turns one instruction into a finished deliverable: business plans, marketing copy, translation, code, research and revenue workflows. 7 languages, installable app, 5 free days.">
+<meta name="description" content="Captain AI · Agent Command Center — one general AI window, one execution agent, one 24-hour command center. Business plans, copy, translation, code, research, images and documents, finished in one run. 7 languages, installable app, 5 free days.">
 <meta name="theme-color" content="#070c1c">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index,follow">
@@ -18,10 +18,11 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://captain-browser.onrender.com; connect-src 'self' https://donjul-api.onrender.com https://captain-browser.onrender.com https://api.gumroad.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="css/captain3.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://captain-browser.onrender.com https://donjul-api.onrender.com; connect-src 'self' https://donjul-api.onrender.com https://captain-browser.onrender.com https://api.gumroad.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Captain AI · Agent Command Center">
-<meta property="og:description" content="Give it any instruction — business plans, copy, translation, code, research and revenue workflows, finished in one run.">
+<meta property="og:description" content="General AI, an execution agent and a 24-hour command center — in one app.">
 <meta property="og:url" content="https://wewinjps.github.io/captain-command/">
 <meta property="og:image" content="https://wewinjps.github.io/captain-command/icons/og-1200.png">
 <meta property="og:image:width" content="1200">
@@ -31,12 +32,17 @@
 </head>
 <body>
 
-<!-- ══ 1단계 · 로고 부팅 (1~3초, 이 화면에서 소개가 끝난다) ══════════ -->
+<!-- ══ 1단계 · 대문 오프닝 (약 3초 · 골드 방패가 반으로 갈라지며 입장) ══ -->
 <div class="boot" id="boot" role="status" aria-live="polite">
   <div class="boot-inner">
-    <div class="boot-emblem">
+    <div class="boot-emblem" id="bootEmblem" data-split="1">
       <span class="boot-glow" aria-hidden="true"></span>
-      <img src="icons/mark-256.png" width="132" height="132" alt="" aria-hidden="true" decoding="sync">
+      <span class="shield-burst" aria-hidden="true"></span>
+      <span class="shield" aria-hidden="true">
+        <span class="shield-half left"><img src="icons/mark-256.png" width="132" height="132" alt="" decoding="sync"></span>
+        <span class="shield-half right"><img src="icons/mark-256.png" width="132" height="132" alt="" decoding="sync"></span>
+      </span>
+      <span class="shield-seam" aria-hidden="true"></span>
     </div>
     <b class="boot-brand" data-i18n="brand">Captain AI</b>
     <span class="boot-sub" data-i18n="brandSub">Agent Command Center</span>
@@ -125,7 +131,7 @@
   </div>
 </div>
 
-<!-- ══ 3단계 · 접속 후 — 창마다 하나씩 (채팅 · 지시 · 관제) ═══════════ -->
+<!-- ══ 3단계 · 접속 후 — 창 셋 (일반 AI · 에이전트 · 커맨드센터) ═══════ -->
 <div class="app-root" id="appRoot" hidden>
 
   <header class="topbar">
@@ -152,7 +158,7 @@
                   aria-label="More" data-i18n-title="moreMenu">⋯</button>
           <div class="more-menu" id="moreMenu" hidden>
             <button type="button" data-sheet="pricingSheet"><span data-i18n="navPricing">Pricing</span></button>
-            <button type="button" data-goto="browser"><span data-i18n="navBrowser">Browser tasks</span></button>
+            <button type="button" data-sheet="autoSheet"><span data-i18n="wSetTitle">자동화 설정 · 브라우저 작업</span></button>
             <button type="button" data-sheet="helpSheet"><span data-i18n="navGuide">How it works</span></button>
           </div>
         </div>
@@ -161,31 +167,33 @@
   </header>
 
   <nav class="app-tabs" role="tablist" aria-label="app sections" id="appTabs">
-    <button class="app-tab on" type="button" role="tab" id="tabBtnChat" data-tab="chat" aria-selected="true" aria-controls="app">
-      <span aria-hidden="true">💬</span><b data-i18n="appTabChat">Chat</b>
+    <button class="app-tab on" type="button" role="tab" id="tabBtnFree" data-tab="free" aria-selected="true" aria-controls="app">
+      <span aria-hidden="true">💬</span><b data-i18n="wTabFree">일반 AI</b>
     </button>
-    <button class="app-tab" type="button" role="tab" id="tabBtnAuto" data-tab="auto" aria-selected="false" aria-controls="panelAuto">
-      <span aria-hidden="true">✍️</span><b data-i18n="appTabAuto">Instructions</b>
+    <button class="app-tab" type="button" role="tab" id="tabBtnAgent" data-tab="agent" aria-selected="false" aria-controls="panelAgent">
+      <span aria-hidden="true">⚡</span><b data-i18n="wTabAgent">AI 에이전트</b>
     </button>
     <button class="app-tab" type="button" role="tab" id="tabBtnOps" data-tab="ops" aria-selected="false" aria-controls="panelOps">
-      <span aria-hidden="true">🛰</span><b data-i18n="appTabOps">Control room</b>
+      <span aria-hidden="true">🛰</span><b data-i18n="wTabOps">커맨드센터</b>
     </button>
   </nav>
 
   <main id="top">
 
-    <!-- ── 창 1 · AI 채팅 (접속 직후 첫 화면 — 이것만 보인다) ────────── -->
-    <section class="screen" id="app" role="tabpanel" aria-labelledby="tabBtnChat">
-      <div class="chat-panel" id="panelChat">
-        <div class="chat-head">
-          <div class="chat-head-title">
-            <b data-i18n="chatTitle">Captain AI chat</b>
-            <span data-i18n="chatIntro">Give any instruction.</span>
+    <!-- ── 창 1 · 일반 AI (순수 AI · 회원 무료 무제한) ───────────────── -->
+    <section class="screen win-free" id="app" role="tabpanel" aria-labelledby="tabBtnFree">
+      <div class="chat-panel" id="panelFree">
+        <div class="win-head chat-head">
+          <div class="wh-l">
+            <b data-i18n="wTabFree">일반 AI</b>
+            <span data-i18n="wFreeSub">질문·기획·창작·번역·코딩 · 크레딧 없이 무제한</span>
           </div>
-          <div class="chat-head-acts">
-            <label class="sr-only" for="chatMode">mode</label>
-            <select class="chat-mode" id="chatMode" aria-label="mode"></select>
-            <button class="btn btn-ghost btn-sm" type="button" id="chatNew" data-i18n="chatNewChat">New chat</button>
+          <div class="wh-r">
+            <span class="chip free" id="freeChip">회원 무료 · 무제한</span>
+            <button class="tts-btn" type="button" id="ttsToggle" aria-pressed="false">
+              <span aria-hidden="true">🔊</span><span class="tts-label" data-i18n="wSpeakOff">읽어주기</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="freeNew" data-i18n="chatNewChat">새 대화</button>
           </div>
         </div>
 
@@ -205,33 +213,200 @@
               </div>
             </div>
             <input type="file" id="fileImage" accept="image/*" multiple hidden>
-            <input type="file" id="fileDoc" accept=".txt,.md,.csv,.json,.log,.html,.htm,.js,.mjs,.ts,.py,.css,.yml,.yaml,.sql,.srt,.vtt,.xml,.ini,.cfg,text/*,application/json" multiple hidden>
+            <input type="file" id="fileDoc" accept=".txt,.md,.csv,.json,.log,.html,.htm,.js,.mjs,.ts,.py,.css,.yml,.yaml,.sql,.srt,.vtt,.xml,.ini,.cfg,.pdf,text/*,application/json,application/pdf" multiple hidden>
             <input type="file" id="fileVideo" accept="video/*" multiple hidden>
             <label class="sr-only" for="chatInput" data-i18n="chatPlaceholder">instruction</label>
             <textarea id="chatInput" rows="1" maxlength="8000" spellcheck="true"
                       data-i18n-attr="placeholder" data-i18n="chatPlaceholder"
-                      placeholder="e.g. Summarise the notice in this photo"></textarea>
+                      placeholder="무엇이든 물어보세요 — 사진·동영상·파일을 올려도 됩니다"></textarea>
             <button class="chat-send" type="submit" id="chatSend" data-i18n-title="chatSend" title="Send">
               <span aria-hidden="true">↑</span>
             </button>
           </form>
-          <p class="chat-hint" id="chatHint" data-i18n="chatHint">1 run = 1 credit · Enter to send</p>
-          <div class="refill-row chat-refill" id="chatRefill" hidden>
-            <button type="button" class="btn btn-primary btn-sm" data-refill="half">Half refill</button>
-            <button type="button" class="btn btn-soft btn-sm" data-refill="full">Full refill</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ticket hidden>Use held refill</button>
-          </div>
+          <p class="chat-hint" id="chatHint">Enter 전송 · Shift+Enter 줄바꿈 · 사진·동영상·파일 첨부 가능</p>
         </div>
       </div>
     </section>
 
-    <!-- ── 창 2 · 지시 (지시문 · 프리셋 · 예약 · 브라우저 · 템플릿 · 출력) ── -->
-    <section class="screen" id="panelAuto" role="tabpanel" aria-labelledby="tabBtnAuto" hidden>
-      <div class="panel-head">
-        <h2 data-i18n="autoTitle">Instruction</h2>
-        <p data-i18n="autoSub">Register the instruction, presets, schedule and browser work here — the chat stays clean.</p>
-      </div>
+    <!-- ── 창 2 · AI 에이전트 (대화형 실행 · 1회 = 1/30 크레딧) ──────── -->
+    <section class="screen win-agent" id="panelAgent" role="tabpanel" aria-labelledby="tabBtnAgent" hidden>
+      <div class="chat-panel agent-panel">
+        <div class="win-head chat-head agent-head">
+          <div class="wh-l">
+            <b data-i18n="wTabAgent">AI 에이전트</b>
+            <span data-i18n="wAgentSub">대화로 지시하면 계획 → 실제 실행 → 결과물까지</span>
+          </div>
+          <div class="wh-r">
+            <span class="chip" id="agentCost">이번 실행 0.033 크레딧</span>
+            <span class="chip quiet" id="agentSpent">누적 0.00</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="agentStop" hidden data-i18n="wAgentStop">■ 중단</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="agentNew" data-i18n="chatNewChat">새 작업</button>
+          </div>
+        </div>
 
+        <div class="agent-rail" id="agentRail"></div>
+        <div class="agent-queue" id="agentQueue" hidden></div>
+        <div class="chat-log agent-log" id="agentLog" role="log" aria-live="polite"></div>
+        <div class="chat-drop" id="agentDrop" hidden><span data-i18n="chatDropHint">Drop here to attach</span></div>
+
+        <div class="chat-foot">
+          <div class="chat-tray" id="agentTray" hidden></div>
+          <form class="chat-input-row" id="agentForm" autocomplete="off">
+            <div class="chat-attach">
+              <button class="chat-plus" type="button" id="agentPlus" aria-expanded="false" aria-controls="agentAttachMenu"
+                      data-i18n-title="chatAttach" title="Attach">+</button>
+              <div class="chat-menu" id="agentAttachMenu" hidden>
+                <button type="button" data-attach="image"><span aria-hidden="true">📷</span><span data-i18n="attachPhoto">Photo</span></button>
+                <button type="button" data-attach="file"><span aria-hidden="true">📄</span><span data-i18n="attachFile">File</span></button>
+                <button type="button" data-attach="video"><span aria-hidden="true">🎬</span><span data-i18n="attachVideo">Video</span></button>
+              </div>
+            </div>
+            <input type="file" id="agentFileImage" accept="image/*" multiple hidden>
+            <input type="file" id="agentFileDoc" accept=".txt,.md,.csv,.json,.log,.html,.htm,.js,.mjs,.ts,.py,.css,.yml,.yaml,.sql,.srt,.vtt,.xml,.ini,.cfg,.pdf,text/*,application/json,application/pdf" multiple hidden>
+            <input type="file" id="agentFileVideo" accept="video/*" multiple hidden>
+            <label class="sr-only" for="agentInput" data-i18n="agentPlaceholder">instruction</label>
+            <textarea id="agentInput" rows="1" maxlength="8000" spellcheck="true"
+                      data-i18n-attr="placeholder" data-i18n="agentPlaceholder"
+                      placeholder="실행할 일을 말하세요 — 예: 이 사이트에 접속해 5건을 표로 정리해 줘"></textarea>
+            <button class="chat-send" type="submit" id="agentSend" data-i18n-title="chatSend" title="Send">
+              <span aria-hidden="true">↑</span>
+            </button>
+          </form>
+          <p class="chat-hint" id="agentHint">답변 중에도 다음 지시를 보낼 수 있습니다(대기열)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 창 3 · AI 커맨드센터 (상단 지시 / 하단 실시간 현황판) ─────── -->
+    <section class="screen" id="panelOps" role="tabpanel" aria-labelledby="tabBtnOps" hidden>
+      <div class="cmd-wrap">
+        <section class="cmd-top" aria-label="업무지시">
+          <header>
+            <b data-i18n="wCmdTitle">AI 커맨드센터 · 24시간 무한가동</b>
+            <span data-i18n="wCmdSub">지시하면 계획을 보여 주고, 앱을 닫아도 서버가 계속 돌립니다</span>
+          </header>
+          <form id="cmdForm" autocomplete="off">
+            <label class="sr-only" for="cmdInput" data-i18n="wCmdTitle">지시</label>
+            <textarea id="cmdInput" rows="6" maxlength="2000"
+                      data-i18n-attr="placeholder" data-i18n="wCmdPh"
+                      placeholder="24시간 자동으로 돌릴 일을 적어 주세요. 예: 매일 아침 내 사업 아이디어 1건을 시장성·경쟁사·가격대 중심으로 1장 보고서로 정리해 남겨줘"></textarea>
+            <div class="cmd-row">
+              <label for="cmdEvery" data-i18n="wCmdEveryLabel">반복 주기</label>
+              <select id="cmdEvery"></select>
+              <span class="grow"></span>
+              <button class="btn btn-soft btn-sm" type="button" id="cmdPlanBtn" data-i18n="wCmdPlan">계획 세우기</button>
+              <button class="btn btn-primary btn-sm" type="submit" id="cmdRunBtn" data-i18n="wCmdGo">등록하고 가동</button>
+            </div>
+          </form>
+          <div class="cmd-plan" id="cmdPlan" hidden></div>
+        </section>
+
+        <section class="cmd-bottom" aria-label="실시간 현황판">
+          <div class="board-head">
+            <b data-i18n="wCmdBoard">실시간 현황</b>
+            <span class="bh-time" id="bhTime">--:--:--</span>
+            <span class="bh-acts">
+              <button class="btn btn-soft btn-sm" type="button" id="repairAuto" aria-pressed="true" data-i18n="wWatchOn">24시간 자동 감시 ON</button>
+              <button class="btn btn-primary btn-sm" type="button" id="selfRepair" data-i18n="wCmdRepair">자가수리 모드</button>
+            </span>
+          </div>
+
+          <div class="board-kpi">
+            <div class="kpi run"><em data-i18n="wKpiRun">가동 중</em><b id="kpiRun">0</b></div>
+            <div class="kpi"><em data-i18n="wKpiRounds">회차</em><b id="kpiRounds">0</b></div>
+            <div class="kpi ok"><em data-i18n="wKpiOk">성공</em><b id="kpiOk">0</b></div>
+            <div class="kpi bad"><em data-i18n="wKpiFail">실패 / 대기</em><b id="kpiFail">0</b></div>
+          </div>
+
+          <div class="repair-box" id="repairBox" hidden></div>
+
+          <ul class="board-jobs" id="boardJobs"></ul>
+
+          <div class="board-log" id="boardLog" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ── 시트 · 요금제 ─────────────────────────────────────── -->
+<div class="sheet" id="pricingSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
+  <div class="sheet-box">
+    <header class="sheet-head">
+      <h2 id="pricingTitle" data-i18n="pricingTitle">Pricing</h2>
+      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="pricingSheet" data-i18n="close">Close</button>
+    </header>
+    <div class="sheet-body">
+      <section class="section pricing" id="pricing">
+        <div class="wrap">
+          <p class="sheet-sub" data-i18n="pricingSub">Top up when you need it, or subscribe for a monthly allowance.</p>
+          <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
+
+          <div class="deal-admin" id="dealAdmin" hidden>
+            <b data-i18n="dealAdminLabel">🎁 First-purchase 50% off event</b>
+            <button class="btn btn-ghost btn-sm" type="button" id="dealAdminBtn" aria-pressed="false">—</button>
+          </div>
+          <div class="deal-admin" id="vipAdmin" hidden>
+            <b data-i18n="vipAdminLabel">🔑 VIP referral code</b>
+            <input id="vipAdminInput" type="text" maxlength="32" autocomplete="off" spellcheck="false"
+                   data-i18n-attr="placeholder" data-i18n="vipAdminPh" placeholder="new code">
+            <button class="btn btn-primary btn-sm" type="button" id="vipAdminSave" data-i18n="vipAdminSave">Save code</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="vipAdminReset" data-i18n="vipAdminReset">Reset</button>
+          </div>
+
+          <div class="price-group">
+            <h3 data-i18n="pricingPacks">One-off packs</h3>
+            <div class="price-grid two" id="packsGrid"></div>
+          </div>
+
+          <div class="price-group">
+            <h3 data-i18n="pricingPlans">Plans (30 days / 1 year)</h3>
+            <div class="term-switch" role="group" aria-label="billing term">
+              <button class="term-btn on" type="button" data-term="month" id="termMonth" aria-pressed="true">
+                <span data-i18n="termMonth">30-day billing</span>
+              </button>
+              <button class="term-btn" type="button" data-term="year" id="termYear" aria-pressed="false">
+                <span data-i18n="termYear">1-year billing</span>
+                <em class="term-save" data-i18n="termSave">save 20%</em>
+              </button>
+            </div>
+            <div class="price-grid two" id="plansGrid"></div>
+            <p class="term-note" id="termNote" data-i18n="termNote">A 1-year plan charges once and gives 12 months of credits in one go, at about 20% less.</p>
+          </div>
+
+          <div class="same-all">
+            <b><span aria-hidden="true">✅</span> <span data-i18n="sameTitle">Every plan uses exactly the same app</span></b>
+            <p data-i18n="sameBody">The 5-day free trial, one-off credit packs, Starter and Pro all unlock the same features — chat, photo/file/video attachments, automation settings, the control room and real browser tasks. Only the credit amount and the length of access differ.</p>
+            <p class="same-daily"><span aria-hidden="true">🗓</span> <span data-i18n="dailyBody">Every day 5 base credits refill on their own at midnight (device time). Unused base credits do not carry over; pack and plan credits stay until you use them.</span></p>
+          </div>
+
+          <p class="pricing-note"><strong data-i18n="pricingSave">Monthly plans cost up to 75% less per credit than one-off packs.</strong><br>
+            <span data-i18n="pricingNote">Checkout is processed in US dollars by our payment provider.</span></p>
+
+          <div class="unlock" id="unlock">
+            <h3 data-i18n="unlockTitle">Redeem an unlock code</h3>
+            <p data-i18n="unlockSub">Enter the code from your purchase to add credits instantly.</p>
+            <div class="unlock-row">
+              <label class="sr-only" for="unlockInput" data-i18n="unlockTitle">Redeem an unlock code</label>
+              <input id="unlockInput" type="text" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder" data-i18n="unlockPlaceholder" placeholder="e.g. CPT-XXXX-XXXX-XXXX">
+              <button class="btn btn-primary" type="button" id="unlockBtn" data-i18n="unlockBtn">Redeem</button>
+            </div>
+            <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ── 시트 · 자동화 설정 (프리셋 · 예약 · 브라우저 · 템플릿 · 출력) ── -->
+<div class="sheet" id="autoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="autoSheetTitle">
+  <div class="sheet-box">
+    <header class="sheet-head">
+      <h2 id="autoSheetTitle" data-i18n="wSetTitle">자동화 설정 · 브라우저 작업</h2>
+      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="autoSheet" data-i18n="close">Close</button>
+    </header>
+    <div class="sheet-body">
       <div class="sub-tabs" role="tablist" aria-label="instruction sections">
         <button class="sub-tab on" type="button" role="tab" data-subtab="instr" aria-selected="true">
           <span aria-hidden="true">✍️</span> <span data-i18n="subInstr">Instruction · schedule</span>
@@ -262,7 +437,6 @@
               <label for="autoSchedTime" data-i18n="autoSchedTime">Daily run time</label>
               <input id="autoSchedTime" type="time" step="60">
             </div>
-            <label class="auto-toggle"><input type="checkbox" id="autoQueueAuto"> <span data-i18n="autoQueueAuto">Run the queue automatically</span></label>
             <label class="auto-strong" for="autoSchedInstr" data-i18n="autoSchedInstr">Scheduled instruction</label>
             <textarea id="autoSchedInstr" rows="3" maxlength="1200"
                       data-i18n-attr="placeholder" data-i18n="autoSchedPh"
@@ -288,13 +462,11 @@
               <label for="autoLang" data-i18n="autoLang">Answer language</label>
               <select id="autoLang"></select>
             </div>
-            <label class="auto-toggle"><input type="checkbox" id="autoTitleOn"> <span data-i18n="autoResultTitle">Add a title automatically</span></label>
             <label class="auto-toggle"><input type="checkbox" id="autoCite"> <span data-i18n="autoCite">Highlight what needs checking</span></label>
           </section>
 
           <section class="auto-sec">
             <h3><span aria-hidden="true">🖥</span> <span data-i18n="autoSecBrowser">Browser tasks</span></h3>
-            <label class="auto-toggle"><input type="checkbox" id="autoBrowserOn"> <span data-i18n="autoBrowserOn">Use browser tasks</span></label>
             <label class="auto-toggle"><input type="checkbox" id="autoShot"> <span data-i18n="autoShot">Keep screenshots automatically</span></label>
             <p class="auto-fixed"><span aria-hidden="true">🔒</span> <span data-i18n="autoLoginFixed">Logins are never stored (locked)</span></p>
           </section>
@@ -422,152 +594,11 @@
           </section>
         </div>
       </div>
-    </section>
-
-    <!-- ── 창 3 · 관제 (지시 · 가동 · 결과 · 오늘 한 일 / 전체 한 일) ───── -->
-    <section class="screen" id="panelOps" role="tabpanel" aria-labelledby="tabBtnOps" hidden>
-      <div class="panel-head">
-        <h2 data-i18n="opsTitle">Control room</h2>
-        <p data-i18n="opsSub">Watch the state, give an order, run it, read the result.</p>
-      </div>
-
-      <div class="ops-stages">
-        <article class="ops-card" id="opsWatchCard">
-          <header><span class="ops-ico" aria-hidden="true">🛰</span><b data-i18n="opsWatch">Monitor</b><em id="opsWatchState">—</em></header>
-          <ul class="ops-kv">
-            <li><span data-i18n="opsCredits">Credits</span><b id="opsCredits">—</b></li>
-            <li><span data-i18n="opsTrial">Free trial</span><b id="opsTrial">—</b></li>
-            <li><span data-i18n="opsEngine">AI engine</span><b id="opsEngine">—</b></li>
-            <li><span data-i18n="opsQueue">Queue</span><b id="opsQueueN">0</b></li>
-            <li><span data-i18n="opsRunning">Running</span><b id="opsRunningN">0</b></li>
-          </ul>
-          <div class="ops-acts">
-            <button class="btn btn-soft btn-sm" type="button" id="opsPing" data-i18n="opsPing">Check status</button>
-          </div>
-        </article>
-
-        <article class="ops-card" id="opsOrderCard">
-          <header><span class="ops-ico" aria-hidden="true">🎯</span><b data-i18n="opsOrder">Order</b><em id="opsOrderState">—</em></header>
-          <textarea id="opsOrderText" rows="3" maxlength="2000"
-                    data-i18n-attr="placeholder" data-i18n="opsOrderPh"
-                    placeholder="Write an instruction…"></textarea>
-          <div class="ops-acts">
-            <select id="opsOrderPreset" aria-label="preset"></select>
-            <button class="btn btn-primary btn-sm" type="button" id="opsOrderQueue" data-i18n="opsQueueBtn">Add to queue</button>
-          </div>
-        </article>
-
-        <article class="ops-card" id="opsRunCard">
-          <header><span class="ops-ico" aria-hidden="true">⚙️</span><b data-i18n="opsRun">Run</b><em id="opsRunState">—</em></header>
-          <ul class="ops-run" id="opsRunList"></ul>
-        </article>
-
-        <article class="ops-card" id="opsDoneCard">
-          <header><span class="ops-ico" aria-hidden="true">✅</span><b data-i18n="opsDone">Results</b><em id="opsDoneState">—</em></header>
-          <p class="ops-big" id="opsDoneCount">0</p>
-        </article>
-      </div>
-
-      <div class="ops-results">
-        <div class="ops-filters">
-          <button class="ops-filter on" type="button" data-filter="today" id="opsFilterToday">
-            <span data-i18n="opsToday">📅 Done today</span><b id="cntToday">0</b>
-          </button>
-          <button class="ops-filter" type="button" data-filter="all" id="opsFilterAll">
-            <span data-i18n="opsAll">📚 All runs</span><b id="cntAll">0</b>
-          </button>
-          <select id="opsKind" aria-label="kind">
-            <option value="" data-i18n="opsKindAll">All</option>
-            <option value="chat" data-i18n="opsKindChat">Chat</option>
-            <option value="browser" data-i18n="opsKindBrowser">Browser</option>
-            <option value="auto" data-i18n="opsKindAuto">Automation</option>
-          </select>
-          <button class="btn btn-ghost btn-sm" type="button" id="opsClear" data-i18n="opsClear">Clear log</button>
-        </div>
-        <ul class="ops-list" id="opsList"></ul>
-        <div class="ops-detail" id="opsDetail" hidden>
-          <div class="ops-detail-head">
-            <b id="opsDetailTitle">—</b>
-            <button class="btn btn-ghost btn-sm" type="button" id="opsDetailClose" data-i18n="opsClose">Close</button>
-          </div>
-          <div class="ops-detail-body" id="opsDetailBody"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- ── 시트 · 요금제 ─────────────────────────────────────── -->
-<div class="sheet" id="pricingSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
-  <div class="sheet-box">
-    <header class="sheet-head">
-      <h2 id="pricingTitle" data-i18n="pricingTitle">Pricing</h2>
-      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="pricingSheet" data-i18n="close">Close</button>
-    </header>
-    <div class="sheet-body">
-      <section class="section pricing" id="pricing">
-        <div class="wrap">
-          <p class="sheet-sub" data-i18n="pricingSub">Top up when you need it, or subscribe for a monthly allowance.</p>
-          <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
-
-          <div class="deal-admin" id="dealAdmin" hidden>
-            <b data-i18n="dealAdminLabel">🎁 First-purchase 50% off event</b>
-            <button class="btn btn-ghost btn-sm" type="button" id="dealAdminBtn" aria-pressed="false">—</button>
-          </div>
-          <div class="deal-admin" id="vipAdmin" hidden>
-            <b data-i18n="vipAdminLabel">🔑 VIP referral code</b>
-            <input id="vipAdminInput" type="text" maxlength="32" autocomplete="off" spellcheck="false"
-                   data-i18n-attr="placeholder" data-i18n="vipAdminPh" placeholder="new code">
-            <button class="btn btn-primary btn-sm" type="button" id="vipAdminSave" data-i18n="vipAdminSave">Save code</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="vipAdminReset" data-i18n="vipAdminReset">Reset</button>
-          </div>
-
-          <div class="price-group">
-            <h3 data-i18n="pricingPacks">One-off packs</h3>
-            <div class="price-grid two" id="packsGrid"></div>
-          </div>
-
-          <div class="price-group">
-            <h3 data-i18n="pricingPlans">Plans (30 days / 1 year)</h3>
-            <div class="term-switch" role="group" aria-label="billing term">
-              <button class="term-btn on" type="button" data-term="month" id="termMonth" aria-pressed="true">
-                <span data-i18n="termMonth">30-day billing</span>
-              </button>
-              <button class="term-btn" type="button" data-term="year" id="termYear" aria-pressed="false">
-                <span data-i18n="termYear">1-year billing</span>
-                <em class="term-save" data-i18n="termSave">save 20%</em>
-              </button>
-            </div>
-            <div class="price-grid two" id="plansGrid"></div>
-            <p class="term-note" id="termNote" data-i18n="termNote">A 1-year plan charges once and gives 12 months of credits in one go, at about 20% less.</p>
-          </div>
-
-          <div class="same-all">
-            <b><span aria-hidden="true">✅</span> <span data-i18n="sameTitle">Every plan uses exactly the same app</span></b>
-            <p data-i18n="sameBody">The 5-day free trial, one-off credit packs, Starter and Pro all unlock the same features — chat, photo/file/video attachments, automation settings, the control room and real browser tasks. Only the credit amount and the length of access differ.</p>
-            <p class="same-daily"><span aria-hidden="true">🗓</span> <span data-i18n="dailyBody">Every day 5 base credits refill on their own at midnight (device time). Unused base credits do not carry over; pack and plan credits stay until you use them.</span></p>
-          </div>
-
-          <p class="pricing-note"><strong data-i18n="pricingSave">Monthly plans cost up to 75% less per credit than one-off packs.</strong><br>
-            <span data-i18n="pricingNote">Checkout is processed in US dollars by our payment provider.</span></p>
-
-          <div class="unlock" id="unlock">
-            <h3 data-i18n="unlockTitle">Redeem an unlock code</h3>
-            <p data-i18n="unlockSub">Enter the code from your purchase to add credits instantly.</p>
-            <div class="unlock-row">
-              <label class="sr-only" for="unlockInput" data-i18n="unlockTitle">Redeem an unlock code</label>
-              <input id="unlockInput" type="text" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder" data-i18n="unlockPlaceholder" placeholder="e.g. CPT-XXXX-XXXX-XXXX">
-              <button class="btn btn-primary" type="button" id="unlockBtn" data-i18n="unlockBtn">Redeem</button>
-            </div>
-            <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
-          </div>
-        </div>
-      </section>
     </div>
   </div>
 </div>
 
-<!-- ── 시트 · 설치 · 사용법 · 약관 ───────────────────────── -->
+<!-- ── 시트 · 사용법 ─────────────────────────────────────── -->
 <div class="sheet" id="helpSheet" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="sheet-box">
     <header class="sheet-head">
@@ -625,7 +656,7 @@
               </div>
               <div class="foot-bottom">
                 <span data-i18n="footerRights">© 2026 MoneyArchiveLab. All rights reserved.</span>
-                <span><span data-i18n="brand">Captain AI</span> · <span data-i18n="brandSub">Agent Command Center</span> · v1.7.0</span>
+                <span><span data-i18n="brand">Captain AI</span> · <span data-i18n="brandSub">Agent Command Center</span> · v1.9.0</span>
               </div>
             </div>
           </footer>
@@ -722,15 +753,20 @@
 <script src="js/i18n-app.js"></script>
 <script src="js/i18n-screens.js"></script>
 <script src="js/i18n-artifact.js"></script>
+<script src="js/i18n-win.js"></script>
 <script src="js/credits.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/deliver.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/api.js"></script>
+<script src="js/chat-core.js"></script>
 <script src="js/browser.js"></script>
 <script src="js/screens.js"></script>
+<script src="js/win-free.js"></script>
+<script src="js/win-agent.js"></script>
+<script src="js/win-cmd.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/app.js"></script>
-<script src="js/studio.js"></script>
 <script src="js/onboarding.js"></script>
 <script src="js/vip.js"></script>
 <script src="js/captain-live.js"></script>
