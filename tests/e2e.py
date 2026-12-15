@@ -187,7 +187,44 @@ def main():
         htext = page.inner_text("#resultBody")
         check("health.rendered", "Self health check" in htext and "❌" not in htext, htext.split("\n")[0])
 
-        # ── 7) 5일 체험 만료 → 잠금 ──────────────────────────────
+        # ── 7) 🖥 브라우저 작업 탭 ───────────────────────────────
+        page.goto(base, wait_until="load")
+        page.wait_for_timeout(700)
+        page.select_option("#langSelect", "ko")
+        page.wait_for_timeout(300)
+        check("browser.section", page.locator("#browser").count() == 1)
+        check("browser.nav-link", page.locator('a[href="#browser"]').count() >= 1,
+              page.inner_text('a[href="#browser"]')[:30])
+        check("browser.inputs", page.locator("#browserUrl").is_visible() and page.locator("#browserGoal").is_visible())
+        check("browser.engine-badge", "Chromium" in page.inner_text("#browserEngineBadge"),
+              page.inner_text("#browserEngineBadge")[:40])
+        limits = page.inner_text(".bt-limits")
+        check("browser.limits-honest", ("캡차" in limits) and ("카드" in limits), limits.replace("\n", " ")[:80])
+        check("browser.login-toggle-hidden", not page.locator("#browserLoginBox").is_visible())
+        page.check("#browserLoginOn")
+        page.wait_for_timeout(200)
+        check("browser.login-toggle-shows", page.locator("#browserLoginBox").is_visible())
+        page.uncheck("#browserLoginOn")
+        check("browser.api-wired", page.evaluate("() => !!(window.CPT_BROWSER && window.CPT_BROWSER.base.indexOf('https://') === 0)"),
+              page.evaluate("() => window.CPT_BROWSER ? window.CPT_BROWSER.base : 'none'"))
+        page.click("#browserRunBtn")
+        page.wait_for_timeout(400)
+        check("browser.empty-url-guard", "주소" in page.inner_text("#toast"), page.inner_text("#toast")[:40])
+        page.fill("#browserUrl", "https://example.com")
+        page.fill("#browserGoal", "제목만 확인")
+        page.evaluate("() => document.getElementById('browser').scrollIntoView()")
+        page.wait_for_timeout(400)
+        page.screenshot(path=os.path.join(SHOTS, "desktop-browser.png"), full_page=False)
+        page.select_option("#langSelect", "en")
+        page.wait_for_timeout(300)
+        check("browser.i18n-en", "Browser tasks" in page.inner_text("#browser h2"),
+              page.inner_text("#browser h2")[:40])
+        page.select_option("#langSelect", "ko")
+        page.wait_for_timeout(250)
+        page.fill("#browserUrl", "")
+        page.fill("#browserGoal", "")
+
+        # ── 8) 5일 체험 만료 → 잠금 ────────────────────────────
         page.goto(base, wait_until="load")
         page.wait_for_timeout(800)
         page.select_option("#langSelect", "ko")
@@ -204,7 +241,7 @@ def main():
         page.screenshot(path=os.path.join(SHOTS, "desktop-trial-locked.png"), full_page=False)
         page.click('#lockModal [data-close="lockModal"]')
 
-        # ── 8) 활성키 등록 → 잠금 해제 ────────────────────────────
+        # ── 9) 활성키 등록 → 잠금 해제 ────────────────────────────
         # 라이브 검증: tools/issue_key.py 로 발급한 실제 키를 CPT_TEST_KEY 로 넘기면
         # 실서비스 원장(data/licenses.json)을 그대로 읽어 활성키 등록을 검증한다.
         live_key = os.environ.get("CPT_TEST_KEY", "").strip()
@@ -316,7 +353,8 @@ def main():
     # 브라우저가 남기는 "Failed to load resource" 는 아래 failed_urls 로 따로 판정한다.
     # (Gumroad 라이선스 검증은 키가 없는 상품에 404를 주는 것이 정상 동작이다)
     soft_errors = [e for e in console_errors if not e.startswith("Failed to load resource")]
-    expected_prefixes = ("https://api.gumroad.com/v2/licenses/verify", "https://donjul-api.onrender.com/api/ai/warm")
+    expected_prefixes = ("https://api.gumroad.com/v2/licenses/verify", "https://donjul-api.onrender.com/api/ai/warm",
+                         "https://captain-browser.onrender.com/health", "https://captain-browser.onrender.com/api/browser")
     unexpected = [u for u in failed_urls if not u.split(" ", 1)[1].startswith(expected_prefixes)]
     check("console.errors-0", not soft_errors and not unexpected,
           "; ".join((soft_errors + unexpected)[:3]))

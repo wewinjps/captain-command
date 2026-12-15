@@ -27,10 +27,13 @@
 > • 7 languages, detected automatically (Korean, English, Japanese, Chinese, Spanish, French, German)
 > • Installs to your home screen and works like an app
 > • Export with copy, .md, .txt or print to PDF
+> • 🖥 Browser tasks: a real browser opens the site, clicks, fills in forms, logs in with your own account, collects data and saves screenshots (2 credits · 3 a day in the trial)
 > • 1 run = 1 credit · a failed run never costs a credit
 > • Your inputs are not reused as training data
 >
 > **This purchase gives you a license key.** Open the app, go to "Redeem an unlock code" and enter the key — your credits appear immediately and any paused work continues where it left off.
+>
+> Browser tasks never bypass a captcha or two-factor step, never operate someone else's account, and never enter card details or move money. Sites whose terms forbid automation are out of scope.
 >
 > App: https://wewinjps.github.io/captain-command/
 > Support: wewinjps@gmail.com · Refunds: unused credits within 7 days
@@ -44,10 +47,13 @@
 > • 7개 언어 자동 전환(한국어·영어·일본어·중국어·스페인어·프랑스어·독일어)
 > • 홈 화면에 설치해 앱처럼 사용
 > • 복사 / .md / .txt / 인쇄(PDF) 저장
+> • 🖥 브라우저 작업: 실제 브라우저가 사이트로 들어가 클릭·입력·로그인(내 계정)·데이터 수집·스크린샷까지 처리 (1회 2크레딧 · 체험은 하루 3회)
 > • 1회 실행 = 1크레딧 · 실패한 실행은 차감 없음
 > • 입력한 내용은 학습 데이터로 재사용하지 않음
 >
 > **구매 후 받은 활성키를 앱의 「활성키 등록」에 입력하면 크레딧이 즉시 충전되고, 일시정지된 작업이 그대로 이어집니다.**
+>
+> 브라우저 작업은 캡차·2차인증을 우회하지 않고, 타인 계정을 조작하지 않으며, 카드정보 입력·송금을 하지 않습니다. 자동화를 금지한 사이트는 대상에서 제외됩니다.
 >
 > 앱: https://wewinjps.github.io/captain-command/
 > 문의: wewinjps@gmail.com · 환불: 미사용 크레딧 결제 후 7일 이내

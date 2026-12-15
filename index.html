@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://donjul-api.onrender.com https://api.gumroad.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://captain-browser.onrender.com; connect-src 'self' https://donjul-api.onrender.com https://captain-browser.onrender.com https://api.gumroad.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Captain AI Command Center">
 <meta property="og:description" content="Give it any instruction — business plans, copy, translation, code, research and revenue workflows, finished in one run.">
@@ -34,6 +34,7 @@
     </a>
     <nav class="topnav" aria-label="main">
       <a href="#work" data-i18n="navWork">Workspace</a>
+      <a href="#browser" data-i18n="navBrowser">🖥 Browser tasks</a>
       <a href="#templates" data-i18n="navTemplates">Templates</a>
       <a href="#pricing" data-i18n="navPricing">Pricing</a>
       <a href="#guide" data-i18n="navGuide">How it works</a>
@@ -67,6 +68,7 @@
         <span class="badge-chip" data-i18n="heroBadge1">7 languages, auto-detected</span>
         <span class="badge-chip" data-i18n="heroBadge2">Installable app (PWA)</span>
         <span class="badge-chip" data-i18n="heroBadge3">5 free runs</span>
+        <span class="badge-chip" data-i18n="heroBadge4">🖥 Real browser tasks</span>
       </div>
     </div>
   </section>
@@ -176,6 +178,91 @@
     </div>
   </section>
 
+  <!-- ── 🖥 브라우저 작업 ───────────────────────────────── -->
+  <section class="section browser-section" id="browser">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="browserTitle">🖥 Browser tasks</h2>
+          <p data-i18n="browserSub">A real browser opens the site, clicks, fills in, collects and screenshots — and it tells you honestly where it got stuck.</p>
+        </div>
+        <button class="pill" type="button" data-open-credits>
+          <span class="dot" aria-hidden="true"></span><span data-i18n="creditsLabel">Credits</span>
+        </button>
+      </div>
+
+      <div class="work-grid">
+        <!-- 입력 -->
+        <div class="card input-card">
+          <div class="card-head">
+            <h3 data-i18n="browserTaskLabel">Task</h3>
+            <span class="result-meta" id="browserEngineBadge">Chromium</span>
+          </div>
+          <label class="sr-only" for="browserUrl" data-i18n="browserUrlLabel">Site address</label>
+          <input class="bt-input" id="browserUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false"
+                 data-i18n-attr="placeholder" data-i18n="browserUrlPh" placeholder="https://example.com/page">
+          <label class="sr-only" for="browserGoal" data-i18n="browserGoalLabel">What should it do?</label>
+          <textarea id="browserGoal" maxlength="800" spellcheck="true"
+                    data-i18n-attr="placeholder" data-i18n="browserGoalPh"
+                    placeholder="e.g. Collect the product name, price and shipping cost as a table, then save a screenshot"></textarea>
+          <div class="input-foot">
+            <label class="bt-login-toggle"><input type="checkbox" id="browserLoginOn"> <span data-i18n="browserLoginOn">This site needs my login</span></label>
+            <span class="char" id="browserChar">0</span>
+          </div>
+          <div class="bt-login" id="browserLoginBox" hidden>
+            <p class="bt-sub" data-i18n="browserLoginNote">Your login is used once for this run and deleted from the server right after. It is never saved in this app.</p>
+            <input id="browserLoginUser" type="text" autocomplete="username" spellcheck="false"
+                   data-i18n-attr="placeholder" data-i18n="browserLoginUser" placeholder="ID or e-mail">
+            <input id="browserLoginPass" type="password" autocomplete="current-password"
+                   data-i18n-attr="placeholder" data-i18n="browserLoginPass" placeholder="Password">
+          </div>
+          <div class="run-row">
+            <button class="btn btn-primary btn-run" type="button" id="browserRunBtn">
+              <span class="run-dot" aria-hidden="true"></span><span class="run-label" data-i18n="browserRun">Run in browser</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="browserStopBtn" hidden data-i18n="browserStop">Stop</button>
+          </div>
+          <p class="credit-rule" id="browserRule">1 run = 2 credits · 3 runs a day in the 5-day trial</p>
+
+          <div class="bt-limits">
+            <h4 data-i18n="browserLimitsTitle">What it can and cannot do</h4>
+            <ul class="bt-can">
+              <li data-i18n="browserCan1">Go to a site, click, fill in forms, multi-step flows</li>
+              <li data-i18n="browserCan2">Log in with your own account, collect data, tables and links</li>
+              <li data-i18n="browserCan3">Save screenshots you can view and download</li>
+            </ul>
+            <ul class="bt-cannot">
+              <li data-i18n="browserCannot1">Never bypasses a captcha or two-factor step — a person clears it once</li>
+              <li data-i18n="browserCannot2">Never operates someone else's account</li>
+              <li data-i18n="browserCannot3">Never enters card details, pays or transfers money</li>
+              <li data-i18n="browserCannot4">Sites whose terms forbid automation are out of scope</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 진행·결과 -->
+        <div class="card result-card" id="browserCard">
+          <div class="card-head">
+            <h3 data-i18n="browserResultTitle">Progress &amp; result</h3>
+            <span class="result-meta" id="browserMeta"></span>
+          </div>
+          <p class="bt-status" id="browserStatusLine" role="status" aria-live="polite"></p>
+          <div class="result-empty" id="browserEmpty">
+            <span class="big" aria-hidden="true">🖥</span>
+            <span data-i18n="browserEmpty">Give an address and a goal — the real browser goes in and does it.</span><br>
+            <span data-i18n="browserEmptyHint">The first run after a while can take a little longer while the browser wakes up.</span>
+          </div>
+          <div id="browserBody" hidden>
+            <div class="bt-blocked" id="browserBlockedBox" hidden></div>
+            <ol class="bt-steps" id="browserSteps"></ol>
+            <div class="bt-data" id="browserData"></div>
+            <div class="bt-shots" id="browserShots"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── 템플릿 ─────────────────────────────────────────── -->
   <section class="section templates" id="templates">
     <div class="wrap">
@@ -276,7 +363,7 @@
     </div>
     <div class="foot-bottom">
       <span data-i18n="footerRights">© 2026 MoneyArchiveLab. All rights reserved.</span>
-      <span>Captain AI Command Center · v1.1.0</span>
+      <span>Captain AI Command Center · v1.2.0</span>
     </div>
   </div>
 </footer>
@@ -350,6 +437,7 @@
 <script src="js/credits.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/api.js"></script>
+<script src="js/browser.js"></script>
 <script src="js/app.js"></script>
 <script src="js/support.js"></script>
 </body>
