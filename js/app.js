@@ -251,12 +251,13 @@
 
   /* 반값 이벤트가 켜져 있는가 — 서버 설정 > 기기 저장값 > config 기본값(false) */
   function dealOn() {
-    if (state.dealRemote !== null) return !!state.dealRemote;
+    /* 이 기기에서 관리자가 직접 켜고 끈 값이 있으면 그것이 우선이다(서버 값보다 먼저 본다). */
     try {
       var v = localStorage.getItem("cpt.deal.on");
       if (v === "1") return true;
       if (v === "0") return false;
     } catch (e) {}
+    if (state.dealRemote !== null) return !!state.dealRemote;
     return !!(C.firstDeal && C.firstDeal.enabled);
   }
 
@@ -275,7 +276,8 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.ok || typeof j.enabled !== "boolean") return;
-        /* 관리자 화면에서 방금 바꾼 값이 있으면 그쪽을 우선한다 */
+        /* 이 기기에서 직접 켜고 끈 값이 있으면 서버 값으로 덮지 않는다 */
+        try { if (localStorage.getItem("cpt.deal.on") !== null) return; } catch (e) {}
         if (state.dealLocal) return;
         state.dealRemote = j.enabled;
         paintPricing();

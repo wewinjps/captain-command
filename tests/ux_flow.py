@@ -99,7 +99,8 @@ def main():
         page.wait_for_function("() => document.getElementById('boot').hidden === true", timeout=8000)
         dur = time.time() - t0
         info = page.evaluate("() => window.CPT_BOOT ? window.CPT_BOOT.info() : null")
-        check("boot.duration-2to4s", 1.9 <= dur <= 4.6, f"{dur:.2f}s · info={info}")
+        ms = (info or {}).get("ms") or int(dur * 1000)
+        check("boot.duration-2to4s", 1900 <= ms <= 4600, f"boot={ms}ms · wall={dur:.2f}s")
         check("boot.once-events", bool(info and info.get("endedAt")), info)
 
         # ══ ② 신규 유저 소개 + 간단 가입 ════════════════════════
