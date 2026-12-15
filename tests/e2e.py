@@ -79,6 +79,9 @@ def main():
                                   accept_downloads=True, service_workers="block",
                                   permissions=["clipboard-read", "clipboard-write"])
         page = ctx.new_page()
+        failed_urls = []
+        page.on("response", lambda r: failed_urls.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+        page.on("requestfailed", lambda r: failed_urls.append(f"failed {r.url} {r.failure}"))
         page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: console_errors.append("pageerror: " + str(e)))
 
@@ -310,7 +313,13 @@ def main():
     if httpd:
         httpd.shutdown()
 
-    check("console.errors-0", len(console_errors) == 0, "; ".join(console_errors[:3]))
+    # 브라우저가 남기는 "Failed to load resource" 는 아래 failed_urls 로 따로 판정한다.
+    # (Gumroad 라이선스 검증은 키가 없는 상품에 404를 주는 것이 정상 동작이다)
+    soft_errors = [e for e in console_errors if not e.startswith("Failed to load resource")]
+    expected_prefixes = ("https://api.gumroad.com/v2/licenses/verify", "https://donjul-api.onrender.com/api/ai/warm")
+    unexpected = [u for u in failed_urls if not u.split(" ", 1)[1].startswith(expected_prefixes)]
+    check("console.errors-0", not soft_errors and not unexpected,
+          "; ".join((soft_errors + unexpected)[:3]))
 
     passed = sum(1 for _, ok, _ in results if ok)
     total = len(results)
