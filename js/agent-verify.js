@@ -150,6 +150,44 @@
     return issues;
   }
 
+  /* ── ④b 링크 정확도 — 실제로 수집한 주소와 같은가 ─────────────
+   * 라이브(2026-12-16)에서 확인된 결함: 수집 주소는 https://github.com/lostfnm/hotd0g 인데
+   * 답에는 https://github.com/lostfnm 으로 **잘려** 적혔다. 형식은 정상이라 위 검사로는 안 잡혔다.
+   * 그래서 '수집한 주소의 앞부분만 쓴 링크'를 잘림으로 보고, 정확한 주소를 알려 준다.
+   */
+  function checkLinkFidelity(text, ctx) {
+    var links = ctx && ctx.links ? ctx.links : [];
+    if (!links.length) return { issues: [], fixed: [] };
+    var pool = links.map(function (l) { return String((l && (l.h || l)) || ""); }).filter(Boolean);
+    var issues = [], fixed = [];
+    markdownLinks(text).forEach(function (l) {
+      var h = norm(l.href).trim();
+      if (!/^https?:/i.test(h)) return;
+      if (pool.indexOf(h) >= 0) return;                       /* 정확히 일치 — 통과 */
+      var cut = pool.filter(function (p) { return p.indexOf(h + "/") === 0 || p.indexOf(h + "?") === 0; })[0];
+      if (cut && fixed.length < 4) {
+        issues.push({ code: "link_truncated", severity: "high",
+          msg: "링크가 잘렸습니다: " + h + " → 실제 주소 " + cut.slice(0, 90) });
+        fixed.push(cut);
+      }
+    });
+    /* 표의 '링크' 칸이 주소가 아닌 글자인 경우 — 머리글 줄은 제외한다 */
+    var lines = norm(text).split("\n");
+    var badCell = lines.filter(function (line, idx) {
+      if (!/^\s*\|/.test(line)) return false;
+      if (idx + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[idx + 1])) return false;   /* 머리글 */
+      var cells = line.split("|").slice(1, -1);
+      var last = String(cells[cells.length - 1] || "").trim();
+      if (/^(링크|link|links|url|주소|href|비고)$/i.test(last)) return false;
+      return !!last && !/^https?:|^-+$|^:?-|^\s*$/.test(last) && !/\[.+\]\(https?:/.test(last);
+    });
+    if (badCell.length && fixed.length < 4) {
+      issues.push({ code: "link_cell_text", severity: "warn",
+        msg: "표의 링크 칸이 주소가 아닙니다: " + badCell[0].slice(0, 70) });
+    }
+    return { issues: issues, fixed: fixed };
+  }
+
   /* ── ⑤ 근거 · ⑥ 건수 · ⑦ 빈 결과 ─────────────────────── */
   function checkGrounding(text, ctx) {
     var issues = [];
@@ -206,12 +244,12 @@
       return { score: 0, ok: false, issues: [{ code: "empty", severity: "high", msg: "빈 답변입니다." }], stats: {} };
     }
     if (opts.structure !== false) issues = issues.concat(checkHeadings(s));
+    var fidelity = checkLinkFidelity(s, ctx);
     issues = issues.concat(checkPlaceholders(s), checkTruncation(s), checkLinks(s),
-      checkGrounding(s, ctx), checkCount(s, ctx));
+      checkGrounding(s, ctx), checkCount(s, ctx), fidelity.issues);
     if (opts.structure !== false) issues = issues.concat(checkEmptyResult(s));
 
-    var cut = 0, high = 0;
-    issues.forEach(function (it) {
+    var cut = 0, high = 0;    issues.forEach(function (it) {
       if (it.severity === "high") { cut += W[it.code] || W.placeholder; high += 1; }
       else cut += Math.min(W[it.code] || 4, 8) * 0.5;
     });
@@ -234,8 +272,12 @@
   function repairBrief(v, ctx) {
     var list = (v && v.issues || []).slice(0, 6).map(function (it) { return "- " + it.msg; });
     var wanted = (ctx && ctx.wanted) ? ("\n- 요청 건수: " + ctx.wanted + "건. 모자라면 모자란 이유와 확인 방법을 밝혀라.") : "";
+    var links = (ctx && ctx.links || []).slice(0, 6).map(function (l) { return String((l && (l.h || l)) || ""); })
+      .filter(Boolean);
+    var exact = links.length ? ("\n- 아래는 실제로 수집한 주소다. 링크는 이 주소를 **한 글자도 바꾸지 말고** 그대로 써라:\n  " +
+      links.join("\n  ")) : "";
     return "[자체 검수에서 발견된 결함 — 같은 요청을 결함 0건으로 다시 완성하라]\n" +
-      list.join("\n") + wanted +
+      list.join("\n") + wanted + exact +
       "\n\n규칙: 네 제목(### 한 줄 목표 / ### 실행 계획 / ### 실행 결과 / ### 다음 단계)을 그대로 쓰고, " +
       "TODO·○○·ㅇㅇ·X표 같은 자리표시를 남기지 말고, 코드블록을 반드시 닫고, " +
       "근거가 되는 실제 링크·표를 본문에 넣어라. 이미 맞는 내용은 버리지 말고 고쳐서 전체 답을 다시 출력하라.";
@@ -257,7 +299,8 @@
     verify: verify, repairBrief: repairBrief, summary: summary,
     headings: HEADINGS.slice(), markdownLinks: markdownLinks,
     checkHeadings: checkHeadings, checkPlaceholders: checkPlaceholders,
-    checkTruncation: checkTruncation, checkLinks: checkLinks, resultSection: resultSection
+    checkTruncation: checkTruncation, checkLinks: checkLinks, resultSection: resultSection,
+    checkLinkFidelity: checkLinkFidelity
   };
   global.CPT_VERIFY = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
