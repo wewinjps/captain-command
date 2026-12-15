@@ -55,9 +55,21 @@ window.CPT_CONFIG = {
       gumroad: {
         label: "Gumroad",
         merchantOfRecord: "Gumroad, Inc.",
-        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        checkout: {
+          pack50: "https://moneyarchivelab.gumroad.com/l/captain-ai-50",
+          pack150: "https://moneyarchivelab.gumroad.com/l/captain-ai-150",
+          pack500: "https://moneyarchivelab.gumroad.com/l/captain-ai-500",
+          starter: "https://moneyarchivelab.gumroad.com/l/captain-ai-starter",
+          pro: "https://moneyarchivelab.gumroad.com/l/captain-ai-pro"
+        },
         /* Gumroad 상품 설정에서 'Generate a unique license key' 를 켠 뒤 상품ID를 넣는다 */
-        products: {},
+        products: {
+          "9_I_OrE9JwHEk6VZFl60OA==": { credits: 50 },
+          "50oHJ9kTb6FiovRQ06aplA==": { credits: 150 },
+          "0-PlbNyjG-vsiAHkufTcZg==": { credits: 500 },
+          "Whk_hUl2iwYOQDgEulXreQ==": { credits: 300, plan: "starter" },
+          "a9d9-BhcVKA6SgTR0z22GQ==": { credits: 1000, plan: "pro" }
+        },
         licenseApi: "https://api.gumroad.com/v2/licenses/verify",
         maxUses: 3,
         planDays: 30
