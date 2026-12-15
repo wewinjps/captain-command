@@ -10,6 +10,14 @@
       "exp": null,
       "note": "owner-admin",
       "at": "2026-12-15"
+    },
+    {
+      "h": "2c1a7bfeeeb8154747fd60a19294d66ccf125a9fa9d4dd6c1c469961ee71f20e",
+      "c": 300,
+      "p": "starter",
+      "exp": null,
+      "note": "e2e-live-2026-12-15",
+      "at": "2026-12-15"
     }
   ]
 }
