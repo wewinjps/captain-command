@@ -190,4 +190,4 @@
     if (!I.dict[lang]) return;
     Object.keys(PARTIAL[lang]).forEach(function (k) { if (!I.dict[lang][k]) I.dict[lang][k] = PARTIAL[lang][k]; });
   });
-})();
+})(window);
