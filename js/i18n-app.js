@@ -37,7 +37,7 @@
       refCopyManual: "아래 내용을 복사해 친구에게 보내 주세요",
 
       gateFree: "🎁 5일 무료 체험 (카드 없이 바로 시작)",
-      gateFreeNote: "카드 등록 없이 5일 · 5크레딧",
+      gateFreeNote: "카드 없이 바로 시작 · 1인 1회",
       gatePay: "50% 반값 바로 결제",
       gatePayNote: "첫 가입 1회 한정 · 결제 화면에서 코드 {c} 자동 적용",
       gateSignup: "10초 간단 가입",
@@ -207,7 +207,7 @@
       refCopyManual: "Copy this and send it to your friend",
 
       gateFree: "🎁 Free for 5 days (start now, no card)",
-      gateFreeNote: "5 days · 5 credits, no card details",
+      gateFreeNote: "No card · once per person",
       gatePay: "Pay now at 50% off",
       gatePayNote: "First purchase only · code {c} applies automatically at checkout",
       gateSignup: "10-second sign-up",
