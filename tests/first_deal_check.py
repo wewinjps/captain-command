@@ -59,7 +59,9 @@ BADGES = {
     "fr": "Première commande — -50 %",
     "de": "Nur Erstkauf — 50 % Rabatt",
 }
-HALF = {"ko": ["₩6,950", "₩17,450", "₩48,950", "₩13,950", "₩34,950"]}
+HALF = {
+    "ko": ["6,950원", "17,450원", "48,950원", "13,950원", "34,950원"]
+}
 
 
 def main():
@@ -94,10 +96,16 @@ def main():
         packs_txt = page.inner_text("#packsGrid")
         plans_txt = page.inner_text("#plansGrid")
         for half in HALF["ko"]:
-            where = plans_txt if half.startswith("₩13,950") or half.startswith("₩34,950") else packs_txt
+            where = plans_txt if half.startswith("13,950") or half.startswith("34,950") else packs_txt
             check(f"deal.half-price {half}", half in where, where.replace("\n", " ")[:70])
-        check("deal.original-kept", ("₩13,900" in packs_txt) and ("₩27,900" in plans_txt),
+        check("deal.original-kept", ("13,900원" in packs_txt) and ("27,900원" in plans_txt),
               packs_txt.replace("\n", " ")[:60])
+        # 한국어는 기호(₩·$) 대신 한글 돈 단위로 표시
+        check("deal.ko-won-unit", ("₩" not in packs_txt) and ("₩" not in plans_txt)
+              and ("$" not in packs_txt) and ("$" not in plans_txt),
+              (packs_txt + plans_txt).replace("\n", " ")[:80])
+        note_txt = page.inner_text(".pricing-note")
+        check("deal.usd-billing-note", ("달러" in note_txt) and ("USD" in note_txt), note_txt[:80])
 
         # 2) 결제 링크
         urls = page.eval_on_selector_all("#packsGrid [data-buy], #plansGrid [data-buy]",

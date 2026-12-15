@@ -152,11 +152,19 @@
     try { localStorage.setItem(dealKey(), "used"); } catch (e) {}
   }
 
+  /* 표시 통화 — 한국어 화면은 기호(₩) 대신 한글 돈 단위로 적는다(예: 13,900원).
+     실제 청구는 결제 화면(달러) 기준이라는 안내 문구는 가격표 하단에 그대로 둔다. */
+  function money(text, lang) {
+    if (!text) return text;
+    if ((lang || I.lang) === "ko" && String(text).charAt(0) === "₩") return String(text).slice(1) + "원";
+    return text;
+  }
+
   function dealPriceText(item) {
     var D = C.firstDeal || {}, map = (D.price || {})[item.id];
     if (!map) return "";
     var cur = currencyFor(I.lang);
-    return map[cur] || map.USD || "";
+    return money(map[cur] || map.USD || "");
   }
 
   /* 할인 링크 — gumroad 상품 주소는 뒤에 /코드 를 붙이면 그 코드가 자동 적용된다 */
@@ -187,7 +195,7 @@
 
   function priceCard(item, monthly) {
     var cur = currencyFor(I.lang);
-    var price = (item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd);
+    var price = money((item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd));
     var deal = dealEligible() ? dealPriceText(item) : "";
     var list = resolveCheckouts(item.id);
     var main = list[0];
