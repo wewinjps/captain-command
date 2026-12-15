@@ -344,8 +344,78 @@
     });
   }
 
+  /* ── 고객 수리 버튼: 1차 수리와 '동시에' 감시 큐에 접수 ─────────────
+   * 2026-12-16 지시: "고객이 수리버튼 누르면 즉각 캡틴이 1차수리. 동시에 너도 감시모드로 들어가고
+   *                  수리가 안되면 너가 즉각 반응조치"
+   *  그래서 버튼을 누른 순간 ① 1차 자가수리를 시작하고 ② 같은 순간 서버 감시 큐에 pending 으로 접수한다.
+   *  1차가 성공하면 받은 토큰(upd)으로 'self_repaired' 로 바꾼다 → 감시망은 미해결만 본다.
+   *  실패·미해결이면 pending 그대로 남아 24시간 감시(check.sh)와 피클이 즉시 집어 간다.
+   */
+  function openTicket(detail) {
+    return fetchJson(api("/api/captain/escalate"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        symptom: detail || t("wRepairBtnTicket"),
+        kind: "customer-repair",
+        source: "repair-button",
+        level: 1,
+        page: location.pathname,
+        version: C.version || "",
+        ua: navigator.userAgent,
+        dev: deviceTag()
+      })
+    }).then(function (r) {
+      if (!r.ok || !r.body || !r.body.ok) return null;
+      pushLog(t("wRepairTicketOpen", { id: r.body.id }), "gold");
+      return { id: r.body.id, upd: r.body.upd || "" };
+    }).catch(function () { return null; });
+  }
+
+  function closeTicket(ticket, ok, checks, sec) {
+    if (!ticket || !ticket.id) return Promise.resolve();
+    var failed = (checks || []).filter(function (c) { return !c.ok; });
+    var note = ok
+      ? t("wRepairTicketFixed", { s: sec || "0" })
+      : (failed.map(function (c) { return c.name + (c.detail ? "(" + c.detail + ")" : ""); }).join(", ") || "1차 실패");
+    return fetchJson(api("/api/captain/escalate/update"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: ticket.id, upd: ticket.upd,
+        status: ok ? "self_repaired" : "pending",
+        note: note, checks: checks || []
+      })
+    }).then(function (r) {
+      if (r.ok && r.body && r.body.ok) {
+        pushLog(ok ? t("wRepairTicketClosed", { id: ticket.id }) : t("wRepairTicketKept", { id: ticket.id }),
+          ok ? "ok" : "bad");
+        CORE.toast(ok ? t("wRepairTicketClosedToast") : t("wRepairTicketKeptToast"), ok ? "ok" : "warn");
+      }
+      return r;
+    }).catch(function () {});
+  }
+
+  function deviceTag() {
+    try {
+      var k = "cpt.device.v1", v = localStorage.getItem(k) || "";
+      if (!v) { v = "d-" + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return ""; }
+  }
+
   function escalate(checks, sec) {
     var failed = (checks || []).filter(function (c) { return !c.ok; });
+    /* 버튼으로 이미 접수한 건이 있으면 새로 만들지 않고 그 건을 그대로 2차로 올린다(중복 접수 방지) */
+    if (state.ticket && state.ticket.id) {
+      pushLog(t("wRepairSecondRun"), "gold");
+      closeTicket(state.ticket, false, checks, sec);
+      repairBox('<b>' + CORE.esc(t("wRepairFirst")) + " · " + CORE.esc(t("wRepairFailN", { n: failed.length })) + "</b>" +
+        '<div class="rb-2nd">🛠 ' + CORE.esc(t("wRepairSecond")) + " · " + CORE.esc(t("wRepairTicket", { id: state.ticket.id })) +
+        "<br>" + CORE.esc(t("wRepairSecondNote")) + "</div>");
+      pollTicket(state.ticket.id);
+      return Promise.resolve();
+    }
     var symptom = failed.map(function (c) { return c.name + (c.detail ? "(" + c.detail + ")" : ""); }).join(", ") || "command-center";
     repairBox('<b>' + CORE.esc(t("wRepairFirst")) + " · " + CORE.esc(t("wRepairFailN", { n: failed.length })) + "</b>" +
       "<ul>" + failed.map(function (c) { return "<li>❌ " + CORE.esc(c.name) + " · " + CORE.esc(c.detail) + "</li>"; }).join("") + "</ul>" +
@@ -404,10 +474,21 @@
     state.repairing = true;
     var btn = $("selfRepair");
     if (btn) btn.disabled = true;
+    /* ② 감시 큐 접수는 1차 수리와 동시에 — 결과를 기다리지 않는다(피클이 바로 본다) */
+    var ticket = openTicket(t("wRepairBtnTicket"));
     firstPass().then(function (res) {
       state.lastRepair = Date.now();
-      if (!res.ok) return escalate(res.checks, res.sec);
-      CORE.toast(t("wRepairPass"), "ok");
+      return ticket.then(function (tk) {
+        if (!res.ok) {
+          /* 1차 실패 → 큐는 pending 유지(사유·검사 결과를 붙인다) + 2차 심층 복구 요청 */
+          return closeTicket(tk, false, res.checks, res.sec).then(function () {
+            if (tk) state.ticket = tk;      /* 2차 접수 시 같은 건에 이어 붙인다 */
+            return escalate(res.checks, res.sec);
+          });
+        }
+        CORE.toast(t("wRepairPass"), "ok");
+        return closeTicket(tk, true, res.checks, res.sec);
+      });
     }).finally(function () {
       state.repairing = false;
       if (btn) btn.disabled = false;

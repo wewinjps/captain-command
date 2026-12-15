@@ -59,11 +59,13 @@ def get(path, timeout=60):
         return json.loads(r.read())
 
 
-def chat(mode, prompt, max_tokens=3000, temperature=None, parts=None, timeout=180):
+def chat(mode, prompt, max_tokens=3000, temperature=None, parts=None, timeout=180, ensemble=False):
     msg = {"role": "user", "content": prompt}
     if parts:
         msg = {"role": "user", "content": [{"type": "text", "text": prompt}] + parts}
     body = {"mode": mode, "max_tokens": max_tokens, "messages": [msg]}
+    if ensemble:
+        body["ensemble"] = True
     if temperature is not None:
         body["temperature"] = temperature
     return post("/api/v1/chat/completions", body, timeout=timeout)
@@ -118,10 +120,12 @@ def score_item(name, res, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", default=os.path.join(REPORT_DIR, "gateway-score.json"))
+    ap.add_argument("--ensemble", action="store_true", help="교차검수 앙상블(200% 모드)로 채점")
     args = ap.parse_args()
     os.makedirs(REPORT_DIR, exist_ok=True)
+    ENS = bool(args.ensemble)
 
-    out = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "base": BASE, "items": []}
+    out = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "base": BASE, "ensemble": ENS, "items": []}
 
     # 0) 상태·한도
     try:
@@ -141,14 +145,16 @@ def main():
     # ① 사실·계산
     r = chat("precise", "한국어로 답해줘. 연봉 4,200만원 직장인의 2026년 근로소득세를 단순경비율 없이 "
                         "근로소득공제·기본공제(본인 1명)·연금보험료(소득의 9%)만 반영해 추정하고, "
-                        "계산식을 단계마다 보여 주고 세율 구간을 표로 정리해 줘. 추정임을 명시해.", max_tokens=2600)
+                        "계산식을 단계마다 보여 주고 세율 구간을 표로 정리해 줘. 추정임을 명시해.", max_tokens=2600,
+                                    ensemble=ENS)
     out["items"].append(score_item("① 일반 AI · 사실·계산", r,
                                    lambda t, res: text_scores(t, res["ms"], (res.get("json") or {}).get("tier"),
                                                               want_table=True, want_numbers=True, min_len=700)))
     print("[①]", out["items"][-1]["score"])
 
     # ② 일상 질문(짧은 답)
-    r = chat("smart", "한국어로. 퇴근 후 30분 운동을 4주 이어가려면 첫 주에 무엇부터 해야 하는지 3문장으로.", max_tokens=900)
+    r = chat("smart", "한국어로. 퇴근 후 30분 운동을 4주 이어가려면 첫 주에 무엇부터 해야 하는지 3문장으로.", max_tokens=900,
+                                    ensemble=ENS)
     def daily(t, res):
         s = text_scores(t, res["ms"], (res.get("json") or {}).get("tier"), min_len=120)
         if len(t) > 900:
@@ -159,7 +165,7 @@ def main():
 
     # ③ 창작
     r = chat("creative", "한국어로. 동네 국수집 인스타그램 첫 게시물 문구 3개를 써 줘. 각 2문장, "
-                         "과장 광고 문구 금지, 해시태그 5개 포함.", max_tokens=1600, temperature=0.9)
+                         "과장 광고 문구 금지, 해시태그 5개 포함.", max_tokens=1600, temperature=0.9, ensemble=ENS)
     def creative(t, res):
         s = text_scores(t, res["ms"], (res.get("json") or {}).get("tier"), min_len=200)
         s["내용"] = 25 if ("#" in t and len(t) >= 200) else 14
@@ -170,7 +176,7 @@ def main():
     # ④ 에이전트형 딥(문서)
     r = chat("deep", "한국어로. 소상공인 매장의 4주 매출 회복 실행계획서를 완성해 줘. "
                      "주차별 표(목표·행동·측정지표), 예상 비용, 위험과 대응, 마지막에 오늘 바로 할 3가지를 포함. "
-                     "자리표시 금지. 모르는 값은 '확인 필요'로 표시.", max_tokens=4096)
+                     "자리표시 금지. 모르는 값은 '확인 필요'로 표시.", max_tokens=4096, ensemble=ENS)
     out["items"].append(score_item("④ 에이전트형 딥(문서)", r,
                                    lambda t, res: text_scores(t, res["ms"], (res.get("json") or {}).get("tier"),
                                                               want_table=True, min_len=1800)))
@@ -179,7 +185,8 @@ def main():
     # ⑤ HTML 산출물
     r = chat("deep", "한국어로. 부가세 포함/제외 계산기 HTML 한 파일을 완성해 줘. "
                      "입력: 공급가액·부가세율·포함여부. 결과: 공급가액·부가세·합계. "
-                     "한 파일로 바로 열리게(doctype, charset, viewport, CSS·JS 내장). 설명은 짧게.", max_tokens=4096)
+                     "한 파일로 바로 열리게(doctype, charset, viewport, CSS·JS 내장). 설명은 짧게.", max_tokens=4096,
+                                    ensemble=ENS)
     def html_art(t, res):
         blocks = re.findall(r"```html\s*([\s\S]*?)```", t, re.I)
         code = blocks[0] if blocks else ""
