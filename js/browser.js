@@ -97,12 +97,14 @@
     "screenshot{name}, login{}, assert_text{text}.",
     "Rules:",
     "1) Start with goto to the starting URL (or a deeper URL you can infer from it).",
-    "2) Prefer clicking by visible text (e.g. {\"action\":\"click\",\"text\":\"Search\"}) over CSS selectors, because you cannot see the page.",
-    "3) Include one screenshot step in the middle and collect the data the goal asks for with extract/extract_table.",
-    "4) If the goal needs the user's own account, put {\"action\":\"login\"} once right after the first goto. Never invent credentials.",
-    "5) Never plan payment, card entry, money transfer, captcha solving, or sign-up for other people.",
-    "6) At most 12 steps. Keep it robust: 1-3 wait steps are fine.",
-    "7) Do not add commentary outside the JSON."
+    "2) YOU CANNOT SEE THE PAGE, so never invent CSS selectors such as '#mw-content-text > div > p'.",
+    "   Use visible text for clicking/filling ({\"action\":\"click\",\"text\":\"Search\"}, {\"action\":\"fill\",\"label\":\"Search\",\"value\":\"...\"}) and leave selector out of extract steps.",
+    "3) For data collection use extract without a selector (the whole visible text is captured) or extract_table when a table is likely.",
+    "4) Include one screenshot step in the middle. Do not use wait_for with short generic words like a country name.",
+    "5) If the goal needs the user's own account, put {\"action\":\"login\"} once right after the first goto. Never invent credentials.",
+    "6) Never plan payment, card entry, money transfer, captcha solving, or sign-up for other people.",
+    "7) At most 10 steps. Two wait{ms:800} steps are enough.",
+    "8) Do not add commentary outside the JSON."
   ].join("\n");
 
   function parseSteps(text) {
