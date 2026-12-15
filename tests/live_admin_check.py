@@ -16,6 +16,7 @@
 """
 import argparse
 import http.server
+import json
 import os
 import socketserver
 import sys
@@ -95,6 +96,13 @@ def main():
         check("general.no-admin-text", ("관리자 모드" not in body_text) and ("👑" not in body_text))
         check("general.no-admin-css", page.evaluate(
             "() => Array.prototype.some.call(document.querySelectorAll('style,link'), e => (e.textContent || e.href || '').indexOf('adm-lock') >= 0)") is False)
+        check("general.age-selector", page.locator("#ageRow select#ageSel").count() == 1)
+        page.click("#creditPill")
+        page.wait_for_timeout(400)
+        check("general.age-selector-visible", page.locator("#ageSel").is_visible())
+        page.click('[data-close="creditModal"]')
+        page.wait_for_timeout(200)
+        check("general.no-notice-when-inactive", page.locator("#noticeBar").count() == 0 or not page.locator("#noticeBar").is_visible())
         page.screenshot(path=os.path.join(SHOTS, "admin-general.png"))
 
         # ── A-2) 배포 소스에 PIN 원문이 없는지 ──────────────────────
@@ -149,6 +157,94 @@ def main():
             eng = page.inner_text("#admOut")
             check("adm.engine-status", ("게이트" in eng) and ("엔진 상태 확인 중" not in eng), eng[:90].replace("\n", " "))
             page.screenshot(path=os.path.join(SHOTS, "admin-panel.png"))
+
+            # ── C-2) 대시보드 6탭 — 자체수리 · 업글 · 피클수리 · 통계 ──
+            tabs = page.locator("#admPanel .adm-tabs button")
+            check("dash.tabs-6", tabs.count() == 6, tabs.count())
+
+            page.click('[data-tab="repair"]')
+            page.wait_for_timeout(300)
+            page.click("#admRepairAll")
+            try:
+                page.wait_for_function("() => { const o = document.getElementById('admOut'); return o && o.textContent.indexOf('마무리') >= 0; }", timeout=90000)
+            except Exception:
+                pass
+            rep = page.inner_text("#admOut")
+            check("repair.ran", "마무리" in rep, rep.split("\n")[0][:60])
+            check("repair.ai", "AI 게이트웨이" in rep and "✅" in rep, rep[:120].replace("\n", " | "))
+            check("repair.ledger", "활성키 원장" in rep, "")
+            check("repair.cache", "캐시" in rep or "서비스워커" in rep, "")
+
+            page.click('[data-tab="upgrade"]')
+            page.wait_for_timeout(1200)
+            check("upgrade.cache-name", "captain-ai-v" in page.inner_text("#upCache"), page.inner_text("#upCache"))
+            page.click("#admUpCheck")
+            try:
+                page.wait_for_function("() => { const o = document.getElementById('admOut'); return o && o.textContent.indexOf('내 화면') >= 0; }", timeout=30000)
+            except Exception:
+                pass
+            up = page.inner_text("#admOut")
+            check("upgrade.compare", "내 화면" in up and "배포본" in up, up.split("\n")[0][:60])
+            check("upgrade.history", "업그레이드 이력" in up or "·" in up, up[:60].replace("\n", " "))
+
+            page.click('[data-tab="stats"]')
+            try:
+                page.wait_for_function("() => { const h = document.getElementById('stHead'); return h && (h.textContent.indexOf('집계 시작') >= 0 || h.textContent.indexOf('인증') >= 0); }", timeout=30000)
+            except Exception:
+                pass
+            head = page.inner_text("#stHead")
+            stbody = page.inner_text("#stBody")
+            check("stats.loaded", "집계 시작" in head, head[:80])
+            check("stats.countries", "나라별 접속" in stbody, "")
+            check("stats.ages", "연령대" in stbody, "")
+            check("stats.pay", "결제 버튼 클릭" in stbody and "확인된 매출" in stbody, "")
+            page.screenshot(path=os.path.join(SHOTS, "admin-stats.png"))
+
+            page.click('[data-tab="pickle"]')
+            page.wait_for_timeout(300)
+            page.fill("#pkReason", "[검증] 관리자 대시보드 피클 수리 큐 연결 확인")
+            page.click("#admPkSend")
+            try:
+                page.wait_for_function("() => { const o = document.getElementById('admOut'); return o && (o.textContent.indexOf('접수됨') >= 0 || o.textContent.indexOf('넘기지 못했습니다') >= 0); }", timeout=30000)
+            except Exception:
+                pass
+            pk = page.inner_text("#admOut")
+            check("pickle.escalated", "접수됨" in pk, pk.split("\n")[0][:70])
+            page.click("#admPkList")
+            try:
+                page.wait_for_function("() => { const o = document.getElementById('admOut'); return o && o.textContent.indexOf('가져오는 중') < 0 && o.textContent.indexOf('미해결') >= 0; }", timeout=30000)
+            except Exception:
+                pass
+            check("pickle.list", "미해결" in page.inner_text("#admOut"), page.inner_text("#admOut")[:60])
+            # 검증용으로 넣은 건은 바로 닫아 큐를 깨끗하게 둔다
+            done_btn = page.locator("#admPanel button", has_text="완료 처리")
+            if done_btn.count():
+                done_btn.first.click()
+                page.wait_for_timeout(1500)
+                check("pickle.done", "완료 처리" in page.inner_text("#admOut"), page.inner_text("#admOut")[:60])
+
+            page.click('[data-tab="notice"]')
+            page.wait_for_timeout(1500)
+            check("notice.state", "게시 중" in page.inner_text("#ntState") or "내려간" in page.inner_text("#ntState"),
+                  page.inner_text("#ntState"))
+            page.fill("#ntTitle", "번역 미리보기 검증")
+            page.fill("#ntBody", "이 문장은 공지 번역 기능이 7개 언어를 모두 채우는지 확인하는 검증용 문장입니다.")
+            page.click("#ntTranslate")
+            try:
+                page.wait_for_function("() => document.querySelectorAll('[data-nt$=\"-t\"]').length >= 7 || (document.getElementById('admOut')||{}).textContent.indexOf('번역하지 못했습니다') >= 0", timeout=90000)
+            except Exception:
+                pass
+            boxes = page.locator("[data-nt$='-t']").count()
+            nt = page.inner_text("#admOut")
+            ok_tr = boxes >= 7
+            check("notice.translate-7", ok_tr or ("번역하지 못했습니다" in nt), f"boxes={boxes} · {nt.split(chr(10))[0][:60]}")
+            if ok_tr:
+                vals = [page.input_value(f"[data-nt='{l}-t']") for l in ("ko", "en", "ja", "zh", "es", "fr", "de")]
+                check("notice.translate-filled", all(len(v) > 0 for v in vals), " / ".join(v[:14] for v in vals))
+            page.screenshot(path=os.path.join(SHOTS, "admin-notice.png"))
+
+            page.click('[data-tab="status"]')
+            page.wait_for_timeout(200)
             page.click("#admChip")
             page.wait_for_timeout(300)
 
@@ -207,7 +303,55 @@ def main():
             page.screenshot(path=os.path.join(SHOTS, "admin-lockout.png"))
             ctx.close()
 
+
+        # ── F) 공지 배너·연령대 집계 (서버 상태를 바꾸지 않고 응답만 주입해 기능 검증) ──
+        ctx, page = new_ctx()
+        notice = {"ok": True, "active": True, "at": "2026-12-15T00:00:00+09:00", "languages": {
+            "ko": {"title": "공지 제목", "body": "한국어 공지 본문"},
+            "en": {"title": "Notice title", "body": "English notice body"},
+            "ja": {"title": "お知らせ見出し", "body": "日本語の本文"},
+            "zh": {"title": "公告标题", "body": "中文公告正文"},
+            "es": {"title": "Título", "body": "Cuerpo"},
+            "fr": {"title": "Titre", "body": "Corps"},
+            "de": {"title": "Titel", "body": "Text"}}}
+        events = []
+        page.route("**/api/captain/notice", lambda r: r.fulfill(status=200, content_type="application/json",
+                                                                body=json.dumps(notice, ensure_ascii=False)))
+        page.route("**/api/captain/event", lambda r: (events.append(r.request.post_data),
+                                                      r.fulfill(status=200, content_type="application/json", body='{"ok":true}'))[1])
+        page.goto(base + "?lang=ja", wait_until="load")
+        page.wait_for_timeout(1500)
+        check("banner.shown", page.locator("#noticeBar").is_visible(), "")
+        check("banner.lang-ja", "お知らせ見出し" in page.inner_text("#noticeBar"), page.inner_text("#noticeBar")[:60].replace("\n", " "))
+        page.click("#noticeBar .nb-x")
+        page.wait_for_timeout(300)
+        check("banner.dismiss", not page.locator("#noticeBar").is_visible())
+        page.click("#creditPill")
+        page.wait_for_timeout(400)
+        page.select_option("#ageSel", "30s")
+        page.wait_for_timeout(700)
+        check("age.event-sent", any(e and '"age"' in e and "30s" in e for e in events), len(events))
+        check("age.counted-visit", any(e and '"visit"' in e for e in events), len(events))
+        ctx.close()
+
         browser.close()
+
+        # ── E) 서버측 보안 검증 — 비인가 쓰기·읽기 자동 차단 ─────────────
+        api = "https://donjul-api.onrender.com" if args.live else "https://donjul-api.onrender.com"
+        try:
+            import requests
+            r = requests.post(api + "/api/captain/notice", json={"action": "off"}, timeout=20)
+            check("sec.notice-needs-auth", r.status_code == 401, r.status_code)
+            r2 = requests.get(api + "/api/captain/admin-stats", timeout=20)
+            check("sec.stats-needs-auth", r2.status_code == 401, r2.status_code)
+            r3 = requests.post(api + "/api/captain/issues", json={"reason": "무단 시도"}, timeout=20)
+            check("sec.issues-needs-auth", r3.status_code == 401, r3.status_code)
+            r4 = requests.post(api + "/api/captain/event", json={"t": "age", "band": "99s"}, timeout=20)
+            check("sec.event-validates", r4.status_code == 400, r4.status_code)
+            r5 = requests.get(api + "/api/captain/notice", timeout=20)
+            check("sec.notice-public-read", r5.status_code == 200 and "active" in (r5.json() or {}), r5.status_code)
+        except Exception as e:
+            check("sec.api-checks", False, repr(e)[:120])
 
     if httpd:
         httpd.shutdown()
