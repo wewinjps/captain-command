@@ -513,8 +513,9 @@
             fetch(base + "/api/video/status/" + id, { cache: "no-store" })
               .then(function (r) { return r.json(); })
               .then(function (st) {
-                if (st && st.state === "done") {
+                if st && st.state === "done") {
                   resolve({ id: id, url: base + "/api/video/file/" + id + ".mp4",
+                            poster: st.poster ? base + st.poster : "",
                             download: base + "/api/video/file/" + id + ".mp4?dl=1",
                             seconds: st.seconds || 0, sizeKb: st.size_kb || 0,
                             engines: st.engines || {}, scenes: st.scenes || 0,
@@ -540,7 +541,8 @@
     if (!m.video) return "";
     var v = m.video;
     return '<figure class="vid-card" data-vid="' + m.id + '">' +
-      '<video src="' + v.url + '" controls playsinline preload="metadata" ' +
+      '<video src="' + v.url + '"' + (v.poster ? ' poster="' + v.poster + '"' : "") +
+      ' controls playsinline preload="metadata" ' +
       'style="width:100%;border-radius:14px;background:#000;display:block"></video>' +
       "<figcaption>🎬 " + esc(v.seconds ? v.seconds.toFixed(1) + "s · " + Math.round(v.sizeKb / 1024 * 10) / 10 + "MB" : "MP4") +
       '<a class="img-btn" href="' + v.download + '" download="captain-video.mp4">' + esc(t("wVidSave")) + "</a>" +
