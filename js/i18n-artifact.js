@@ -37,7 +37,10 @@
       browserLinksFull: "링크 {n}개",
       browserShowAll: "전문 보기",
       browserHideAll: "접기",
-      chatPlaceholderNote: "⚠ 확인이 필요한 값: {v} — 실제 정보로 채워 주세요."
+      chatPlaceholderNote: "⚠ 확인이 필요한 값: {v} — 실제 정보로 채워 주세요.",
+      chatCutWarning: "⚠ 응답이 길이 한도에서 끊겼습니다. 코드가 중간에 끝났다면 ‘계속’이라고 한 번 더 보내 주세요.",
+      artPartial: "응답이 끝까지 오지 않아 코드가 잘렸을 수 있습니다. ‘계속’이라고 보내면 이어서 완성합니다.",
+      artPartialTag: "일부 잘림"
     },
     en: {
       pdfMaking: "Building the PDF file…",
@@ -69,7 +72,10 @@
       browserLinksFull: "{n} links",
       browserShowAll: "Show all",
       browserHideAll: "Collapse",
-      chatPlaceholderNote: "⚠ Values to confirm: {v} — fill these with your real details."
+      chatPlaceholderNote: "⚠ Values to confirm: {v} — fill these with your real details.",
+      chatCutWarning: "⚠ The answer was cut at the length limit. If the code stops mid-way, send ‘continue’ once.",
+      artPartial: "The answer ended early, so the code may be cut. Send ‘continue’ to finish it.",
+      artPartialTag: "partial"
     },
     ja: {
       pdfMaking: "PDFファイルを作成中…", pdfSaved: "PDFを保存しました · {kb}KB",

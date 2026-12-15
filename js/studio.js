@@ -255,7 +255,7 @@
       }
       var warn = (m.warn || "").trim();
       body = '<div class="bubble-md">' + MD.render(m.text || "") + "</div>" + taskHtml + shots +
-        (warn ? '<p class="bubble-warn">' + esc(warn) + "</p>" : "") +
+        (warn ? '<p class="bubble-warn">' + esc(warn).replace(/\n/g, "<br>") + "</p>" : "") +
         '<div class="bubble-meta">' + esc(m.meta || "") + "</div>" +
         (global.CPT_DELIVER ? global.CPT_DELIVER.artifactBar(m) : "") +
         (m.offer ? '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' +
@@ -648,7 +648,7 @@
     var s = state.settings || DEFAULTS;
     var base = (C.credits && C.credits.tokens && C.credits.tokens[mode]) || 1400;
     if (s.length === "short") return Math.min(base, 900);
-    if (s.length === "detailed") return Math.max(base, 2600);
+    if (s.length === "detailed") return Math.max(base, 4096);
     return base;
   }
 
@@ -811,8 +811,11 @@
       am.text = r.text;
       am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length });
       /* 미완성 자리표시가 남으면 숨기지 않고 알린다 */
+      var warns = [];
       var ph = placeholders(r.text);
-      if (ph.length) am.warn = t("chatPlaceholderNote", { v: ph.join(", ") });
+      if (ph.length) warns.push(t("chatPlaceholderNote", { v: ph.join(", ") }));
+      if (((r.text.match(/```/g) || []).length) % 2 === 1) warns.push(t("chatCutWarning"));
+      if (warns.length) am.warn = warns.join("\n");
       /* 접속 불가라고만 답했는데 주소가 있었다면 → 실제 브라우저 실행을 한 번에 제안 */
       var refused = /(제공되지 않|접속할 수 없|접속이 불가|가져올 수 없|확인할 수 없|not available|cannot access|can't access|unable to (?:access|browse)|no (?:web )?access)/i.test(r.text);
       var hadUrl = /https?:\/\/[^\s]+/i.test(text || "");

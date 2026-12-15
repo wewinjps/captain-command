@@ -1557,3 +1557,4 @@ body.vip-mode #creditSplit { display: none !important; }
   .bt-table { min-width: 360px; font-size: 12px; }
   .chat-shots a { width: 128px; }
 }
+.artbar-warn { flex-basis: 100%; font-size: 10.5px; color: #ffd9a8; }

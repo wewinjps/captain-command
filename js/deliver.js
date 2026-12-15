@@ -162,8 +162,22 @@
     while ((m = re.exec(String(text || "")))) {
       if (looksHtml(m[1], m[2])) out.push({ lang: (m[1] || "html").toLowerCase(), code: m[2] });
     }
+    /* 응답이 토큰 한도에서 잘리면 코드블록이 닫히지 않는다 — 그래도 실행 파일로 건진다 */
+    var src = String(text || "");
+    if (((src.match(/```/g) || []).length) % 2 === 1) {
+      var at = src.lastIndexOf("```");
+      var rest = src.slice(at + 3);
+      var nl = rest.indexOf("\n");
+      if (nl >= 0) {
+        var lg = rest.slice(0, nl).trim().toLowerCase();
+        var body = rest.slice(nl + 1);
+        if (looksHtml(lg, body) && body.trim().length > 80) {
+          out.push({ lang: lg || "html", code: body, partial: true });
+        }
+      }
+    }
     if (!out.length) {
-      var s = String(text || "").trim();
+      var s = src.trim();
       if (/^<!doctype html/i.test(s) || /^<html[\s>]/i.test(s)) out.push({ lang: "html", code: s });
     }
     return out;
@@ -281,7 +295,8 @@
       '<button type="button" data-artact="view">' + esc(t("artPreview")) + "</button>" +
       '<button type="button" data-artact="share">' + esc(t("artShare")) + "</button>" +
       '<button type="button" data-artact="pdf">' + esc(t("autoOutPdf")) + "</button>" +
-      '<span class="artbar-name">' + esc(title) + "</span>" +
+      '<span class="artbar-name">' + esc(title) + (a.partial ? " · " + esc(t("artPartialTag")) : "") + "</span>" +
+      (a.partial ? '<span class="artbar-warn">' + esc(t("artPartial")) + "</span>" : "") +
       "</div>";
   }
 

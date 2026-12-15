@@ -88,7 +88,7 @@ window.CPT_CONFIG = {
     perRun: 1,               // 채팅 실행 1회 = 게이지 1칸
     browserRun: 2,           // 🖥️ 브라우저 작업 = 게이지 2칸
     maxInputChars: 8000,
-    tokens: { fast: 1400, precise: 2600, creative: 2600 }
+    tokens: { fast: 1600, precise: 4096, creative: 3600 }
   },
 
   /* ── 결제 ─────────────────────────────────────────────
