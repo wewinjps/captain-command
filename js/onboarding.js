@@ -227,8 +227,8 @@
         try { global.CPT_LIVE.track("signup", { band: band }); } catch (err) {}
       }
     }
-    var btn = $("gateGo");
-    if (btn) { btn.disabled = true; btn.textContent = t("trialClaimChecking"); }
+    var btn = $("gateFree");
+    if (btn) { btn.disabled = true; btn.classList.add("busy"); }
     claimTrial(email).then(function (state) {
       /* state: granted | already | offline — already = 이 이메일이 무료 체험을 이미 받았다 */
       if (state === "already") {
@@ -242,8 +242,15 @@
       closeGate();
       toast(state === "offline" ? t("trialClaimOffline") : t("trialClaimNew", { n: nick }), state === "offline" ? "info" : "ok");
       try { global.dispatchEvent(new CustomEvent("cpt:signup", { detail: { nick: nick, trial: true } })); } catch (err) {}
+      /* 친구 추천 코드로 가입했으면 초대자에게 3일 적립(서버 원장) + 내 초대 코드 준비 */
+      var entered = ($("vipCode") && $("vipCode").value || "").trim();
+      sha256hex(email).then(function (h) {
+        if (entered && h) claimRef(entered, h);
+        return prepRef(h);
+      }).catch(function () {});
     }).finally(function () {
-      if (btn) { btn.disabled = false; btn.textContent = t("gateSubmit"); }
+      if (btn) { btn.disabled = false; btn.classList.remove("busy"); }
+      paintGateClaim();
     });
   }
 
@@ -283,6 +290,148 @@
     });
   }
 
+  /* ── 친구 초대(추천) — 서버 원장과 실제로 주고받는다 ────────────────
+   *  · 친구가 내 코드로 가입 → 서버가 초대자에게 +3일 (10명째 ×2배 보너스 = 합계 60일)
+   *  · 내 코드의 적립 일수를 받아 '무료 체험 만료일'에 실제로 더한다(credits.addTrialDays).
+   *  · 코드는 이메일 해시에서 결정적으로 만들어 저장 전에도 같은 값이 나온다(원문 미전송).
+   */
+  var K_REF = "cpt.ref.v1";
+
+  function refState() {
+    try { return JSON.parse(localStorage.getItem(K_REF) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveRef(v) {
+    try { localStorage.setItem(K_REF, JSON.stringify(v || {})); } catch (e) {}
+  }
+  function liveBase() { return (C.live && C.live.base) || ""; }
+
+  function postJson(url, body) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+    return fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined, body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json(); })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  function prepRef(emailHash) {
+    var base = liveBase();
+    if (!base || !emailHash) return Promise.resolve(null);
+    return postJson(base + "/api/captain/ref/new", { email_hash: emailHash }).then(function (j) {
+      if (!j || !j.ok) return null;
+      var st = refState();
+      st.code = j.code;
+      st.count = j.count || 0;
+      st.days = j.days || 0;
+      st.bonus = !!j.bonus;
+      st.link = j.link || "";
+      st.hash = emailHash;
+      saveRef(st);
+      applyRefDays(st);
+      paintRefCard(st);
+      return st;
+    }).catch(function () { return null; });
+  }
+
+  /* 서버가 준 적립 일수를 체험 만료일에 실제로 더한다(같은 값은 한 번만) */
+  function applyRefDays(st) {
+    if (!st || !CR || !CR.addTrialDays) return 0;
+    var added = CR.addTrialDays(st.days || 0);
+    if (added > 0) toast(t("refDaysAdded", { n: added }), "ok");
+    return added;
+  }
+
+  function claimRef(code, emailHash) {
+    var base = liveBase();
+    if (!base) return Promise.resolve(null);
+    return postJson(base + "/api/captain/ref/claim", { code: code, email_hash: emailHash }).then(function (j) {
+      if (j && j.ok) toast(t("refCredited", { code: j.code, n: j.days || 0 }), "ok");
+      else if (j && j.error === "not_found") toast(t("refNotFound"), "warn");
+      else if (j && j.error === "self") toast(t("refSelf"), "warn");
+      return j;
+    }).catch(function () { return null; });
+  }
+
+  function paintRefCard(st) {
+    var card = $("refCard");
+    if (!card) return;
+    var s2 = st || refState();
+    if (!s2.code) { card.hidden = true; return; }
+    card.hidden = false;
+    var codeEl = $("refCode");
+    if (codeEl) codeEl.textContent = s2.code;
+    var stateEl = $("refState");
+    if (stateEl) {
+      stateEl.textContent = (t("refProgress", { n: s2.count || 0, d: s2.days || 0 }) +
+        (s2.bonus ? " · " + t("refBonusOn") : ""));
+    }
+  }
+
+  function copyRef(kind) {
+    var s2 = refState();
+    if (!s2.code) return;
+    var url = s2.link || ("https://wewinjps.github.io/captain-command/?ref=" + s2.code);
+    var text = kind === "link" ? url : s2.code;
+    var done = function () { toast(kind === "link" ? t("refLinkCopied") : t("refCodeCopied"), "ok"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { prompt(t("refCopyManual"), text); });
+    } else {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done();
+      } catch (e) { prompt(t("refCopyManual"), text); }
+    }
+  }
+
+  function bindRef() {
+    var a = $("refCopyLink"), b = $("refCopyCode");
+    if (a) a.addEventListener("click", function () { copyRef("link"); });
+    if (b) b.addEventListener("click", function () { copyRef("code"); });
+    var apply = $("vipApply");
+    if (apply) apply.addEventListener("click", function () {
+      var code = ($("vipCode") && $("vipCode").value || "").trim().toUpperCase();
+      if (!code) return;
+      var base = liveBase();
+      if (!base) return;
+      fetch(base + "/api/captain/ref/status?code=" + encodeURIComponent(code), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) toast(t("refValid", { c: j.code, n: j.count || 0 }), "ok");
+          else toast(t("refNotFound"), "warn");
+        }).catch(function () {});
+    });
+  }
+
+  /* 주소에 ?ref=CODE 가 있으면 추천칸에 미리 채운다 */
+  function takeRefFromUrl() {
+    try {
+      var m = String(location.search || "").match(/[?&]ref=([A-Za-z0-9]{4,12})/);
+      if (!m) return;
+      var el = $("vipCode");
+      if (el && !el.value) { el.value = m[1].toUpperCase(); el.classList.add("prefilled"); }
+      var row = $("gateRefRow");
+      if (row) row.classList.add("has");
+    } catch (e) {}
+  }
+
+  /* 돌아온 사용자: 저장된 해시로 내 코드 적립 상태를 새로 받아 만료일에 반영 */
+  function refreshRef() {
+    var st = refState();
+    if (!st.hash) return Promise.resolve(null);
+    var base = liveBase();
+    if (!base) return Promise.resolve(null);
+    return fetch(base + "/api/captain/ref/status?code=" + encodeURIComponent(st.code || ""), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) return null;
+        st.count = j.count || 0; st.days = j.days || 0; st.bonus = !!j.bonus;
+        saveRef(st); applyRefDays(st); paintRefCard(st);
+        return st;
+      }).catch(function () { return null; });
+  }
+
   function goPricing() {
     setSess(S_GATE, "1");
     if (global.CPT_SCREENS) global.CPT_SCREENS.openSheet("pricingSheet");
@@ -298,17 +447,32 @@
     setTimeout(function () { el.className = "toast"; }, 4600);
   }
 
+  /* 빈칸이면 그 칸으로 안내하고, 채워져 있으면 곧바로 가입·입장한다 — 버튼은 노란 것 하나뿐 */
+  function gateTryStart() {
+    var dd = CR && CR.get ? CR.get() : null;
+    if (dd && dd.noTrial) { goPricing(); return; }
+    var form = $("gateForm");
+    if (form) form.classList.add("hi");
+    var nick = ($("gateName") && $("gateName").value || "").trim();
+    var email = ($("gateEmail") && $("gateEmail").value || "").trim();
+    var hint = $("gateGoHint");
+    if (hint) hint.hidden = false;
+    if (nick.length < 2) {
+      gateError(t("gateNameErr"));
+      var n1 = $("gateName"); if (n1) n1.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      gateError(t("gateEmailErr"));
+      var e1 = $("gateEmail"); if (e1) e1.focus();
+      return;
+    }
+    submitGate();
+  }
+
   function bindGate() {
     var free = $("gateFree");
-    if (free) free.addEventListener("click", function () {
-      var dd = CR && CR.get ? CR.get() : null;
-      if (dd && dd.noTrial) { goPricing(); return; }
-      var form = $("gateForm");
-      if (form) form.classList.add("hi");
-      var name = $("gateName");
-      if (name) name.focus();
-      gateError("");
-    });
+    if (free) free.addEventListener("click", gateTryStart);
 
     var pay = $("gatePay");
     if (pay) pay.addEventListener("click", function () { closeGate(); goPricing(); });
@@ -340,6 +504,8 @@
 
   function init() {
     bindGate();
+    bindRef();
+    takeRefFromUrl();
     bindAdmin();
     document.addEventListener("cpt:lang", function () { buildAgeOptions(); });
     boot();
@@ -347,12 +513,19 @@
 
   global.addEventListener("cpt:deal", function () { paintGateClaim(); });
 
+  /* 로그인한 사용자가 앱을 열 때마다 초대 적립을 확인한다(받은 3일이 실제로 늘어난다) */
+  global.addEventListener("cpt:signup", function () { setTimeout(function () { refreshRef(); }, 1200); });
+  setTimeout(function () {
+    try { if (registered() && !($("introGate") && !$("introGate").hidden)) refreshRef(); } catch (e) {}
+  }, 2500);
+
   global.CPT_BOOT = {
     info: function () {
       return { startedAt: info.startedAt, endedAt: info.endedAt, ms: info.ms, skipped: info.skipped };
     },
     user: readUser,
     registered: registered,
+    ref: function () { return refState(); },
     gateOpen: function () {
       var g = $("introGate");
       return !!(g && !g.hidden);

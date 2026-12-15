@@ -69,10 +69,10 @@
       <span class="gate-badge" data-i18n="introBadge">🎁 신규 가입 혜택</span>
       <h2 id="gateHeadline" class="gate-headline" data-i18n="introHeadline">One line of instruction…</h2>
       <p class="gate-body" data-i18n="introBody">Business plans, marketing copy…</p>
-      <ul class="gate-benefits">
-        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB1">가입하면 5일 무료 · 그동안 무제한</span></li>
-        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB2">카드 등록 없이 바로 시작 · 1인 1회</span></li>
-        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB3">채팅에 지시하면 바로 실행 · 결과는 같은 창에</span></li>
+      <ul class="gate-benefits gate-hooks">
+        <li><span aria-hidden="true">💬</span> <span data-i18n="hook1">일반 AI 대화는 평생 무료 — 크레딧 차감 0</span></li>
+        <li><span aria-hidden="true">⚡</span> <span data-i18n="hook2">AI 에이전트·무인자동화 실행에만 크레딧 소모 — 무인 수익 파이프라인 가동</span></li>
+        <li><span aria-hidden="true">🎁</span> <span data-i18n="hook3">친구 초대 1명당 3일 무료 · 10명 추천 시 ×2배 보너스 60일 무료!</span></li>
       </ul>
     </section>
 
@@ -109,16 +109,16 @@
             </select>
           </label>
         </div>
-        <div class="gate-vip">
+        <div class="gate-vip" id="gateRefRow">
           <label>
-            <span data-i18n="vipCode">Referral code (optional)</span>
+            <span data-i18n="refCodeLabel">친구 추천 코드 (선택) — 3일이 서로에게 적립됩니다</span>
             <input id="vipCode" type="text" maxlength="32" autocomplete="off" spellcheck="false"
                    data-i18n-attr="placeholder" data-i18n="vipCodePh" placeholder="Have a referral code?">
           </label>
           <button class="btn btn-soft btn-sm" type="button" id="vipApply" data-i18n="vipApply">Use code</button>
         </div>
         <p class="gate-err" id="gateErr" role="alert" hidden></p>
-        <button class="btn btn-primary gate-submit" type="submit" id="gateGo" data-i18n="gateSubmit">Start free</button>
+        <p class="gate-hint" id="gateGoHint" hidden data-i18n="gateGoHint">위의 노란 버튼 하나로 시작됩니다 — 닉네임·이메일만 채워 주세요.</p>
         <p class="gate-privacy" data-i18n="gatePrivacy">Your name and e-mail stay on this device…</p>
       </form>
 
@@ -340,6 +340,16 @@
       <section class="section pricing" id="pricing">
         <div class="wrap">
           <p class="sheet-sub" data-i18n="pricingSub">Top up when you need it, or subscribe for a monthly allowance.</p>
+
+          <section class="ref-card" id="refCard" hidden>
+            <b data-i18n="refTitle">🎁 친구 초대 — 1명당 3일, 10명이면 60일</b>
+            <p class="ref-line"><span data-i18n="refMine">내 초대 코드</span>: <code id="refCode">—</code></p>
+            <p class="ref-line ref-state" id="refState"></p>
+            <div class="ref-acts">
+              <button class="btn btn-soft btn-sm" type="button" id="refCopyLink" data-i18n="refCopyLink">초대 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="refCopyCode" data-i18n="refCopyCode">코드 복사</button>
+            </div>
+          </section>
           <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
 
           <div class="deal-admin" id="dealAdmin" hidden>

@@ -1576,3 +1576,25 @@ html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
   word-break: normal; overflow-wrap: anywhere;
 }
 .bubble-md pre, .bubble-md pre code { word-break: normal; overflow-wrap: normal; }
+
+/* ── 가입 유도(게이트) — 꼬심 3포인트 · 단일 노란 버튼 · 초대 카드 (2026-12-16) ── */
+.gate-benefits.gate-hooks { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; gap: 9px; }
+.gate-benefits.gate-hooks li {
+  display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.5; color: #e7edf9;
+}
+.gate-benefits.gate-hooks li span:first-child { font-size: 15px; line-height: 1.25; }
+.gate-benefits.gate-hooks li b { color: #ffd479; }
+.gate-hint { margin: 8px 0 0; font-size: 12px; color: #9fb0cd; line-height: 1.5; }
+.gate-free.busy { opacity: .65; pointer-events: none; }
+.gate-vip input.prefilled { border-color: #ffd479; box-shadow: 0 0 0 2px rgba(255, 212, 121, .18); }
+.ref-card {
+  border: 1px solid rgba(255, 212, 121, .35); background: rgba(255, 212, 121, .06);
+  border-radius: 12px; padding: 12px 14px; margin: 0 0 14px;
+}
+.ref-card b { display: block; font-size: 14px; color: #ffd479; margin-bottom: 6px; }
+.ref-line { margin: 3px 0; font-size: 12.5px; color: #dfe7f5; }
+.ref-line code { font-size: 15px; letter-spacing: .12em; color: #fff; background: rgba(0, 0, 0, .25); padding: 2px 8px; border-radius: 6px; }
+.ref-state { color: #a9b8d3; }
+.ref-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }

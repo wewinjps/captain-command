@@ -114,6 +114,29 @@
     var d = get();
     return !d.noTrial && Date.now() < d.trial.expiresAt;
   }
+  /* 친구 초대 보너스 일수 적용 — 서버가 확인해 준 일수만 넘어온다(앱이 임의로 만들지 않는다).
+   * 같은 보너스는 한 번만 더한다(누적 일수 = 서버 값). 반환: 새로 더한 일수 */
+  function addTrialDays(days) {
+    var n = Math.max(0, Math.min(60, Math.floor(Number(days) || 0)));
+    var d = read() || init();
+    var have = Math.max(0, Math.floor(Number((d.trial && d.trial.bonusDays) || 0)));
+    if (n <= have) return 0;
+    var add = n - have;
+    d.trial = d.trial || { startedAt: Date.now(), expiresAt: Date.now() };
+    d.trial.bonusDays = n;
+    d.trial.expiresAt = d.trial.startedAt + (TRIAL_HOURS + n * 24) * 3600000;
+    if (d.trial.expiresAt < Date.now()) d.trial.expiresAt = Date.now() + add * 86400000;
+    d.noTrial = false;
+    write(d);
+    saveSig(d);
+    return add;
+  }
+
+  function trialBonusDays() {
+    var d = get();
+    return Math.max(0, Math.floor(Number((d.trial && d.trial.bonusDays) || 0)));
+  }
+
   function trialMsLeft() { var d = get(); return d.noTrial ? 0 : Math.max(0, d.trial.expiresAt - Date.now()); }
   function trialDaysLeft() { return Math.ceil(trialMsLeft() / 86400000); }
 
@@ -246,7 +269,11 @@
     var t = d.trial || {};
     if (!(t.startedAt > 0) || !(t.expiresAt > 0)) return false;
     if (t.expiresAt < t.startedAt) return false;
-    if (t.expiresAt - t.startedAt !== TRIAL_HOURS * 3600000) return false;   // 기간 연장 변조
+    /* 기간 연장 변조 검사 — 단, '친구 초대 보너스'는 서버가 준 일수(bonusDays)만큼 정당하게 늘어난다.
+     * bonusDays 는 0~60일(초대 10명 ×2배 상한)까지만 인정한다. */
+    var bonusD = Math.max(0, Math.floor(Number(t.bonusDays) || 0));
+    if (bonusD > 60) return false;
+    if (t.expiresAt - t.startedAt !== (TRIAL_HOURS + bonusD * 24) * 3600000) return false;
     if (t.startedAt > now + 5 * 60000) return false;                        // 미래 시작점
     if (typeof d.runs !== "number" || d.runs < 0 || d.runs > 5000000) return false;
     if ((d.pass.until || 0) > now + 400 * 86400000) return false;           // 1년 이상 미래 = 변조
@@ -296,6 +323,7 @@
     isVip: isVip, setVip: setVip,
     dailyLeft: function () { return leftRuns(); }, paidLeft: bonusRuns, dailyAmount: DAILY_RUNS,
     tickets: tickets, ticketCount: ticketCount, ticketRuns: ticketRuns, useTicket: useTicket,
-    dayKey: dayKey, freeAmount: HALF_RUNS, trialHours: TRIAL_HOURS
+    dayKey: dayKey, freeAmount: HALF_RUNS, trialHours: TRIAL_HOURS,
+    addTrialDays: addTrialDays, trialBonusDays: trialBonusDays
   };
 })(window);
