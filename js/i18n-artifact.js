@@ -178,4 +178,16 @@
     if (!I.dict[lang]) return;
     Object.keys(K[lang]).forEach(function (k) { I.dict[lang][k] = K[lang][k]; });
   });
-})(window);
+  /* 잘린 산출물 표시 — 위 7개 언어 중 나머지 언어 보충 */
+  var PARTIAL = {
+    ja: { artPartial: "回答が途中で終わったため、コードが切れている可能性があります。「続けて」と送ると仕上げます。", artPartialTag: "一部切れ" },
+    zh: { artPartial: "回答中途结束,代码可能被截断。发送“继续”即可补完。", artPartialTag: "部分截断" },
+    es: { artPartial: "La respuesta terminó antes: el código puede estar cortado. Envía «continúa» para terminarlo.", artPartialTag: "parcial" },
+    fr: { artPartial: "La réponse s’est arrêtée avant la fin : le code est peut-être tronqué. Envoyez « continue ».", artPartialTag: "partiel" },
+    de: { artPartial: "Die Antwort endete vorzeitig — der Code kann abgeschnitten sein. Sende „weiter“.", artPartialTag: "teilweise" }
+  };
+  Object.keys(PARTIAL).forEach(function (lang) {
+    if (!I.dict[lang]) return;
+    Object.keys(PARTIAL[lang]).forEach(function (k) { if (!I.dict[lang][k]) I.dict[lang][k] = PARTIAL[lang][k]; });
+  });
+})();
