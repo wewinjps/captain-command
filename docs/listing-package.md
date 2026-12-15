@@ -90,3 +90,51 @@ providers: {
 python3 tools/issue_key.py --credits 50 --product pack50 --note "gumroad order 1234"
 ```
 출력된 `CPT-XXXX-XXXX-XXXX` 를 구매자에게 전달. `data/licenses.json` 커밋·푸시 → 즉시 사용 가능.
+
+## 7. 실제 등록 결과 (2026-12-15 실행분)
+
+### Gumroad — 운영자 MoneyArchiveLab · 5종 전부 판매 중
+
+| 상품 | 가격 | 판매 페이지 | 상품 ID(라이선스 검증) |
+|---|---|---|---|
+| pack50 | $9.99 | https://moneyarchivelab.gumroad.com/l/captain-ai-50 | `9_I_OrE9JwHEk6VZFl60OA==` |
+| pack150 | $24.99 | https://moneyarchivelab.gumroad.com/l/captain-ai-150 | `50oHJ9kTb6FiovRQ06aplA==` |
+| pack500 | $69.99 | https://moneyarchivelab.gumroad.com/l/captain-ai-500 | `0-PlbNyjG-vsiAHkufTcZg==` |
+| starter | $19.99/월 (멤버십) | https://moneyarchivelab.gumroad.com/l/captain-ai-starter | `Whk_hUl2iwYOQDgEulXreQ==` |
+| pro | $49.99/월 (멤버십) | https://moneyarchivelab.gumroad.com/l/captain-ai-pro | `a9d9-BhcVKA6SgTR0z22GQ==` |
+
+- 5개 모두 상품 Content에 **License key 블록**이 있어 구매 영수증에 키가 자동 발급된다. 앱은 `api.gumroad.com/v2/licenses/verify`로 키를 직접 검증하므로 별도 원장 등록이 필요 없다.
+- Gumroad Discover(추천 노출)는 *1건 이상 판매 + 잔액 $100* 조건 전에는 켜지지 않는다.
+- 상품 커버/썸네일은 Gumroad 업로더가 파일 선택 단계에서 멈춰 이미지 없이 발행됐다. 필요하면 각 상품 → Edit → Cover에서 직접 올린다(1200×630 `icons/og-1200.png`).
+
+### Payhip — 스토어 MoneyArchiveLab · 팩 3종 판매 중
+
+| 상품 | 가격 | 판매 페이지 |
+|---|---|---|
+| pack50 | US$9.99 | https://payhip.com/b/YygMm |
+| pack150 | US$24.99 | https://payhip.com/b/mTpNt |
+| pack500 | US$69.99 | https://payhip.com/b/pJW4b |
+
+- 각 상품 Advanced options → *Generate unique license keys for each sale* 를 켰다. Payhip은 키를 영수증에 넣어 주므로, 판매 알림을 보고 원문 키의 SHA-256을 `data/licenses.json`에 넣으면 앱 원장 경로로도 검증된다(현재는 Gumroad 경로가 우선).
+- **결제 수단 미연결**: Payhip 스토어에 PayPal/Stripe가 연결되지 않아 상품 페이지에 "Seller is unable to receive payments"가 뜬다. 연결은 대표님 계정 권한 결정이므로 자동으로 하지 않았다 → Settings → Payments에서 PayPal 또는 Stripe를 연결하면 즉시 결제 가능.
+- **구독 2종 보류**: Payhip은 구독(멤버십) 판매에 Stripe 연결을 요구한다("We're not able to support PayPal subscriptions yet"). Stripe 연결 후 멤버십 상품을 발행하면 된다(초안 `Membership Pricing` 화면까지 만들어 둠).
+
+### 크티(ctee.kr) — 플레이스 @moneyarchivelab · 50·150크레딧 판매 중
+
+| 상품 | 가격 | 상태 |
+|---|---|---|
+| 50크레딧 이용권 | ₩13,900 | 등록 완료(완성형·생성형 AI 표기) |
+| 150크레딧 이용권 | ₩34,900 | 등록 완료 |
+| 500크레딧 이용권 | ₩97,900 | 콘솔이 백지로 멈춰 등록 보류 — 다음 접속 때 추가 |
+| Starter (월 300) | ₩27,900/월 | 보류 — 크티 멤버십 상품으로 별도 발행 필요 |
+| Pro (월 1,000) | ₩69,900/월 | 보류 — 위와 동일 |
+
+- 크티 콘텐츠 상품은 결제 즉시 파일이 제공되므로, 상품 파일로 `listings/captain-ai-getting-started.txt`(활성키 등록 안내문)를 올리고 실제 활성키는 결제 확인 후 `tools/issue_key.py`로 발급해 문자·메일로 전달한다.
+- 크티 상세 페이지에는 생성형 AI 사용 고지(대부분 AI로 제작)와 환불·문의를 명시했다.
+
+## 8. 등록 후 남은 일(사람 결정이 필요한 것)
+
+1. **Payhip 결제 수단 연결**(PayPal 또는 Stripe) — 연결하면 팩 3종 즉시 판매.
+2. **Payhip 구독 2종** — Stripe 연결 후 멤버십으로 발행.
+3. **크티 500·구독 2종** — 콘솔 정상화 후 등록.
+4. Gumroad 상품 커버 이미지·카테고리 보완과 Discover 신청(첫 판매 후).

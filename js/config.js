@@ -77,7 +77,13 @@ window.CPT_CONFIG = {
       payhip: {
         label: "Payhip",
         merchantOfRecord: "Payhip Ltd.",
-        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        checkout: {
+          pack50: "https://payhip.com/b/YygMm",
+          pack150: "https://payhip.com/b/mTpNt",
+          pack500: "https://payhip.com/b/pJW4b",
+          starter: "",
+          pro: ""
+        },
         /* Payhip 결제도 활성키 원장으로 지급한다(구매 후 tools/issue_key.py) */
         unlockLedger: "data/licenses.json",
         planDays: 30
