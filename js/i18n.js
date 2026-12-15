@@ -1281,6 +1281,20 @@
     if (T[l]) Object.keys(EXTRA4[l]).forEach(function (k) { T[l][k] = EXTRA4[l][k]; });
   });
 
+  /* 다중 결제 수단 표기 */
+  var EXTRA5 = {
+    ko: { payOther: "다른 결제 수단", },
+    en: { payOther: "Other payment options" },
+    ja: { payOther: "他の決済方法" },
+    zh: { payOther: "其他支付方式" },
+    es: { payOther: "Otras formas de pago" },
+    fr: { payOther: "Autres moyens de paiement" },
+    de: { payOther: "Weitere Zahlungswege" }
+  };
+  Object.keys(EXTRA5).forEach(function (l) {
+    if (T[l]) Object.keys(EXTRA5[l]).forEach(function (k) { T[l][k] = EXTRA5[l][k]; });
+  });
+
   var current = "en";
 
   function norm(code) {

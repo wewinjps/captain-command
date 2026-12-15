@@ -48,9 +48,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
 def serve(port):
-    httpd = socketserver.TCPServer(("127.0.0.1", port), Handler)
-    httpd.allow_reuse_address = True
+    httpd = Server(("127.0.0.1", port), Handler)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     return httpd

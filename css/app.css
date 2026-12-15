@@ -21,12 +21,21 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
+  position: relative;
+  isolation: isolate;
   margin: 0;
   font-family: var(--font);
   color: var(--text);
   background: var(--ink);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+}
+/* 자체 창작 메탈릭 방패 배경 — 은은하게 깔아 가독성 유지 */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../assets/shield-bg.svg") center right / cover no-repeat;
+  opacity: .085;
 }
 img, svg { max-width: 100%; }
 a { color: var(--gold); text-decoration: none; }
@@ -56,6 +65,7 @@ p { margin: 0 0 1em; }
   font-size: 16px; font-weight: 900; box-shadow: 0 4px 14px rgba(243, 192, 92, .35);
 }
 .logo .name { font-size: 15px; }
+.logo .name-short { display: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
 .logo .name small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 
 .topnav { display: flex; gap: 4px; margin-left: auto; }
@@ -97,7 +107,14 @@ p { margin: 0 0 1em; }
   background-size: 46px 46px; mask-image: radial-gradient(700px 300px at 50% 0%, #000 30%, transparent 78%);
   pointer-events: none;
 }
-.hero-inner { position: relative; z-index: 1; max-width: 820px; }
+.hero-art {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url("../assets/shield-bg.svg") right center / cover no-repeat;
+  opacity: .62;
+  -webkit-mask-image: radial-gradient(115% 100% at 76% 46%, #000 12%, rgba(0,0,0,.55) 46%, transparent 76%);
+  mask-image: radial-gradient(115% 100% at 76% 46%, #000 12%, rgba(0,0,0,.55) 46%, transparent 76%);
+}
+.hero-inner { position: relative; z-index: 2; max-width: 820px; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
@@ -460,6 +477,11 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 28px); }
+  .logo .name { display: none; }
+  .logo .name-short { display: inline; }
+  .tools .trial-chip { display: none; }          /* 배지는 작업실 크레딧 줄에서 계속 보인다 */
+  .topbar-inner .tools { margin-left: auto; }
+  .hero-art { opacity: .28; -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 55%, transparent 88%); mask-image: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 55%, transparent 88%); }
   .topbar-inner { height: 56px; gap: 8px; }
   .logo .name { font-size: 13.5px; }
   .logo .name small { display: none; }
@@ -499,3 +521,16 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
   .result-body th, .result-body td { border-color: #ccc; }
   a { color: #000; text-decoration: underline; }
 }
+
+/* ── 다중 결제 수단 ─────────────────────────────────── */
+.pay-alts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 8px; font-size: 11px; color: var(--muted);
+}
+.pay-alt {
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 9px; font-size: 11px; color: #cfd8ee; background: rgba(255,255,255,.03);
+}
+.pay-alt:hover { border-color: var(--gold); color: var(--gold); text-decoration: none; }
+.price-card .pro-note { font-size: 11.5px; color: var(--gold); margin: 0; }
+.price-card.pro { border-color: rgba(243, 192, 92, .35); }

@@ -44,47 +44,50 @@ window.CPT_CONFIG = {
     tokens: { fast: 1400, precise: 2600, creative: 2600 }
   },
 
-  /* ── 결제 ───────────────────────────────────────────── */
+  /* ── 결제 ─────────────────────────────────────────────
+   * 해외: Gumroad · Payhip · Paddle / 국내: 크티(ctee.kr) — 카카오페이·토스·네이버페이
+   * 각 공급자의 checkout.<상품ID> 에 링크를 넣으면 화면에 그 결제 수단이 나타난다.
+   * active 는 '기본 버튼'이 향할 공급자. 국내(ko) 접속자는 direct_kr 이 먼저 노출된다.
+   */
   payment: {
-    active: "gumroad",                       // 'gumroad' | 'paddle'
+    active: "gumroad",
     providers: {
       gumroad: {
         label: "Gumroad",
         merchantOfRecord: "Gumroad, Inc.",
-        /* 상품 페이지 주소 (Gumroad → Product → Share → Copy link) */
-        checkout: {
-          pack50: "",
-          pack150: "",
-          pack500: "",
-          starter: "",
-          pro: ""
-        },
-        /* Gumroad 상품 설정에서 'Generate a unique license key' 를 켜고, 상품 ID를 여기에 넣는다.
-         * 상품 ID는 Gumroad 상품 편집 화면 URL의 마지막 부분이거나 API 로 확인한다. */
-        products: {
-          // "<gumroad_product_id>": { credits: 50, plan: null }
-        },
+        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        /* Gumroad 상품 설정에서 'Generate a unique license key' 를 켠 뒤 상품ID를 넣는다 */
+        products: {},
         licenseApi: "https://api.gumroad.com/v2/licenses/verify",
-        maxUses: 3,                          // 같은 키로 등록 가능한 기기 수(재설치 여유)
-        planDays: 30                          // 구독 크레딧 지급 주기
+        maxUses: 3,
+        planDays: 30
+      },
+      payhip: {
+        label: "Payhip",
+        merchantOfRecord: "Payhip Ltd.",
+        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        /* Payhip 결제도 활성키 원장으로 지급한다(구매 후 tools/issue_key.py) */
+        unlockLedger: "data/licenses.json",
+        planDays: 30
       },
       paddle: {
         label: "Paddle",
         merchantOfRecord: "Paddle.com Market Ltd.",
-        /* Paddle → Checkout links (또는 가격 ID로 만든 링크) */
-        checkout: {
-          pack50: "",
-          pack150: "",
-          pack500: "",
-          starter: "",
-          pro: ""
-        },
-        /* Paddle 결제는 라이선스 키를 발급하지 않으므로, 판매 후 아래 원장에 활성키를 넣어 지급한다.
-         * tools/issue_key.py 로 만들 수 있다. */
-        unlockLedger: "data/licenses.json"
+        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        unlockLedger: "data/licenses.json",
+        planDays: 30
+      },
+      direct_kr: {
+        label: "크티 · 카카오페이/토스/네이버페이",
+        merchantOfRecord: "크티(ctee.kr)",
+        onlyFor: ["ko"],                 // 한국어 접속자에게만 노출
+        checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },
+        /* 크티는 결제 후 주문번호가 오므로, 활성키를 발급해 메일로 전달한다 */
+        unlockLedger: "data/licenses.json",
+        planDays: 30
       }
     },
-    ledgerUrl: "data/licenses.json",          // 공통 활성키 원장(공급자 무관)
+    ledgerUrl: "data/licenses.json",
     refundWindowDays: 7
   },
 

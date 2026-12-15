@@ -101,28 +101,43 @@
     return [act].concat(Object.keys(P).filter(function (k) { return k !== act; }));
   }
 
-  /* 상품별 결제 주소 — active 공급자 우선, 비어 있으면 다른 공급자 주소로 넘어간다. */
+  /* 상품별 결제 수단 목록 — active 공급자 → 나머지 순. onlyFor 가 있으면 해당 언어에서만 보인다. */
+  function resolveCheckouts(id) {
+    var P = C.payment.providers || {};
+    var act = C.payment.active || Object.keys(P)[0];
+    var order = [act].concat(Object.keys(P).filter(function (k) { return k !== act; }));
+    var out = [];
+    order.forEach(function (key) {
+      var p = P[key];
+      if (!p || !p.checkout || !p.checkout[id]) return;
+      if (p.onlyFor && p.onlyFor.indexOf(I.lang) < 0) return;
+      out.push({ key: key, url: p.checkout[id], provider: p.label || key });
+    });
+    return out;
+  }
+
   function resolveCheckout(id) {
-    var chain = providerChain();
-    for (var i = 0; i < chain.length; i++) {
-      var p = C.payment.providers[chain[i]];
-      var url = p && p.checkout && p.checkout[id];
-      if (url) return { url: url, provider: p.label || chain[i] };
-    }
-    return null;
+    var list = resolveCheckouts(id);
+    return list.length ? list[0] : null;
   }
 
   function priceCard(item, monthly) {
     var cur = currencyFor(I.lang);
     var price = (item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd);
-    var target = resolveCheckout(item.id);
-    var label = target ? t("payVia", { p: target.provider }) : t("pricingBuy");
-    var cls = "price-card" + (item.popular ? " popular" : "");
+    var list = resolveCheckouts(item.id);
+    var main = list[0];
+    var label = main ? t("payVia", { p: main.provider }) : t("pricingBuy");
+    var others = list.slice(1).map(function (o) {
+      return '<a class="pay-alt" href="' + MD.esc(o.url) + '" target="_blank" rel="noopener">' + MD.esc(o.provider) + "</a>";
+    }).join("");
+    var cls = "price-card" + (item.popular ? " popular" : "") + (item.pro ? " pro" : "");
     return '<article class="' + cls + '">' +
       (item.popular ? '<span class="badge">' + t("pricingPopular") + "</span>" : "") +
       '<h4>' + (monthly ? t("planMonthly", { n: item.credits }) : item.credits + " " + t("pricingCreditsUnit")) + "</h4>" +
+      (item.pro ? '<p class="pro-note">' + MD.esc(t("proNote")) + "</p>" : "") +
       '<p class="price"><b>' + MD.esc(price) + "</b><span>" + (monthly ? t("pricingPerMonth") : "") + "</span></p>" +
-      '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(target ? target.url : "") + '">' + MD.esc(label) + "</button>" +
+      '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(main ? main.url : "") + '">' + MD.esc(label) + "</button>" +
+      (others ? '<div class="pay-alts"><span>' + MD.esc(t("payOther")) + "</span>" + others + "</div>" : "") +
       "</article>";
   }
 

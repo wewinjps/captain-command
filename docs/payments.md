@@ -23,8 +23,12 @@ payment: {
 | Stripe Managed Payments (LS 후속) | ❌ 한국 미지원 | — | 지원 사업자 소재지 37곳(북미·유럽·호주/홍콩/일본/싱가포르)에 한국 없음. [문서](https://docs.stripe.com/payments/managed-payments/eligibility) |
 | **Gumroad** | ✅ 한국 계좌 정산(KRW, 수요일, 최소 $100) | ✅ 즉시 | 판매 수수료 10% + $0.50(＋카드 처리 2.9%+$0.30) · Discover 노출 판매는 30% |
 | **Paddle** | ✅ (제재 28개국 외 전 세계) | ✅ 다만 심사 필요 | MoR · 수수료 5% + $0.50 · 도메인 심사 + 신원/사업자 인증 + 은행 또는 Payoneer 정산 |
+| **Payhip** | ✅ | ✅ 즉시 | 무료 플랜 수수료 5%(유료 플랜 0~2%) · PayPal/Stripe 정산 · EU VAT 대행 옵션 |
+| **크티(ctee.kr)** | 🇰🇷 국내 | ✅ 즉시 | 카카오페이·토스·네이버페이 · 국내 통장 정산 · 한국어 접속자에게 우선 노출 |
 
-→ **결론: Lemon Squeezy로 새로 시작하는 것은 불가능**하다. 지금 바로 팔려면 **Gumroad**, 정식 MoR(세금·분쟁·환불 대행)이 필요하면 **Paddle**. 둘을 동시에 붙여 두고 `active` 만 바꾸면 된다.
+→ **결론: Lemon Squeezy로 새로 시작하는 것은 불가능**하다.
+→ 앱은 **4개 결제 경로**를 동시에 붙일 수 있게 만들어져 있다: **Gumroad · Payhip · Paddle · 크티(국내)**.
+   상품별로 링크가 있는 결제 수단만 화면에 나타나고, `active` 가 기본 버튼이 된다. 한국어 접속자에게는 `direct_kr`(크티) 이 먼저 노출된다.
 
 ---
 
@@ -148,3 +152,34 @@ python3 tools/issue_key.py --credits 300 --product starter --note "직접 판매
 - 한국 부가세 신고 시 MoR 정산금은 "수출/해외 플랫폼 정산"으로 회계 처리한다(세무사 확인 권장).
 - 앱은 카드 정보를 저장하지 않으며, 약관·개인정보·환불·AI 고지 4종을 7개 언어로 제공한다.
 - **수익 보장·순위 보장 문구는 어디에도 쓰지 않는다**(MoR 심사·표시광고법 리스크).
+
+
+---
+
+## 6. Payhip — 무료 플랜으로 바로 시작
+
+1. https://payhip.com 로그인(vault에 `wewinjps@gmail.com` 계정 저장됨)
+2. **Add New Product** → *Digital product* × 5개, 가격·통화(USD) 동일하게:
+   50/$9.99 · 150/$24.99 · 500/$69.99 · Starter $19.99/월(**Recurring**) · Pro $49.99/월(**Recurring**)
+3. 각 상품의 **Buy link**(`https://payhip.com/b/XXXX`) 복사 → `js/config.js` 의 `providers.payhip.checkout.<상품ID>`
+4. 결제 후 활성키 지급(두 가지 중 하나)
+   - **Payhip의 라이선스 키 기능을 쓰는 경우**: 상품 설정에서 license key 를 켜고, 앱의 `products` 매핑에 **Payhip 상품ID**를 넣으면 Gumroad와 동일한 검증 흐름을 쓸 수 있다(공급자 API 형식이 다르면 `js/app.js` 의 `verifyGumroadKey` 를 복제해 `verifyPayhipKey` 로 붙인다).
+   - **간단한 방법(권장)**: 결제 알림 메일을 보고 `python3 tools/issue_key.py --credits 50 --product pack50 --note "payhip order …"` 로 코드 발급 → 구매자 메일로 전달. `data/licenses.json` 커밋·푸시하면 즉시 사용 가능.
+5. Payhip 무료 플랜은 판매액의 5% 수수료, 유료 플랜은 0~2%. EU VAT 대행 옵션을 켜면 세금 처리가 간단해진다.
+
+## 7. 크티(ctee.kr) — 국내 간편결제(카카오페이·토스·네이버페이)
+
+1. https://ctee.kr 로그인(vault에 계정 저장됨) → **상품 만들기**로 5개 상품 등록(원화 표기: 13,900 / 34,900 / 97,900 / 27,900월 / 69,900월)
+2. 각 상품 링크를 `js/config.js` 의 `providers.direct_kr.checkout.<상품ID>` 에 넣는다.
+   `direct_kr.onlyFor: ["ko"]` 라서 **한국어 화면에서만** 이 버튼이 보인다(해외 접속자는 해외 결제만 본다).
+3. 결제가 들어오면 주문 확인 → `tools/issue_key.py` 로 활성키 발급 → 구매자에게 메일/문자 전달.
+   ```bash
+   python3 tools/issue_key.py --credits 50 --product pack50 --note "ctee 주문 2026-12-15-001"
+   ```
+4. 국내 결제는 부가세 포함 표기(가격에 VAT 포함). 표시 금액과 실제 결제 금액이 같도록 상품 가격을 맞춘다.
+
+## 8. 네 수단을 동시에 켤 때의 화면
+
+- 각 가격 카드: 기본 버튼(active 공급자) + 그 아래 「다른 결제 수단」 칩(Gumroad / Payhip / Paddle / 크티)
+- 링크가 비어 있는 수단은 자동으로 숨겨진다 → 준비된 것만 노출되므로 **지금 바로 열 수 있는 것부터 켜면 된다**.
+- 5일 체험 잠금 해제는 어느 수단으로 사도 동일하다: 활성키(라이선스 키) 등록 → 즉시 해제 + 기존 작업 유지.
