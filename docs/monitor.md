@@ -33,3 +33,12 @@ warm=$(curl -sS -m 25 "https://donjul-api.onrender.com/api/ai/warm" || true)
 echo "$warm" | grep -q '"ok": *true' || echo "WARN: AI gateway not warm"
 exit 0
 ```
+
+## 브라우저 작업 실행기 감시 (2026-12-15 추가)
+
+`🦅 나이트호크` 의 `check.sh` 가 매 회차 `GET https://captain-browser.onrender.com/health` 를 부른다.
+
+- 판정: `ok:true` 이고 `playwright:true` 이면 정상.
+- 무료 플랜은 15분 미사용 시 잠들기 때문에 **1회 실패로는 알리지 않는다.**
+  실패가 시작된 시각(`bw_fail_first_at`)을 state 에 남기고 **6시간 이상 계속 실패할 때만** 경보한다.
+- 경보 문구: "브라우저 작업 실행기가 6시간 넘게 응답하지 않음 — Render 서비스 상태·빌드 로그 확인"
