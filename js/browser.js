@@ -198,14 +198,19 @@
 
   function rowLink(row, hrefs) {
     if (!hrefs || !hrefs.length) return "";
-    var best = "", len = -1;
+    /* 제목처럼 긴 칸의 링크를 먼저 — HN 의 '댓글·투표' 링크를 기사 원문으로 착각하지 않게 */
     for (var i = 0; i < row.length; i += 1) {
-      var h = hrefs[i];
+      var t = String(row[i] == null ? "" : row[i]);
+      if (hrefs[i] && t.length >= 10 && !/^\d{1,3}[.)]?$/.test(t)) return hrefs[i];
+    }
+    var best = "", len = -1;
+    for (var k = 0; k < row.length; k += 1) {
+      var h = hrefs[k];
       if (!h) continue;
-      var l = String(row[i] || "").length;
+      var l = String(row[k] || "").length;
       if (l > len) { len = l; best = h; }
     }
-    if (!best) { for (var k = 0; k < hrefs.length; k += 1) if (hrefs[k]) return hrefs[k]; }
+    if (!best) { for (var j = 0; j < hrefs.length; j += 1) if (hrefs[j]) return hrefs[j]; }
     return best;
   }
 
@@ -266,12 +271,15 @@
     });
     (d.tables || []).forEach(function (tb) { html += tableHtml(tb); });
     if (d.links && d.links.length) {
-      html += '<p class="bt-sub"><b>' + esc(t("browserLinksFull", { n: d.links.length })) + "</b></p><ul class=\"bt-links\">";
+      var hasTable = (d.tables || []).some(function (tb) { return ((tb && tb.rows) || tb || []).length; });
+      html += hasTable
+        ? '<details class="bt-details"><summary>' + esc(t("browserLinksFull", { n: d.links.length })) + "</summary><ul class=\"bt-links\">"
+        : '<p class="bt-sub"><b>' + esc(t("browserLinksFull", { n: d.links.length })) + "</b></p><ul class=\"bt-links\">";
       d.links.forEach(function (l) {
         html += '<li><a href="' + esc(l.h) + '" target="_blank" rel="noopener">' +
           esc((l.t || l.h).slice(0, 120)) + "</a> <small>" + esc(String(l.h).slice(0, 90)) + "</small></li>";
       });
-      html += "</ul>";
+      html += "</ul>" + (hasTable ? "</details>" : "");
     }
     if (d.text && !Object.keys(items).length && !(d.tables || []).length) {
       html += '<details class="bt-details"><summary>' + esc(t("browserShowAll")) + "</summary>" +
@@ -571,7 +579,7 @@
     steps.forEach(function (s) {
       if (s.action === "extract_table" || s.action === "extract_links") {
         has = true;
-        if (!s.limit) s.limit = limit;
+        s.limit = limit;                     /* 사용자가 말한 건수를 우선한다 */
       }
     });
     if (!has && steps.length < 10) steps.push({ action: "extract_table", limit: limit });

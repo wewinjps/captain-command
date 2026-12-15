@@ -1529,7 +1529,7 @@ body.vip-mode #creditSplit { display: none !important; }
 .bubble-offer span { font-size: 11.5px; color: #b9cbe4; }
 
 .bt-tablewrap { margin: 8px 0 10px; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.bt-table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 420px; }
+.bt-table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 720px; }
 .bt-table th, .bt-table td { border: 1px solid var(--line-2); padding: 7px 9px; text-align: left; vertical-align: top; }
 .bt-table th { background: rgba(255, 255, 255, .07); color: #fff; font-weight: 800; white-space: nowrap; position: sticky; top: 0; }
 .bt-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .025); }
@@ -1554,7 +1554,7 @@ body.vip-mode #creditSplit { display: none !important; }
 .chat-shots img { display: block; width: 100%; height: 96px; object-fit: cover; }
 .chat-shots span { display: block; padding: 4px 6px; font-size: 10px; color: var(--muted); }
 @media (max-width: 700px) {
-  .bt-table { min-width: 360px; font-size: 12px; }
+  .bt-table { min-width: 640px; font-size: 12px; }
   .chat-shots a { width: 128px; }
 }
 .artbar-warn { flex-basis: 100%; font-size: 10.5px; color: #ffd9a8; }
