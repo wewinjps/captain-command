@@ -68,6 +68,11 @@
     } catch (e) { return false; }
   }
 
+  /* 유료 확인용 활성키(기기에만 있음). 서버는 해시를 공개 원장과 대조한다. */
+  function licenseCode() {
+    try { return localStorage.getItem("cpt.license.v1") || ""; } catch (e) { return ""; }
+  }
+
   function trialToday() {
     var k = "cpt.bt.trial.v1";
     var today = new Date().toISOString().slice(0, 10);
@@ -371,7 +376,8 @@
 
     makePlan(url, goal, !!login, function (steps) {
       var payload = { url: url, goal: goal, steps: steps || [], device_id: deviceId(),
-                      locale: (document.documentElement.lang || "ko"), plan: paid() ? "paid" : "trial" };
+                      locale: (document.documentElement.lang || "ko"),
+                      plan: paid() ? "paid" : "trial", license: licenseCode() };
       if (login) payload.login = login;
       if (!steps) setLine(t("browserNoPlan"), "warn");
       post("/api/browser/task", payload).then(function (r) {

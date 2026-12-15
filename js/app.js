@@ -560,6 +560,9 @@
           if (usedCodes().indexOf(h) >= 0) throw new Error("dup");
           if (hit.exp && Date.now() > new Date(hit.exp).getTime()) throw new Error("bad");
           markUsed(h);
+          /* 브라우저 작업 실행기가 '유료 사용자'를 확인할 수 있게 원문 코드를 기기에만 보관한다.
+             (서버는 이 코드의 해시를 공개 원장과 대조하고 저장하지 않는다) */
+          try { localStorage.setItem("cpt.license.v1", rawCode); } catch (e) {}
           var n = hit.c || hit.credits || 0;
           if (!n) throw new Error("bad");
           grant(n, "ledger:" + (hit.p || "pack"));
