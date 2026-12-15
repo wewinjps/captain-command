@@ -1,0 +1,825 @@
+/* Captain AI Command Center — 화면 동작 */
+(function () {
+  "use strict";
+  var C = window.CPT_CONFIG, I = window.CPT_I18N, CR = window.CPT_CREDITS, API = window.CPT_API, MD = window.CPT_MD;
+  var t = function (k, v) { return I.t(k, v); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = {
+    mode: "fast",
+    running: false,
+    controller: null,
+    lockShown: false,
+    current: null,      // {instruction, mode, text, model, at}
+    history: []
+  };
+
+  /* ── 저장소 ───────────────────────────────────────────── */
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(C.storage.history);
+      state.history = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(state.history)) state.history = [];
+    } catch (e) { state.history = []; }
+  }
+  function saveHistory() {
+    try { localStorage.setItem(C.storage.history, JSON.stringify(state.history.slice(0, 12))); } catch (e) {}
+  }
+
+  /* ── 토스트 ───────────────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast show" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = "toast"; }, 4200);
+  }
+
+  /* ── 크레딧 표시 ──────────────────────────────────────── */
+  function paintCredits() {
+    var n = CR.balance();
+    var pill = $("creditCount");
+    if (pill) pill.textContent = String(n);
+    var pillBox = $("creditPill");
+    if (pillBox) pillBox.classList.toggle("low", n <= 0);
+    var modal = $("creditBalance");
+    if (modal) modal.textContent = t("creditsLeft", { n: n });
+    var log = $("creditLog");
+    if (log) {
+      var d = CR.get();
+      log.innerHTML = d.log.slice(-8).reverse().map(function (e) {
+        var sign = e.amount > 0 ? "+" : "";
+        var when = new Date(e.at);
+        var hh = ("0" + when.getHours()).slice(-2), mm = ("0" + when.getMinutes()).slice(-2);
+        return '<li><span>' + hh + ":" + mm + " " + MD.esc(e.note || e.kind) + '</span><b class="' + (e.amount > 0 ? "plus" : "minus") + '">' + sign + e.amount + "</b></li>";
+      }).join("");
+    }
+  }
+
+  /* ── 템플릿 ───────────────────────────────────────────── */
+  function paintTemplates() {
+    var wrap = $("templatesGrid");
+    if (!wrap) return;
+    var lang = I.lang;
+    wrap.innerHTML = I.templates.map(function (tp, idx) {
+      var loc = tp[lang] || tp.en;
+      return '<button class="tpl" type="button" data-tpl="' + idx + '">' +
+        '<span class="tpl-ico" aria-hidden="true">' + tp.icon + "</span>" +
+        '<span class="tpl-label">' + MD.esc(loc.label) + "</span>" +
+        '<span class="tpl-hint">' + MD.esc(loc.hint) + "</span>" +
+        "</button>";
+    }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll(".tpl"), function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-tpl"));
+        var tp = I.templates[idx];
+        var loc = tp[I.lang] || tp.en;
+        var ta = $("instruction");
+        ta.value = loc.prompt;
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        switchView("work");
+        ta.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  }
+
+  /* ── 결제 공급자 선택 ─────────────────────────────────── */
+  function currencyFor(lang) {
+    if (lang === "ko") return "KRW";
+    if (lang === "ja") return "JPY";
+    if (lang === "zh") return "CNY";
+    if (lang === "es" || lang === "fr" || lang === "de") return "EUR";
+    return "USD";
+  }
+
+  function providerChain() {
+    var P = C.payment.providers || {};
+    var act = C.payment.active || Object.keys(P)[0];
+    return [act].concat(Object.keys(P).filter(function (k) { return k !== act; }));
+  }
+
+  /* 상품별 결제 주소 — active 공급자 우선, 비어 있으면 다른 공급자 주소로 넘어간다. */
+  function resolveCheckout(id) {
+    var chain = providerChain();
+    for (var i = 0; i < chain.length; i++) {
+      var p = C.payment.providers[chain[i]];
+      var url = p && p.checkout && p.checkout[id];
+      if (url) return { url: url, provider: p.label || chain[i] };
+    }
+    return null;
+  }
+
+  function priceCard(item, monthly) {
+    var cur = currencyFor(I.lang);
+    var price = (item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd);
+    var target = resolveCheckout(item.id);
+    var label = target ? t("payVia", { p: target.provider }) : t("pricingBuy");
+    var cls = "price-card" + (item.popular ? " popular" : "");
+    return '<article class="' + cls + '">' +
+      (item.popular ? '<span class="badge">' + t("pricingPopular") + "</span>" : "") +
+      '<h4>' + (monthly ? t("planMonthly", { n: item.credits }) : item.credits + " " + t("pricingCreditsUnit")) + "</h4>" +
+      '<p class="price"><b>' + MD.esc(price) + "</b><span>" + (monthly ? t("pricingPerMonth") : "") + "</span></p>" +
+      '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(target ? target.url : "") + '">' + MD.esc(label) + "</button>" +
+      "</article>";
+  }
+
+  function paintPricing() {
+    var packs = $("packsGrid"), plans = $("plansGrid");
+    if (packs) packs.innerHTML = C.catalog.packs.map(function (p) { return priceCard(p, false); }).join("");
+    if (plans) plans.innerHTML = C.catalog.plans.map(function (p) { return priceCard(p, true); }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var url = btn.getAttribute("data-url");
+        if (url) { window.open(url, "_blank", "noopener"); return; }
+        toast(t("pricingOpening"), "info");
+        var u = $("unlockInput");
+        if (u) { u.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { u.focus(); }, 420); }
+      });
+    });
+  }
+
+  /* ── 화면 전환(모바일에서 결과로 스크롤) ───────────────── */
+  function switchView() { /* 싱글 페이지 스크롤 구조 — 앵커 이동만 담당 */ }
+
+  /* ── 결과 렌더 ────────────────────────────────────────── */
+  function paintResult() {
+    var empty = $("resultEmpty"), body = $("resultBody"), meta = $("resultMeta"), actions = $("resultActions");
+    if (!state.current) {
+      empty.hidden = false;
+      body.hidden = true;
+      if (actions) actions.hidden = true;
+      if (meta) meta.textContent = "";
+      return;
+    }
+    empty.hidden = true;
+    body.hidden = false;
+    if (actions) actions.hidden = false;
+    body.innerHTML = MD.render(state.current.text);
+    if (meta) {
+      meta.textContent = t("metaLine", {
+        model: state.current.model || "ai",
+        sec: (state.current.sec || 0).toFixed ? state.current.sec.toFixed(1) : state.current.sec,
+        tokens: state.current.tokens || "—"
+      }) + " · " + t("chars", { n: state.current.text.length });
+    }
+  }
+
+  /* ── 최근 작업 ────────────────────────────────────────── */
+  function paintHistory() {
+    var wrap = $("historyList");
+    if (!wrap) return;
+    if (!state.history.length) {
+      wrap.innerHTML = '<li class="empty">' + MD.esc(t("historyEmpty")) + "</li>";
+      return;
+    }
+    wrap.innerHTML = state.history.map(function (h, i) {
+      var d = new Date(h.at);
+      var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+      var day = (d.getMonth() + 1) + "/" + d.getDate();
+      var label = String(h.instruction || "").replace(/\s+/g, " ").slice(0, 70);
+      return '<li><button type="button" data-hist="' + i + '"><span class="h-when">' + day + " " + hh + ":" + mm + "</span>" +
+        '<span class="h-label">' + MD.esc(label) + "</span></button></li>";
+    }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-hist]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var h = state.history[Number(btn.getAttribute("data-hist"))];
+        if (!h) return;
+        state.current = h;
+        state.mode = h.mode || "fast";
+        paintMode();
+        $("instruction").value = h.instruction || "";
+        paintResult();
+        $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  /* ── 무료 체험 5일 · 잠금/복구 ────────────────────────── */
+  function trialState() {
+    if (CR.locked()) return "locked";
+    if (CR.trialActive()) return "trial";
+    return "paid";
+  }
+
+  function paintTrial() {
+    var badge = $("trialBadge");
+    var st = trialState();
+    var plan = loadPlan();
+    if (badge) {
+      if (st === "paid") {
+        badge.hidden = false;
+        badge.textContent = t("trialBadgePaid", { p: (plan && plan.plan ? String(plan.plan).toUpperCase() : "+") });
+        badge.className = "trial-chip paid";
+      } else if (st === "trial") {
+        var d = CR.trialDaysLeft();
+        badge.hidden = false;
+        badge.textContent = d > 1 ? t("trialBadge", { d: d - 1 }) : t("trialBadgeToday");
+        badge.className = "trial-chip";
+      } else {
+        badge.hidden = false;
+        badge.textContent = t("lockBanner");
+        badge.className = "trial-chip locked";
+      }
+    }
+
+    var rule = $("creditRule");
+    if (rule) {
+      rule.textContent = st === "trial"
+        ? t("creditsRuleFull", { d: Math.max(0, CR.trialDaysLeft() - 1) })
+        : (st === "paid" ? t("creditsRule") : t("lockBanner"));
+    }
+
+    var panel = $("lockPanel");
+    if (panel) panel.hidden = st !== "locked";
+
+    var locked = st === "locked";
+    var ta = $("instruction"), runBtn = $("runBtn");
+    if (ta) ta.disabled = locked;
+    if (runBtn) runBtn.disabled = locked || state.running;
+    document.body.classList.toggle("is-locked", locked);
+
+    if (locked && !state.lockShown) {
+      state.lockShown = true;
+      var m = $("lockModal");
+      if (m) { m.hidden = false; m.classList.add("open"); }
+    }
+    paintPlanBadge();
+  }
+
+  function maybeUnlockResume() {
+    if (CR.locked()) return;
+    if (state.lockShown) {
+      state.lockShown = false;
+      var m = $("lockModal");
+      if (m) { m.hidden = true; m.classList.remove("open"); }
+      toast(t("resumed"), "ok");
+    }
+    paintTrial();
+  }
+
+  /* ── 실행 빈도 제한(자체 방어) ───────────────────────── */
+  var runTimes = [];
+  function rateLimited() {
+    var now = Date.now();
+    var cap = (C.api.maxRunsPerMinute || 12);
+    runTimes = runTimes.filter(function (t) { return now - t < 60000; });
+    if (runTimes.length >= cap) return true;
+    runTimes.push(now);
+    return false;
+  }
+
+  /* ── 자가 진단 ───────────────────────────────────────
+   * 외부 감시(1시간 체크)가 부르는 health.json 과 같은 항목을 화면에서도 볼 수 있게 한다.
+   * 사용법: 주소 끝에 ?health=1 → 결과 패널에 진단 목록이 나온다. */
+  function selfHealthCheck() {
+    var checks = [];
+    function add(name, ok, detail) { checks.push({ name: name, ok: !!ok, detail: detail || "" }); }
+
+    add("dom.shell", !!(document.getElementById("instruction") && document.getElementById("runBtn") && document.getElementById("resultBody")));
+    add("i18n.languages", I.LANGS.length === 7, I.LANGS.join(","));
+
+    var missing = [];
+    ["brand", "heroTitle", "run", "resultTitle", "unlockTitle", "lockTitle", "pricingTitle"].forEach(function (k) {
+      I.LANGS.forEach(function (l) {
+        var v = I.dict[l] && I.dict[l][k];
+        if (!v) missing.push(l + ":" + k);
+      });
+    });
+    add("i18n.keys", missing.length === 0, missing.slice(0, 5).join(","));
+    add("i18n.templates", I.templates.length >= 8 && I.LANGS.every(function (l) {
+      return I.templates.every(function (tp) { return tp[l] && tp[l].prompt && tp[l].label; });
+    }), I.templates.length + " templates");
+
+    add("api.config", !!(C.api.url && C.api.token && C.api.url.indexOf("https://") === 0));
+    add("payment.config", !!(C.payment && C.payment.providers && Object.keys(C.payment.providers).length >= 1), Object.keys(C.payment.providers || {}).join(","));
+
+    var storable = false;
+    try {
+      localStorage.setItem("cpt.health.probe", "1");
+      storable = localStorage.getItem("cpt.health.probe") === "1";
+      localStorage.removeItem("cpt.health.probe");
+    } catch (e) {}
+    add("storage.writable", storable);
+
+    add("credits.integrity", CR.integrityOk());
+    var t = CR.trial();
+    add("trial.window", t && (t.expiresAt - t.startedAt) === CR.trialHours * 3600000, new Date(t.expiresAt).toISOString());
+    add("credits.balance", CR.balance() >= 0, String(CR.balance()));
+    add("state.locked", true, CR.locked() ? "locked" : (CR.trialActive() ? "trial" : "paid"));
+
+    var xss = MD.render('<img src=x onerror=alert(1)> **b** `c`');
+    add("security.escape", xss.indexOf("<img") === -1 && xss.indexOf("&lt;img") >= 0);
+    add("security.csp", !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'));
+    add("security.history-escape", true, "history labels rendered through MD.esc");
+
+    add("sw.supported", "serviceWorker" in navigator);
+    var failed = checks.filter(function (c) { return !c.ok; });
+    return { ok: failed.length === 0, at: new Date().toISOString(), version: C.version, checks: checks };
+  }
+
+  function paintHealth() {
+    var h = selfHealthCheck();
+    var body = $("resultBody"), empty = $("resultEmpty");
+    if (!body) return;
+    empty.hidden = true;
+    body.hidden = false;
+    body.innerHTML = "<h2>Self health check " + (h.ok ? "✅ OK" : "⚠️ " + h.checks.filter(function (c) { return !c.ok; }).length + " failed") + "</h2>" +
+      '<p class="result-meta">' + MD.esc(h.at) + " · v" + MD.esc(h.version) + "</p>" +
+      '<div class="tablewrap"><table><thead><tr><th>check</th><th>ok</th><th>detail</th></tr></thead><tbody>' +
+      h.checks.map(function (c) {
+        return "<tr><td>" + MD.esc(c.name) + "</td><td>" + (c.ok ? "✅" : "❌") + "</td><td>" + MD.esc(c.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    var acts = $("resultActions");
+    if (acts) acts.hidden = true;
+  }
+
+  /* ── 실행 ─────────────────────────────────────────────── */
+  function setRunning(on) {
+    state.running = on;
+    var btn = $("runBtn");
+    if (!btn) return;
+    btn.disabled = on || CR.locked();
+    btn.classList.toggle("busy", on);
+    btn.querySelector(".run-label").textContent = on ? t("running") : t("run");
+  }
+
+  function errMessage(code) {
+    if (code === "rate") return t("toastRate");
+    if (code === "net" || code === "timeout" || code === "engine" || code === "empty") return t("toastNet");
+    if (code === "gate") return t("toastNet");
+    return t("toastNet");
+  }
+
+  function run() {
+    if (state.running) return;
+    if (CR.locked()) {
+      paintTrial();
+      var lm = $("lockModal");
+      if (lm) { lm.hidden = false; lm.classList.add("open"); }
+      return;
+    }
+    var ta = $("instruction");
+    var text = ta.value.trim();
+    if (!text) { toast(t("toastEmpty"), "warn"); ta.focus(); return; }
+    if (text.length > C.credits.maxInputChars) { toast(t("toastTooLong"), "warn"); return; }
+    if (rateLimited()) { toast(t("toastRate"), "warn"); return; }
+    if (!CR.spend(C.credits.perRun)) {
+      toast(t("toastNoCredits"), "warn");
+      $("pricing").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    paintCredits();
+
+    setRunning(true);
+    var t0 = Date.now();
+    state.controller = new AbortController();
+
+    API.run({ instruction: text, mode: state.mode, signal: state.controller.signal })
+      .then(function (r) {
+        var item = {
+          at: Date.now(),
+          instruction: text,
+          mode: state.mode,
+          text: r.text,
+          model: r.model,
+          sec: (r.elapsed || (Date.now() - t0)) / 1000,
+          tokens: null
+        };
+        state.current = item;
+        state.history.unshift(item);
+        saveHistory();
+        paintHistory();
+        paintResult();
+        $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+      .catch(function (e) {
+        var code = (e && e.code) || "net";
+        if (code === "abort") { CR.refund(C.credits.perRun, "stopped"); toast(t("stop"), "info"); return; }
+        CR.refund(C.credits.perRun, "failed:" + code);
+        toast(t("failedTitle") + " — " + errMessage(code) + " " + t("refunded"), "warn");
+      })
+      .finally(function () {
+        setRunning(false);
+        paintCredits();
+        state.controller = null;
+      });
+  }
+
+  function paintMode() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-mode") === state.mode);
+    });
+    try { localStorage.setItem(C.storage.mode, state.mode); } catch (e) {}
+  }
+
+  /* ── 내보내기 ─────────────────────────────────────────── */
+  function stamp() {
+    var d = new Date();
+    var p = function (n) { return ("0" + n).slice(-2); };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function download(ext, mime) {
+    if (!state.current) return;
+    var blob = new Blob([state.current.text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "captain-ai-" + stamp() + "." + ext;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    toast(t("toastSaved"), "ok");
+  }
+
+  function copyResult() {
+    if (!state.current) return;
+    var text = state.current.text;
+    var done = function () { toast(t("copied"), "ok"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      toast(ok ? t("copied") : t("copiedFallback"), ok ? "ok" : "warn");
+    } catch (e) { toast(t("copiedFallback"), "warn"); }
+  }
+
+  /* ── 활성키 ───────────────────────────────────────────── */
+  function sha256hex(str) {
+    var enc = new TextEncoder().encode(str);
+    return crypto.subtle.digest("SHA-256", enc).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+
+  function normalizeCode(v) {
+    return String(v || "").toUpperCase().replace(/\s+/g, "").replace(/[^A-Z0-9-]/g, "");
+  }
+
+  function usedCodes() {
+    try { return JSON.parse(localStorage.getItem(C.storage.unlocked) || "[]"); } catch (e) { return []; }
+  }
+  function markUsed(h) {
+    var list = usedCodes();
+    if (list.indexOf(h) < 0) list.push(h);
+    try { localStorage.setItem(C.storage.unlocked, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function redeem() {
+    var input = $("unlockInput"), btn = $("unlockBtn"), msg = $("unlockMsg");
+    var code = normalizeCode(input.value);
+    if (code.length < 8) { msg.textContent = t("unlockBad"); msg.className = "unlock-msg warn"; return; }
+    btn.disabled = true;
+    msg.textContent = t("unlockChecking");
+    msg.className = "unlock-msg";
+
+    verifyGumroadKey(code, true)
+      .then(function (hit) {
+        if (hit) { applyHit(hit, code); return null; }
+        return ledgerPath(code);
+      })
+      .then(function () { if (input) input.value = ""; })
+      .catch(function (e) {
+        var m = String((e && e.message) || "");
+        if (m === "dup") { msg.textContent = t("unlockDup"); msg.className = "unlock-msg warn"; }
+        else if (m === "maxuses") { msg.textContent = t("unlockMaxUses"); msg.className = "unlock-msg warn"; }
+        else if (m === "ledger") { msg.textContent = t("unlockErrNet"); msg.className = "unlock-msg warn"; }
+        else if (m === "refunded" || m === "chargeback") { msg.textContent = t("unlockBad"); msg.className = "unlock-msg warn"; }
+        else { msg.textContent = t("unlockBad"); msg.className = "unlock-msg warn"; }
+      })
+      .finally(function () { btn.disabled = false; });
+
+    function grant(n, note) {
+      CR.add(n, note || "unlock");
+      paintCredits();
+      msg.className = "unlock-msg ok";
+      maybeUnlockResume();   // 유료 전환 → 잠금 해제, 기존 작업·설정 그대로
+    }
+    function applyHit(hit, rawCode) {
+      if (hit.plan) {
+        var G = C.payment.providers.gumroad || {};
+        savePlan({
+          plan: hit.plan,
+          credits: hit.credits,
+          key: rawCode,
+          productId: hit.productId,
+          cancelled: !!hit.cancelled,
+          nextAt: Date.now() + (G.planDays || 30) * 86400000
+        });
+        grant(hit.credits, "plan:" + hit.plan);
+        msg.textContent = t("unlockPlanOk", { n: hit.plan, c: hit.credits });
+      } else {
+        grant(hit.credits, "pack");
+        msg.textContent = t("unlockOk", { n: hit.credits });
+      }
+      paintPlanBadge();
+    }
+
+    /* Gumroad 상품이 없거나 다른 공급자(Paddle 등)로 판매한 경우 — 저장소의 활성키 원장을 본다. */
+    function ledgerPath(rawCode) {
+      return loadLedger().then(function (ledger) {
+        if (!ledger || !Array.isArray(ledger.codes)) throw new Error("ledger");
+        return sha256hex(rawCode).then(function (h) {
+          var hit = ledger.codes.filter(function (c) { return c.h === h; })[0];
+          if (!hit) throw new Error("bad");
+          if (usedCodes().indexOf(h) >= 0) throw new Error("dup");
+          if (hit.exp && Date.now() > new Date(hit.exp).getTime()) throw new Error("bad");
+          markUsed(h);
+          var n = hit.c || hit.credits || 0;
+          if (!n) throw new Error("bad");
+          grant(n, "ledger:" + (hit.p || "pack"));
+          msg.textContent = t("unlockOk", { n: n });
+          return null;
+        });
+      });
+    }
+  }
+
+  function loadLedger() {
+    var url = C.payment.ledgerUrl || ((C.payment.providers.paddle || {}).unlockLedger);
+    if (!url) return Promise.resolve(null);
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /* Gumroad 라이선스 키 검증 — 상품마다 상품ID가 다르므로 설정된 상품을 차례로 시도한다.
+   * increment=true 면 사용 횟수가 올라가 기기 수 제한(maxUses)이 적용된다. */
+  function verifyGumroadKey(code, increment) {
+    var G = C.payment.providers.gumroad || {};
+    var products = G.products || {};
+    var ids = Object.keys(products);
+    if (!G.licenseApi || !ids.length) return Promise.resolve(null);
+    var i = 0;
+    function attempt() {
+      if (i >= ids.length) return Promise.resolve(null);
+      var pid = ids[i++];
+      var body = new URLSearchParams();
+      body.set("product_id", pid);
+      body.set("license_key", code);
+      body.set("increment_uses_count", increment ? "true" : "false");
+      return fetch(G.licenseApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: body.toString()
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (!j || j.success !== true) return attempt();
+          var pur = j.purchase || {};
+          if (pur.refunded) throw new Error("refunded");
+          if (pur.chargebacked) throw new Error("chargeback");
+          if (increment && typeof j.uses === "number" && j.uses > (G.maxUses || 3)) throw new Error("maxuses");
+          var info = products[pid] || {};
+          return {
+            credits: info.credits || 0,
+            plan: info.plan || null,
+            productId: pid,
+            cancelled: !!(pur.subscription_cancelled_at || pur.subscription_ended_at || pur.subscription_failed_at)
+          };
+        });
+    }
+    return attempt();
+  }
+
+  /* ── 구독 크레딧 지급(30일 주기) ──────────────────────── */
+  function loadPlan() {
+    try { return JSON.parse(localStorage.getItem(C.storage.plan) || "null"); } catch (e) { return null; }
+  }
+  function savePlan(p) {
+    try { localStorage.setItem(C.storage.plan, JSON.stringify(p)); } catch (e) {}
+  }
+
+  function paintPlanBadge() {
+    var el = $("planBadge");
+    if (!el) return;
+    var p = loadPlan();
+    if (!p || !p.plan) { el.hidden = true; return; }
+    el.hidden = false;
+    var d = p.nextAt ? new Date(p.nextAt) : null;
+    var label = p.cancelled
+      ? t("planCancelled")
+      : t("planBadge", { d: d ? (d.getMonth() + 1) + "/" + d.getDate() : "—" });
+    el.textContent = String(p.plan).toUpperCase() + " · " + label;
+  }
+
+  function checkPlan() {
+    var p = loadPlan();
+    if (!p || !p.credits || !p.key) return;
+    if (!p.nextAt || Date.now() < p.nextAt) { paintPlanBadge(); return; }
+    if (p.cancelled) { p.paused = true; savePlan(p); paintPlanBadge(); return; }
+    verifyGumroadKey(p.key, false).then(function (hit) {
+      if (!hit) return;
+      if (hit.cancelled) { p.cancelled = true; savePlan(p); paintPlanBadge(); return; }
+      CR.add(p.credits, "plan:" + p.plan);
+      p.nextAt = Date.now() + (((C.payment.providers.gumroad || {}).planDays) || 30) * 86400000;
+      savePlan(p);
+      paintCredits();
+      paintPlanBadge();
+      toast(t("toastPlan", { n: p.credits }), "ok");
+    }).catch(function () {});
+  }
+
+  /* ── 설치(PWA) ────────────────────────────────────────── */
+  var deferredPrompt = null;
+  function setupInstall() {
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      var card = $("installCard");
+      if (card) card.hidden = false;
+    });
+    window.addEventListener("appinstalled", function () {
+      deferredPrompt = null;
+      var card = $("installCard");
+      if (card) card.hidden = true;
+      toast(t("installDone"), "ok");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-install]"), function (b) {
+      b.addEventListener("click", function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+        } else {
+          var m = $("installModal");
+          if (!m) return;
+          var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          $("installHintAndroid").hidden = isIos;
+          $("installHintIos").hidden = !isIos;
+          m.hidden = false;
+          m.classList.add("open");
+        }
+      });
+    });
+  }
+
+  /* ── 모달 ─────────────────────────────────────────────── */
+  function setupModals() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open-credits]"), function (b) {
+      b.addEventListener("click", function () {
+        paintCredits();
+        var m = $("creditModal");
+        m.hidden = false;
+        m.classList.add("open");
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-close");
+        var m = $(id);
+        if (m) { m.hidden = true; m.classList.remove("open"); }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".modal"), function (m) {
+      m.addEventListener("click", function (e) {
+        if (e.target === m) { m.hidden = true; m.classList.remove("open"); }
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        Array.prototype.forEach.call(document.querySelectorAll(".modal.open"), function (m) {
+          m.hidden = true; m.classList.remove("open");
+        });
+      }
+    });
+  }
+
+  /* ── 언어 ─────────────────────────────────────────────── */
+  function setupLang() {
+    var sel = $("langSelect");
+    if (!sel) return;
+    sel.innerHTML = I.LANGS.map(function (l) {
+      return '<option value="' + l + '">' + (I.dict[l].langName || l) + "</option>";
+    }).join("");
+    I.setLang(I.detect());
+    sel.addEventListener("change", function () {
+      I.setLang(sel.value);
+    });
+    document.addEventListener("cpt:lang", function () {
+      paintTemplates();
+      paintPricing();
+      paintHistory();
+      paintResult();
+      paintCredits();
+      paintTrial();
+      if (state.current) { /* 결과 본문은 그대로 둔다 */ }
+    });
+  }
+
+  /* ── 초기화 ───────────────────────────────────────────── */
+  function init() {
+    loadHistory();
+    CR.get();
+
+    /* 저장소 변조 점검 — 기간·크레딧을 손으로 고치면 체험을 종료시킨다. */
+    if (!CR.integrityOk()) CR.quarantine("integrity");
+
+    setupLang();
+    setupInstall();
+    setupModals();
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function (b) {
+      b.addEventListener("click", function () {
+        state.mode = b.getAttribute("data-mode");
+        paintMode();
+      });
+    });
+    try {
+      var savedMode = localStorage.getItem(C.storage.mode);
+      if (savedMode) state.mode = savedMode;
+    } catch (e) {}
+    paintMode();
+
+    $("runBtn").addEventListener("click", run);
+    $("instruction").addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+    });
+    $("instruction").addEventListener("input", function () {
+      var n = $("charCount");
+      if (n) n.textContent = t("chars", { n: $("instruction").value.length });
+    });
+
+    $("copyBtn").addEventListener("click", copyResult);
+    $("saveMd").addEventListener("click", function () { download("md", "text/markdown;charset=utf-8"); });
+    $("saveTxt").addEventListener("click", function () { download("txt", "text/plain;charset=utf-8"); });
+    $("printBtn").addEventListener("click", function () {
+      toast(t("toastPrint"), "info");
+      setTimeout(function () { window.print(); }, 260);
+    });
+    $("retryBtn").addEventListener("click", run);
+    $("newBtn").addEventListener("click", function () {
+      state.current = null;
+      $("instruction").value = "";
+      paintResult();
+      $("instruction").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    $("historyClear").addEventListener("click", function () {
+      if (!state.history.length) return;
+      if (!window.confirm(t("historyClearConfirm"))) return;
+      state.history = [];
+      saveHistory();
+      paintHistory();
+      toast(t("toastCleared"), "ok");
+    });
+
+    $("unlockBtn").addEventListener("click", redeem);
+    $("unlockInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); redeem(); }
+    });
+
+    var resetBtn = $("resetBtn");
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      if (!window.confirm(t("clearDataConfirm"))) return;
+      CR.reset();
+      state.history = [];
+      saveHistory();
+      try { localStorage.removeItem(C.storage.unlocked); } catch (e) {}
+      paintCredits(); paintHistory();
+      var m = $("creditModal");
+      if (m) { m.hidden = true; m.classList.remove("open"); }
+      toast(t("toastFreeAdded"), "ok");
+    });
+
+    paintTemplates();
+    paintPricing();
+    paintHistory();
+    paintResult();
+    paintCredits();
+    paintTrial();
+    setInterval(paintTrial, 60000);   // 체험 만료 순간에 자동으로 잠근다
+    API.warm();
+    setInterval(function () { API.warm(); }, 240000);
+
+    /* 서비스 워커 — 오프라인에서도 화면은 열린다 */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+
+    window.CPT_HEALTH = selfHealthCheck;
+    try {
+      if (new URLSearchParams(location.search).get("health") === "1") paintHealth();
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

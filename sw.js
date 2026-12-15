@@ -1,0 +1,90 @@
+/* Captain AI Command Center — 서비스 워커
+ * 정책
+ *  · 앱 껍데기(HTML·CSS·JS·아이콘)는 캐시 먼저 → 오프라인에서도 화면이 열린다.
+ *  · AI 호출(POST)과 외부 도메인은 절대 캐시하지 않는다(항상 네트워크).
+ *  · 새 버전은 CACHE 이름을 올려서 배포한다.
+ */
+var CACHE = "captain-ai-v11";
+var SHELL = [
+  "./",
+  "index.html",
+  "css/app.css",
+  "js/config.js",
+  "js/i18n.js",
+  "js/credits.js",
+  "js/markdown.js",
+  "js/api.js",
+  "js/app.js",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "legal/terms.html",
+  "legal/privacy.html",
+  "legal/refund.html",
+  "legal/ai.html"
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(SHELL.map(function (u) {
+        return c.add(new Request(u, { cache: "reload" })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;          // AI 게이트웨이·결제 API는 손대지 않는다
+
+  /* 활성키 원장은 항상 네트워크 먼저 — 새로 발급한 키가 즉시 먹도록 */
+  if (url.pathname.indexOf("/data/") >= 0) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () { return caches.match(req); })
+    );
+    return;
+  }
+
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) { return hit || caches.match("index.html"); });
+      })
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var network = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || network;
+    })
+  );
+});

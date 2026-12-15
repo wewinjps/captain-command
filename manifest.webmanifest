@@ -1,0 +1,26 @@
+{
+  "id": "/captain-command/",
+  "name": "Captain AI Command Center",
+  "short_name": "Captain AI",
+  "description": "Give it any instruction: business plans, copy, translation, code, research and revenue workflows, finished in one run. 7 languages.",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#070c1c",
+  "theme_color": "#070c1c",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New instruction", "short_name": "New", "url": "./#work" },
+    { "name": "Templates", "short_name": "Templates", "url": "./#templates" },
+    { "name": "Pricing", "short_name": "Pricing", "url": "./#pricing" }
+  ]
+}
