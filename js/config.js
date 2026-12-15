@@ -109,8 +109,8 @@ window.CPT_CONFIG = {
           /* 지금 판매 중인 4종 — 이용권은 기간 무한, 충전 팩은 오늘 사용량 복구 */
           "Whk_hUl2iwYOQDgEulXreQ==": { plan: "pass", days: 30 },     // 한 달 이용권 (30일)
           "dHk35lM02oGwHNMzs4wTNQ==": { plan: "pass", days: 365 },    // 1년 이용권
-          "azYneStX3YaQo5joFy9a5g==": { runs: 5 },   // 반 충전 팩 (50%)                              // 반 충전 팩 (50%)
-          "EWWai-o6VQxVs8JygWNTXQ==": { runs: 10 },  // 올 충전 팩 (100%)                             // 올 충전 팩 (100%)
+          "azYneStX3YaQo5joFy9a5g==": { runs: 5 },   // 반 충전 팩 (50%)
+          "EWWai-o6VQxVs8JygWNTXQ==": { runs: 10 },  // 올 충전 팩 (100%)
           /* 구 상품 — 이미 발급된 활성키가 계속 열리도록 검증 목록에만 남긴다(화면에는 없음) */
           "9_I_OrE9JwHEk6VZFl60OA==": { runs: 50 },
           "50oHJ9kTb6FiovRQ06aplA==": { runs: 150 },
