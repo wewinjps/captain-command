@@ -410,9 +410,13 @@
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (j) {
             if (!res.ok || !j || !j.ok || !j.b64) {
+              if (n < 1 && (j && j.code) === "free_limit") {
+                /* 서버 공유 IP 한도면 기다리지 않고 사용자 회선 폴백으로 넘긴다 */
+                var limit = new Error("img"); limit.code = "free_limit"; limit.retryAfter = 45;
+                throw limit;
+              }
               if (n < 1) {
                 var wait = Math.max(8, Math.min(50, Number(j && j.retry_after) || 20));
-                if (global.CPT_CORE && TTS.waitToast) { /* noop */ }
                 toast(t("wImgWait", { s: wait }), "info");
                 return new Promise(function (r) { setTimeout(r, wait * 1000); }).then(function () { return attempt(n + 1); });
               }
