@@ -508,7 +508,7 @@
       '<div class="adm-acts">' +
         '<button class="adm-btn ghost" type="button" id="admHealth">🩺 자가진단</button>' +
         '<button class="adm-btn ghost" type="button" id="admEngine">⚙️ 엔진 상태</button>' +
-        '<button class="adm-btn ghost" type="button" id="admWorker">🖥 브라우저 서버</button>' +
+        '<button class="adm-btn ghost" type="button" id="admWorker">🖥️ 브라우저 서버</button>' +
       '</div>' +
       '<pre id="admOut" hidden></pre>';
   }

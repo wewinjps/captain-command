@@ -96,7 +96,7 @@ def main():
               and page.evaluate("() => document.body.classList.contains('vip-mode')"), "")
         check("vip.gate-closed", page.locator("#introGate").is_hidden(), "")
         check("vip.unlimited", page.evaluate("() => window.CPT_CREDITS.unlimited()") is True, "")
-        check("vip.no-lock", page.locator("#runBtn").is_enabled() or page.locator("#chatSend").is_enabled(), "")
+        check("vip.no-lock", page.locator("#chatSend").is_enabled(), "")
         page.screenshot(path=os.path.join(SHOTS, "vip-on.png"), full_page=False)
 
         page.reload(wait_until="load")

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<noscript><style>#boot,#introGate{display:none!important}</style></noscript>
+<noscript><style>#boot,#introGate{display:none!important}#appRoot{display:block!important}</style></noscript>
 <title>Captain AI — give it any instruction</title>
-<meta name="description" content="Captain AI · Agent Command Center turns one instruction into a finished deliverable: business plans, marketing copy, translation, code, research and revenue workflows. 7 languages, installable app, free trial.">
+<meta name="description" content="Captain AI · Agent Command Center turns one instruction into a finished deliverable: business plans, marketing copy, translation, code, research and revenue workflows. 7 languages, installable app, 5 free days.">
 <meta name="theme-color" content="#070c1c">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index,follow">
@@ -31,7 +31,7 @@
 </head>
 <body>
 
-<!-- ── ① 로고 부팅 화면 (2.5~3초) ──────────────────────── -->
+<!-- ══ 1단계 · 로고 부팅 (1~3초, 이 화면에서 소개가 끝난다) ══════════ -->
 <div class="boot" id="boot" role="status" aria-live="polite">
   <div class="boot-inner">
     <div class="boot-emblem">
@@ -40,138 +40,147 @@
     </div>
     <b class="boot-brand" data-i18n="brand">Captain AI</b>
     <span class="boot-sub" data-i18n="brandSub">Agent Command Center</span>
+    <p class="boot-ad" data-i18n="bootTagline">한 줄 지시로 기획 · 작성 · 브라우저 실행 · PDF까지 끝내는 무인 AI 에이전트</p>
+    <ul class="boot-chips">
+      <li data-i18n="bootChip1">5일 무료</li>
+      <li data-i18n="bootChip2">7개 언어</li>
+      <li data-i18n="bootChip3">앱처럼 설치</li>
+    </ul>
     <div class="boot-bar" aria-hidden="true"><i id="bootBar"></i></div>
     <p class="boot-note"><span id="bootNote" data-i18n="bootLoading">Getting ready…</span>
       <button class="boot-skip" type="button" id="bootSkip" data-i18n="bootSkip">Skip</button></p>
   </div>
 </div>
 
-<!-- ── ② 신규 유저 소개 · 10초 간단 가입 ───────────────── -->
+<!-- ══ 2단계 · 가입 유도 전용 화면 (다른 화면은 깔지 않는다) ═════════ -->
 <div class="gate" id="introGate" hidden>
-  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateHeadline">
-    <div class="gate-top">
+  <div class="gate-wrap" role="dialog" aria-modal="true" aria-labelledby="gateHeadline">
+    <section class="gate-offer">
       <div class="gate-brand">
         <img src="icons/mark-256.png" width="40" height="40" alt="" aria-hidden="true">
         <span><b data-i18n="brand">Captain AI</b><em data-i18n="brandSub">Agent Command Center</em></span>
       </div>
-      <span class="gate-badge" data-i18n="introBadge">🎁 New user offer</span>
-    </div>
+      <span class="gate-badge" data-i18n="introBadge">🎁 신규 가입 혜택</span>
+      <h2 id="gateHeadline" class="gate-headline" data-i18n="introHeadline">One line of instruction…</h2>
+      <p class="gate-body" data-i18n="introBody">Business plans, marketing copy…</p>
+      <ul class="gate-benefits">
+        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB1">가입하면 5일 무료 · 그동안 무제한</span></li>
+        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB2">카드 등록 없이 바로 시작 · 1인 1회</span></li>
+        <li><span aria-hidden="true">✓</span> <span data-i18n="gateB3">채팅에 지시하면 바로 실행 · 결과는 같은 창에</span></li>
+      </ul>
+    </section>
 
-    <h2 id="gateHeadline" class="gate-headline" data-i18n="introHeadline">One line of instruction…</h2>
-    <p class="gate-body" data-i18n="introBody">Business plans, marketing copy…</p>
-
-    <div class="gate-cta">
+    <section class="gate-card">
+      <h3 class="gate-hero" data-i18n="gateHero">가입하면 5일 무료 · 무제한 사용</h3>
       <button class="gate-free" type="button" id="gateFree">
-        <span data-i18n="gateFree">🎁 Start 5 free unlimited days</span>
-        <small data-i18n="gateFreeNote">5 days unlimited, no card · then 10 runs a day</small>
+        <span data-i18n="gateFree">🎁 Start 5 free days</span>
+        <small data-i18n="gateFreeNote">No card · 5 days unlimited · once per person</small>
       </button>
+
+      <form class="gate-form" id="gateForm" novalidate>
+        <h4 data-i18n="gateSignup">10-second sign-up</h4>
+        <div class="gate-fields">
+          <label>
+            <span data-i18n="gateName">Nickname (or name)</span>
+            <input id="gateName" type="text" maxlength="40" autocomplete="nickname"
+                   data-i18n-attr="placeholder" data-i18n="gateNamePh" placeholder="e.g. Captain">
+          </label>
+          <label>
+            <span data-i18n="gateEmail">E-mail</span>
+            <input id="gateEmail" type="email" maxlength="120" autocomplete="email" spellcheck="false"
+                   data-i18n-attr="placeholder" data-i18n="gateEmailPh" placeholder="you@example.com">
+          </label>
+          <label>
+            <span data-i18n="gateAge">Age band (optional)</span>
+            <select id="gateAge">
+              <option value="" data-i18n="gateAgeNone">Not selected</option>
+              <option value="10s">10s</option>
+              <option value="20s">20s</option>
+              <option value="30s">30s</option>
+              <option value="40s">40s</option>
+              <option value="50s">50s</option>
+              <option value="60s">60+</option>
+            </select>
+          </label>
+        </div>
+        <div class="gate-vip">
+          <label>
+            <span data-i18n="vipCode">Referral code (optional)</span>
+            <input id="vipCode" type="text" maxlength="32" autocomplete="off" spellcheck="false"
+                   data-i18n-attr="placeholder" data-i18n="vipCodePh" placeholder="Have a referral code?">
+          </label>
+          <button class="btn btn-soft btn-sm" type="button" id="vipApply" data-i18n="vipApply">Use code</button>
+        </div>
+        <p class="gate-err" id="gateErr" role="alert" hidden></p>
+        <button class="btn btn-primary gate-submit" type="submit" id="gateGo" data-i18n="gateSubmit">Start free</button>
+        <p class="gate-privacy" data-i18n="gatePrivacy">Your name and e-mail stay on this device…</p>
+      </form>
+
       <button class="gate-pay" type="button" id="gatePay">
         <span>Pay now at 50% off</span>
       </button>
       <p class="gate-pay-note" id="gatePayNote"><span data-i18n="gatePayNote" data-i18n-vars='{"c":"WELCOME50"}'>First purchase only · code WELCOME50</span></p>
-    </div>
-
-    <form class="gate-form" id="gateForm" novalidate>
-      <h3 data-i18n="gateSignup">10-second sign-up</h3>
-      <div class="gate-fields">
-        <label>
-          <span data-i18n="gateName">Nickname (or name)</span>
-          <input id="gateName" type="text" maxlength="40" autocomplete="nickname"
-                 data-i18n-attr="placeholder" data-i18n="gateNamePh" placeholder="e.g. Captain">
-        </label>
-        <label>
-          <span data-i18n="gateEmail">E-mail</span>
-          <input id="gateEmail" type="email" maxlength="120" autocomplete="email" spellcheck="false"
-                 data-i18n-attr="placeholder" data-i18n="gateEmailPh" placeholder="you@example.com">
-        </label>
-        <label>
-          <span data-i18n="gateAge">Age band (optional)</span>
-          <select id="gateAge">
-            <option value="" data-i18n="gateAgeNone">Not selected</option>
-            <option value="10s">10s</option>
-            <option value="20s">20s</option>
-            <option value="30s">30s</option>
-            <option value="40s">40s</option>
-            <option value="50s">50s</option>
-            <option value="60s">60+</option>
-          </select>
-        </label>
-      </div>
-      <div class="gate-vip">
-        <label>
-          <span data-i18n="vipCode">Referral code (optional)</span>
-          <input id="vipCode" type="text" maxlength="32" autocomplete="off" spellcheck="false"
-                 data-i18n-attr="placeholder" data-i18n="vipCodePh" placeholder="Have a referral code?">
-        </label>
-        <button class="btn btn-soft btn-sm" type="button" id="vipApply" data-i18n="vipApply">Use code</button>
-      </div>
-      <p class="gate-err" id="gateErr" role="alert" hidden></p>
-      <button class="btn btn-primary gate-submit" type="submit" id="gateGo" data-i18n="gateSubmit">Start free</button>
-      <p class="gate-privacy" data-i18n="gatePrivacy">Your name and e-mail stay on this device…</p>
-    </form>
-
-    <button class="gate-skip" type="button" id="gateSkip" data-i18n="gateSkip">Later (look around first)</button>
+      <button class="gate-skip" type="button" id="gateSkip" data-i18n="gateSkip">Later (look around first)</button>
+    </section>
   </div>
 </div>
 
-<!-- ── 상단 바 ─────────────────────────────────────────── -->
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="logo" href="#top" aria-label="Captain AI · Agent Command Center">
-      <img class="mark" src="icons/mark-256.png" width="34" height="34" alt="" aria-hidden="true" loading="eager" decoding="async">
-      <span class="name">
-        <span class="name-main" data-i18n="brand">Captain AI</span>
-        <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
-      </span>
-    </a>
-    <nav class="topnav" aria-label="main">
-      <a href="#app" class="nav-app" data-i18n="appTabChat">Chat</a>
-      <a href="#work" data-i18n="navWork">Workspace</a>
-      <a href="#browser" data-i18n="navBrowser">🖥 Browser tasks</a>
-      <a href="#templates" data-i18n="navTemplates">Templates</a>
-      <a href="#pricing" data-i18n="navPricing">Pricing</a>
-      <a href="#guide" data-i18n="navGuide">How it works</a>
-    </nav>
-    <div class="tools">
-      <span class="vip-chip" id="vipBadge" hidden data-i18n="vipBadge">VIP unlimited</span>
-      <span class="trial-chip" id="trialBadge" hidden></span>
-      <span class="lang-wrap">
-        <label class="sr-only" for="langSelect">Language</label>
-        <select id="langSelect" aria-label="Language"></select>
-      </span>
-      <button class="pill" type="button" id="creditPill" data-open-credits aria-label="Credits">
-        <span class="dot" aria-hidden="true"></span><span id="creditCount">5</span>
-      </button>
+<!-- ══ 3단계 · 접속 후 — 창마다 하나씩 (채팅 · 지시 · 관제) ═══════════ -->
+<div class="app-root" id="appRoot" hidden>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#app" aria-label="Captain AI · Agent Command Center">
+        <img class="mark" src="icons/mark-256.png" width="34" height="34" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <span class="name">
+          <span class="name-main" data-i18n="brand">Captain AI</span>
+          <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
+        </span>
+      </a>
+      <div class="tools">
+        <span class="vip-chip" id="vipBadge" hidden data-i18n="vipBadge">VIP unlimited</span>
+        <span class="trial-chip" id="trialBadge" hidden></span>
+        <span class="lang-wrap">
+          <label class="sr-only" for="langSelect">Language</label>
+          <select id="langSelect" aria-label="Language"></select>
+        </span>
+        <button class="pill" type="button" id="creditPill" data-open-credits aria-label="Credits">
+          <span class="dot" aria-hidden="true"></span><span id="creditCount">5</span>
+        </button>
+        <div class="more-wrap">
+          <button class="more-btn" type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false"
+                  aria-label="More" data-i18n-title="moreMenu">⋯</button>
+          <div class="more-menu" id="moreMenu" hidden>
+            <button type="button" data-sheet="pricingSheet"><span data-i18n="navPricing">Pricing</span></button>
+            <button type="button" data-goto="browser"><span data-i18n="navBrowser">Browser tasks</span></button>
+            <button type="button" data-sheet="helpSheet"><span data-i18n="navGuide">How it works</span></button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<main id="top">
+  <nav class="app-tabs" role="tablist" aria-label="app sections" id="appTabs">
+    <button class="app-tab on" type="button" role="tab" id="tabBtnChat" data-tab="chat" aria-selected="true" aria-controls="app">
+      <span aria-hidden="true">💬</span><b data-i18n="appTabChat">Chat</b>
+    </button>
+    <button class="app-tab" type="button" role="tab" id="tabBtnAuto" data-tab="auto" aria-selected="false" aria-controls="panelAuto">
+      <span aria-hidden="true">✍️</span><b data-i18n="appTabAuto">Instructions</b>
+    </button>
+    <button class="app-tab" type="button" role="tab" id="tabBtnOps" data-tab="ops" aria-selected="false" aria-controls="panelOps">
+      <span aria-hidden="true">🛰</span><b data-i18n="appTabOps">Control room</b>
+    </button>
+  </nav>
 
-  <!-- ══════════════════════════════════════════════════════
-       캡틴 AI 앱 — 1) 채팅  2) 자동화 설정  3) 관제 · 지시 · 가동 · 결과
-       ══════════════════════════════════════════════════════ -->
-  <section class="app-shell" id="app" aria-label="Captain AI app">
-    <div class="wrap">
-      <nav class="app-tabs" role="tablist" aria-label="app sections">
-        <button class="app-tab on" type="button" role="tab" id="tabBtnChat" data-tab="chat" aria-selected="true" aria-controls="panelChat">
-          <span aria-hidden="true">💬</span><span data-i18n="appTabChat">Chat</span>
-        </button>
-        <button class="app-tab" type="button" role="tab" id="tabBtnAuto" data-tab="auto" aria-selected="false" aria-controls="panelAuto">
-          <span aria-hidden="true">⚙️</span><span data-i18n="appTabAuto">Automation</span>
-        </button>
-        <button class="app-tab" type="button" role="tab" id="tabBtnOps" data-tab="ops" aria-selected="false" aria-controls="panelOps">
-          <span aria-hidden="true">🛰</span><span data-i18n="appTabOps">Monitor · Order · Run · Results</span>
-        </button>
-        <span class="app-state" id="appState" aria-live="polite"></span>
-      </nav>
+  <main id="top">
 
-      <!-- ── 1) 채팅 (사진 · 파일 · 동영상 첨부) ─────────────── -->
-      <div class="app-panel chat-panel" id="panelChat" role="tabpanel" aria-labelledby="tabBtnChat">
+    <!-- ── 창 1 · AI 채팅 (접속 직후 첫 화면 — 이것만 보인다) ────────── -->
+    <section class="screen" id="app" role="tabpanel" aria-labelledby="tabBtnChat">
+      <div class="chat-panel" id="panelChat">
         <div class="chat-head">
-          <div>
-            <h2 data-i18n="chatTitle">Captain AI chat</h2>
-            <p data-i18n="chatIntro">Give any instruction. Photos, files and videos are welcome.</p>
+          <div class="chat-head-title">
+            <b data-i18n="chatTitle">Captain AI chat</b>
+            <span data-i18n="chatIntro">Give any instruction.</span>
           </div>
           <div class="chat-head-acts">
             <label class="sr-only" for="chatMode">mode</label>
@@ -214,15 +223,53 @@
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- ── 2) ⚙️ 자동화 설정 ──────────────────────────────── -->
-      <div class="app-panel" id="panelAuto" role="tabpanel" aria-labelledby="tabBtnAuto" hidden>
-        <div class="panel-head">
-          <h2 data-i18n="autoTitle">Automation settings</h2>
-          <p data-i18n="autoSub">Tune AI features, browser work, output, schedule and notices in one place.</p>
-        </div>
+    <!-- ── 창 2 · 지시 (지시문 · 프리셋 · 예약 · 브라우저 · 템플릿 · 출력) ── -->
+    <section class="screen" id="panelAuto" role="tabpanel" aria-labelledby="tabBtnAuto" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="autoTitle">Instruction</h2>
+        <p data-i18n="autoSub">Register the instruction, presets, schedule and browser work here — the chat stays clean.</p>
+      </div>
 
+      <div class="sub-tabs" role="tablist" aria-label="instruction sections">
+        <button class="sub-tab on" type="button" role="tab" data-subtab="instr" aria-selected="true">
+          <span aria-hidden="true">✍️</span> <span data-i18n="subInstr">Instruction · schedule</span>
+        </button>
+        <button class="sub-tab" type="button" role="tab" data-subtab="browser" aria-selected="false">
+          <span aria-hidden="true">🖥</span> <span data-i18n="subBrowser">Browser tasks</span>
+        </button>
+        <button class="sub-tab" type="button" role="tab" data-subtab="tpl" aria-selected="false">
+          <span aria-hidden="true">📋</span> <span data-i18n="subTpl">Templates</span>
+        </button>
+        <button class="sub-tab" type="button" role="tab" data-subtab="out" aria-selected="false">
+          <span aria-hidden="true">📤</span> <span data-i18n="subOut">Output · notices</span>
+        </button>
+      </div>
+
+      <div class="sub-panel" id="subInstr" role="tabpanel">
         <div class="auto-grid">
+          <section class="auto-sec wide">
+            <h3><span aria-hidden="true">⚡</span> <span data-i18n="autoSecPreset">Instruction presets</span></h3>
+            <p class="auto-note" data-i18n="autoPresetNote">Tap a preset to fill the chat box.</p>
+            <div class="auto-presets" id="autoPresets"></div>
+          </section>
+
+          <section class="auto-sec">
+            <h3><span aria-hidden="true">🗓</span> <span data-i18n="autoSecSchedule">Schedule and repeat</span></h3>
+            <label class="auto-toggle"><input type="checkbox" id="autoSchedOn"> <span data-i18n="autoSchedOn">Scheduled run</span></label>
+            <div class="auto-row">
+              <label for="autoSchedTime" data-i18n="autoSchedTime">Daily run time</label>
+              <input id="autoSchedTime" type="time" step="60">
+            </div>
+            <label class="auto-toggle"><input type="checkbox" id="autoQueueAuto"> <span data-i18n="autoQueueAuto">Run the queue automatically</span></label>
+            <label class="auto-strong" for="autoSchedInstr" data-i18n="autoSchedInstr">Scheduled instruction</label>
+            <textarea id="autoSchedInstr" rows="3" maxlength="1200"
+                      data-i18n-attr="placeholder" data-i18n="autoSchedPh"
+                      placeholder="e.g. Turn today's three tasks into a table"></textarea>
+            <p class="auto-note" data-i18n="autoSchedNote">A schedule only runs while the app is open…</p>
+          </section>
+
           <section class="auto-sec">
             <h3><span aria-hidden="true">🧠</span> <span data-i18n="autoSecAi">AI features</span></h3>
             <div class="auto-row">
@@ -251,7 +298,101 @@
             <label class="auto-toggle"><input type="checkbox" id="autoShot"> <span data-i18n="autoShot">Keep screenshots automatically</span></label>
             <p class="auto-fixed"><span aria-hidden="true">🔒</span> <span data-i18n="autoLoginFixed">Logins are never stored (locked)</span></p>
           </section>
+        </div>
+      </div>
 
+      <div class="sub-panel" id="subBrowser" role="tabpanel" hidden>
+        <section class="section browser-section" id="browser">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="browserTitle">🖥️ Browser tasks</h2>
+              <p data-i18n="browserSub">A real browser opens the site, clicks, fills in, collects and screenshots — and it tells you honestly where it got stuck.</p>
+            </div>
+          </div>
+          <div class="work-grid">
+            <div class="card input-card">
+              <div class="card-head">
+                <h3 data-i18n="browserTaskLabel">Task</h3>
+                <span class="result-meta" id="browserEngineBadge">Chromium</span>
+              </div>
+              <label class="sr-only" for="browserUrl" data-i18n="browserUrlLabel">Site address</label>
+              <input class="bt-input" id="browserUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false"
+                     data-i18n-attr="placeholder" data-i18n="browserUrlPh" placeholder="https://example.com/page">
+              <label class="sr-only" for="browserGoal" data-i18n="browserGoalLabel">What should it do?</label>
+              <textarea id="browserGoal" maxlength="800" spellcheck="true"
+                        data-i18n-attr="placeholder" data-i18n="browserGoalPh"
+                        placeholder="e.g. Collect the product name, price and shipping cost as a table, then save a screenshot"></textarea>
+              <div class="input-foot">
+                <label class="bt-login-toggle"><input type="checkbox" id="browserLoginOn"> <span data-i18n="browserLoginOn">This site needs my login</span></label>
+                <span class="char" id="browserChar">0</span>
+              </div>
+              <div class="bt-login" id="browserLoginBox" hidden>
+                <p class="bt-sub" data-i18n="browserLoginNote">Your login is used once for this run and deleted from the server right after. It is never saved in this app.</p>
+                <input id="browserLoginUser" type="text" autocomplete="username" spellcheck="false"
+                       data-i18n-attr="placeholder" data-i18n="browserLoginUser" placeholder="ID or e-mail">
+                <input id="browserLoginPass" type="password" autocomplete="current-password"
+                       data-i18n-attr="placeholder" data-i18n="browserLoginPass" placeholder="Password">
+              </div>
+              <div class="run-row">
+                <button class="btn btn-primary btn-run" type="button" id="browserRunBtn">
+                  <span class="run-dot" aria-hidden="true"></span><span class="run-label" data-i18n="browserRun">Run in browser</span>
+                </button>
+                <button class="btn btn-ghost btn-sm" type="button" id="browserStopBtn" hidden data-i18n="browserStop">Stop</button>
+              </div>
+              <p class="credit-rule" id="browserRule">A browser task = 2 gauge steps · free 5 days are unlimited</p>
+
+              <div class="bt-limits">
+                <h4 data-i18n="browserLimitsTitle">What it can and cannot do</h4>
+                <ul class="bt-can">
+                  <li data-i18n="browserCan1">Go to a site, click, fill in forms, multi-step flows</li>
+                  <li data-i18n="browserCan2">Log in with your own account, collect data, tables and links</li>
+                  <li data-i18n="browserCan3">Save screenshots you can view and download</li>
+                </ul>
+                <ul class="bt-cannot">
+                  <li data-i18n="browserCannot1">Never bypasses a captcha or two-factor step — a person clears it once</li>
+                  <li data-i18n="browserCannot2">Never operates someone else's account</li>
+                  <li data-i18n="browserCannot3">Never enters card details, pays or transfers money</li>
+                  <li data-i18n="browserCannot4">Sites whose terms forbid automation are out of scope</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card result-card" id="browserCard">
+              <div class="card-head">
+                <h3 data-i18n="browserResultTitle">Progress &amp; result</h3>
+                <span class="result-meta" id="browserMeta"></span>
+              </div>
+              <p class="bt-status" id="browserStatusLine" role="status" aria-live="polite"></p>
+              <div class="result-empty" id="browserEmpty">
+                <span class="big" aria-hidden="true">🖥</span>
+                <span data-i18n="browserEmpty">Give an address and a goal — the real browser goes in and does it.</span><br>
+                <span data-i18n="browserEmptyHint">The first run after a while can take a little longer while the browser wakes up.</span>
+              </div>
+              <div id="browserBody" hidden>
+                <div class="bt-blocked" id="browserBlockedBox" hidden></div>
+                <ol class="bt-steps" id="browserSteps"></ol>
+                <div class="bt-data" id="browserData"></div>
+                <div class="bt-shots" id="browserShots"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="sub-panel" id="subTpl" role="tabpanel" hidden>
+        <section class="section templates" id="templates">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="templatesTitle">Ready-made templates</h2>
+              <p data-i18n="templatesSub">Tap one to fill in the chat box, edit it, and send.</p>
+            </div>
+          </div>
+          <div class="tpl-grid" id="templatesGrid"></div>
+        </section>
+      </div>
+
+      <div class="sub-panel" id="subOut" role="tabpanel" hidden>
+        <div class="auto-grid">
           <section class="auto-sec">
             <h3><span aria-hidden="true">📤</span> <span data-i18n="autoSecOutput">Output format</span></h3>
             <div class="auto-row">
@@ -271,479 +412,228 @@
           </section>
 
           <section class="auto-sec">
-            <h3><span aria-hidden="true">🗓</span> <span data-i18n="autoSecSchedule">Schedule and repeat</span></h3>
-            <label class="auto-toggle"><input type="checkbox" id="autoSchedOn"> <span data-i18n="autoSchedOn">Scheduled run</span></label>
-            <div class="auto-row">
-              <label for="autoSchedTime" data-i18n="autoSchedTime">Daily run time</label>
-              <input id="autoSchedTime" type="time" step="60">
-            </div>
-            <div class="auto-row">
-              <label for="autoSchedInstr" data-i18n="autoSchedInstr">Scheduled instruction</label>
-            </div>
-            <textarea id="autoSchedInstr" rows="2" maxlength="1200"
-                      data-i18n-attr="placeholder" data-i18n="autoSchedPh"
-                      placeholder="e.g. Turn today's three tasks into a table"></textarea>
-            <label class="auto-toggle"><input type="checkbox" id="autoQueueAuto"> <span data-i18n="autoQueueAuto">Run the queue automatically</span></label>
-            <p class="auto-note" data-i18n="autoSchedNote">A schedule only runs while the app is open…</p>
-          </section>
-
-          <section class="auto-sec">
             <h3><span aria-hidden="true">🔔</span> <span data-i18n="autoSecNotice">Notifications and language</span></h3>
             <label class="auto-toggle"><input type="checkbox" id="autoNotify"> <span data-i18n="autoNotify">Completion notice</span></label>
             <label class="auto-toggle"><input type="checkbox" id="autoSound"> <span data-i18n="autoSound">Completion sound</span></label>
             <div class="auto-acts">
               <button class="btn btn-ghost btn-sm" type="button" id="autoReset" data-i18n="autoReset">Reset to defaults</button>
             </div>
-          </section>
-
-          <section class="auto-sec wide">
-            <h3><span aria-hidden="true">⚡</span> <span data-i18n="autoSecPreset">Automation presets</span></h3>
-            <p class="auto-note" data-i18n="autoPresetNote">Tap a preset to fill the chat box.</p>
-            <div class="auto-presets" id="autoPresets"></div>
+            <p class="auto-note" data-i18n="subOutNote">These settings apply to every run in the chat.</p>
           </section>
         </div>
       </div>
+    </section>
 
-      <!-- ── 3) 🛰 관제 · 지시 · 가동 · 결과 ─────────────────── -->
-      <div class="app-panel" id="panelOps" role="tabpanel" aria-labelledby="tabBtnOps" hidden>
-        <div class="panel-head">
-          <h2 data-i18n="opsTitle">Monitor · Order · Run · Results</h2>
-          <p data-i18n="opsSub">Watch the state, give an order, run it, read the result.</p>
-        </div>
+    <!-- ── 창 3 · 관제 (지시 · 가동 · 결과 · 오늘 한 일 / 전체 한 일) ───── -->
+    <section class="screen" id="panelOps" role="tabpanel" aria-labelledby="tabBtnOps" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="opsTitle">Control room</h2>
+        <p data-i18n="opsSub">Watch the state, give an order, run it, read the result.</p>
+      </div>
 
-        <div class="ops-stages">
-          <article class="ops-card" id="opsWatchCard">
-            <header><span class="ops-ico" aria-hidden="true">🛰</span><b data-i18n="opsWatch">Monitor</b><em id="opsWatchState">—</em></header>
-            <ul class="ops-kv">
-              <li><span data-i18n="opsCredits">Credits</span><b id="opsCredits">—</b></li>
-              <li><span data-i18n="opsTrial">Free trial</span><b id="opsTrial">—</b></li>
-              <li><span data-i18n="opsEngine">AI engine</span><b id="opsEngine">—</b></li>
-              <li><span data-i18n="opsQueue">Queue</span><b id="opsQueueN">0</b></li>
-              <li><span data-i18n="opsRunning">Running</span><b id="opsRunningN">0</b></li>
-            </ul>
-            <div class="ops-acts">
-              <button class="btn btn-soft btn-sm" type="button" id="opsPing" data-i18n="opsPing">Check status</button>
-            </div>
-          </article>
-
-          <article class="ops-card" id="opsOrderCard">
-            <header><span class="ops-ico" aria-hidden="true">🎯</span><b data-i18n="opsOrder">Order</b><em id="opsOrderState">—</em></header>
-            <textarea id="opsOrderText" rows="3" maxlength="2000"
-                      data-i18n-attr="placeholder" data-i18n="opsOrderPh"
-                      placeholder="Write an instruction…"></textarea>
-            <div class="ops-acts">
-              <select id="opsOrderPreset" aria-label="preset"></select>
-              <button class="btn btn-primary btn-sm" type="button" id="opsOrderQueue" data-i18n="opsQueueBtn">Add to queue</button>
-            </div>
-          </article>
-
-          <article class="ops-card" id="opsRunCard">
-            <header><span class="ops-ico" aria-hidden="true">⚙️</span><b data-i18n="opsRun">Run</b><em id="opsRunState">—</em></header>
-            <ul class="ops-run" id="opsRunList"></ul>
-          </article>
-
-          <article class="ops-card" id="opsDoneCard">
-            <header><span class="ops-ico" aria-hidden="true">✅</span><b data-i18n="opsDone">Results</b><em id="opsDoneState">—</em></header>
-            <p class="ops-big" id="opsDoneCount">0</p>
-          </article>
-        </div>
-
-        <div class="ops-results">
-          <div class="ops-filters">
-            <button class="ops-filter on" type="button" data-filter="today" id="opsFilterToday">
-              <span data-i18n="opsToday">📅 Done today</span><b id="cntToday">0</b>
-            </button>
-            <button class="ops-filter" type="button" data-filter="all" id="opsFilterAll">
-              <span data-i18n="opsAll">📚 All runs</span><b id="cntAll">0</b>
-            </button>
-            <select id="opsKind" aria-label="kind">
-              <option value="" data-i18n="opsKindAll">All</option>
-              <option value="chat" data-i18n="opsKindChat">Chat</option>
-              <option value="work" data-i18n="opsKindWork">Workspace</option>
-              <option value="browser" data-i18n="opsKindBrowser">Browser</option>
-              <option value="auto" data-i18n="opsKindAuto">Automation</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" type="button" id="opsClear" data-i18n="opsClear">Clear log</button>
+      <div class="ops-stages">
+        <article class="ops-card" id="opsWatchCard">
+          <header><span class="ops-ico" aria-hidden="true">🛰</span><b data-i18n="opsWatch">Monitor</b><em id="opsWatchState">—</em></header>
+          <ul class="ops-kv">
+            <li><span data-i18n="opsCredits">Credits</span><b id="opsCredits">—</b></li>
+            <li><span data-i18n="opsTrial">Free trial</span><b id="opsTrial">—</b></li>
+            <li><span data-i18n="opsEngine">AI engine</span><b id="opsEngine">—</b></li>
+            <li><span data-i18n="opsQueue">Queue</span><b id="opsQueueN">0</b></li>
+            <li><span data-i18n="opsRunning">Running</span><b id="opsRunningN">0</b></li>
+          </ul>
+          <div class="ops-acts">
+            <button class="btn btn-soft btn-sm" type="button" id="opsPing" data-i18n="opsPing">Check status</button>
           </div>
-          <ul class="ops-list" id="opsList"></ul>
-          <div class="ops-detail" id="opsDetail" hidden>
-            <div class="ops-detail-head">
-              <b id="opsDetailTitle">—</b>
-              <button class="btn btn-ghost btn-sm" type="button" id="opsDetailClose" data-i18n="opsClose">Close</button>
-            </div>
-            <div class="ops-detail-body" id="opsDetailBody"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <!-- ── 히어로 ─────────────────────────────────────────── -->
-  <section class="hero">
-    <div class="hero-art" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <div class="brand-lock">
-        <img class="brand-mark" src="icons/mark-256.png" width="42" height="42" alt="" aria-hidden="true" decoding="async">
-        <span class="brand-text">
-          <b data-i18n="brand">Captain AI</b>
-          <span data-i18n="brandSub">Agent Command Center</span>
-        </span>
-      </div>
-      <h1 class="hero-title"><span data-i18n="heroTitle">Give it any instruction</span></h1>
-      <p class="hero-sub" data-i18n="heroSub">From business plans to translation, code and research — one line of instruction and the AI carries it through.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#work" data-i18n="heroCta">Start now</a>
-        <a class="btn btn-ghost" href="#pricing" data-i18n="heroCta2">See pricing</a>
-      </div>
-      <div class="hero-badges">
-        <span class="badge-chip" data-i18n="heroBadge1">7 languages, auto-detected</span>
-        <span class="badge-chip" data-i18n="heroBadge2">Installable app (PWA)</span>
-        <span class="badge-chip" data-i18n="heroBadge3">5 free runs</span>
-        <span class="badge-chip" data-i18n="heroBadge4">🖥 Real browser tasks</span>
-      </div>
-    </div>
-  </section>
+        </article>
 
-  <!-- ── 핵심 가치 3 ─────────────────────────────────────── -->
-  <section class="section" id="pillars">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-i18n="pillarsTitle">Why Captain AI</h2>
-          <p data-i18n="pillarsSub">One instruction, carried to the end.</p>
-        </div>
-      </div>
-      <div class="steps">
-        <article class="step">
-          <b data-i18n="pillar1Title">① Ultra-fast multi-AI brains</b>
-          <p data-i18n="pillar1Body">Several free AI engines combined, so the fastest answer arrives first.</p>
+        <article class="ops-card" id="opsOrderCard">
+          <header><span class="ops-ico" aria-hidden="true">🎯</span><b data-i18n="opsOrder">Order</b><em id="opsOrderState">—</em></header>
+          <textarea id="opsOrderText" rows="3" maxlength="2000"
+                    data-i18n-attr="placeholder" data-i18n="opsOrderPh"
+                    placeholder="Write an instruction…"></textarea>
+          <div class="ops-acts">
+            <select id="opsOrderPreset" aria-label="preset"></select>
+            <button class="btn btn-primary btn-sm" type="button" id="opsOrderQueue" data-i18n="opsQueueBtn">Add to queue</button>
+          </div>
         </article>
-        <article class="step">
-          <b data-i18n="pillar2Title">② An agent that finishes the job</b>
-          <p data-i18n="pillar2Body">Tables, checklists and schedules included — export by copy, .md, .txt or PDF.</p>
+
+        <article class="ops-card" id="opsRunCard">
+          <header><span class="ops-ico" aria-hidden="true">⚙️</span><b data-i18n="opsRun">Run</b><em id="opsRunState">—</em></header>
+          <ul class="ops-run" id="opsRunList"></ul>
         </article>
-        <article class="step">
-          <b data-i18n="pillar3Title">③ Revenue workflow automation</b>
-          <p data-i18n="pillar3Body">Content, product copy, marketing and research pipelines generated and organised from templates.</p>
+
+        <article class="ops-card" id="opsDoneCard">
+          <header><span class="ops-ico" aria-hidden="true">✅</span><b data-i18n="opsDone">Results</b><em id="opsDoneState">—</em></header>
+          <p class="ops-big" id="opsDoneCount">0</p>
         </article>
       </div>
-    </div>
-  </section>
 
-  <!-- ── 작업실 ─────────────────────────────────────────── -->
-  <section class="section" id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-i18n="heroTitle">Give it any instruction</h2>
-          <p data-i18n="inputHint">Ctrl + Enter to run · copy the result or save it as .md/.txt/PDF</p>
-        </div>
-        <button class="pill" type="button" data-open-credits>
-          <span class="dot" aria-hidden="true"></span><span data-i18n="creditsLabel">Credits</span>
-        </button>
-      </div>
-
-      <div class="work-grid">
-        <!-- 입력 -->
-        <div class="card input-card">
-          <div class="card-head">
-            <h3 data-i18n="inputLabel">Your instruction</h3>
-          </div>
-          <label class="sr-only" for="instruction" data-i18n="inputLabel">Your instruction</label>
-          <textarea id="instruction" maxlength="8000" spellcheck="true" data-i18n-attr="placeholder" data-i18n="inputPlaceholder" placeholder="e.g. Build a 4-week launch marketing plan as a table, plus a week-one checklist"></textarea>
-          <div class="input-foot">
-            <div class="modes" role="group" aria-label="Mode">
-              <button class="mode on" type="button" data-mode="fast"><span data-i18n="modeFast">Quick answer</span><small data-i18n="modeFastHint">short questions</small></button>
-              <button class="mode" type="button" data-mode="precise"><span data-i18n="modePrecise">Precise work</span><small data-i18n="modePreciseHint">numbers, facts, plans</small></button>
-              <button class="mode" type="button" data-mode="creative"><span data-i18n="modeCreative">Creative</span><small data-i18n="modeCreativeHint">copy, stories, scripts</small></button>
-            </div>
-            <span class="char" id="charCount">0</span>
-          </div>
-          <div class="lock-panel" id="lockPanel" hidden>
-            <h4 data-i18n="lockTitle">Today's usage is used up</h4>
-            <p data-i18n="lockBody">Top up today's usage with a refill pack, or use a pass for unlimited runs.</p>
-            <div class="vip-row">
-              <input id="vipCodeLock" type="text" maxlength="32" autocomplete="off" spellcheck="false"
-                     data-i18n-attr="placeholder" data-i18n="vipCodePh" placeholder="Have a referral code?">
-              <button class="btn btn-ghost btn-sm" type="button" id="vipApplyLock" data-i18n="vipApply">Use code</button>
-            </div>
-            <div class="refill-row" data-refill-row>
-              <button type="button" class="btn btn-primary btn-sm" data-refill="half">Half refill</button>
-              <button type="button" class="btn btn-soft btn-sm" data-refill="full">Full refill</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ticket hidden>Use held refill</button>
-            </div>
-            <div class="lock-actions">
-              <a class="btn btn-primary btn-sm" href="#pricing" data-i18n="lockCta">See plans</a>
-              <a class="btn btn-ghost btn-sm" href="#unlock" data-i18n="lockUnlock">Enter unlock code</a>
-            </div>
-          </div>
-          <div class="run-row">
-            <button class="btn btn-primary btn-run" type="button" id="runBtn">
-              <span class="run-dot" aria-hidden="true"></span><span class="run-label" data-i18n="run">Run</span>
-            </button>
-          </div>
-          <p class="credit-rule" id="creditRule" data-i18n="creditsRule">5 days free, unlimited · then 10 runs a day</p>
-        </div>
-
-        <!-- 결과 -->
-        <div class="card result-card" id="resultCard">
-          <div class="card-head">
-            <h3 data-i18n="resultTitle">Result</h3>
-            <span class="result-meta" id="resultMeta"></span>
-          </div>
-          <div class="result-empty" id="resultEmpty">
-            <span class="big" aria-hidden="true">⌘</span>
-            <span data-i18n="resultEmpty">Write an instruction on the left and press Run — the result appears here.</span><br>
-            <span data-i18n="resultEmptyHint">Or tap a template to start in one click.</span>
-          </div>
-          <div class="result-body" id="resultBody" hidden></div>
-          <div class="result-actions" id="resultActions" hidden>
-            <button class="btn btn-soft btn-sm" type="button" id="copyBtn" data-i18n="copy">Copy</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="saveMd" data-i18n="saveMd">Save .md</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="saveTxt" data-i18n="saveTxt">Save .txt</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="printBtn" data-i18n="print">Print / PDF</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="retryBtn" data-i18n="retry">Run again</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="newBtn" data-i18n="newRun">New task</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 최근 작업 -->
-      <div class="card history-block" style="margin-top:18px">
-        <div class="history-head">
-          <h3 class="card-head" style="margin:0" data-i18n="historyTitle">Recent runs</h3>
-          <button class="btn btn-ghost btn-sm" type="button" id="historyClear" data-i18n="historyClear">Clear history</button>
-        </div>
-        <ul class="history" id="historyList"></ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── 🖥 브라우저 작업 ───────────────────────────────── -->
-  <section class="section browser-section" id="browser">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-i18n="browserTitle">🖥 Browser tasks</h2>
-          <p data-i18n="browserSub">A real browser opens the site, clicks, fills in, collects and screenshots — and it tells you honestly where it got stuck.</p>
-        </div>
-        <button class="pill" type="button" data-open-credits>
-          <span class="dot" aria-hidden="true"></span><span data-i18n="creditsLabel">Credits</span>
-        </button>
-      </div>
-
-      <div class="work-grid">
-        <!-- 입력 -->
-        <div class="card input-card">
-          <div class="card-head">
-            <h3 data-i18n="browserTaskLabel">Task</h3>
-            <span class="result-meta" id="browserEngineBadge">Chromium</span>
-          </div>
-          <label class="sr-only" for="browserUrl" data-i18n="browserUrlLabel">Site address</label>
-          <input class="bt-input" id="browserUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false"
-                 data-i18n-attr="placeholder" data-i18n="browserUrlPh" placeholder="https://example.com/page">
-          <label class="sr-only" for="browserGoal" data-i18n="browserGoalLabel">What should it do?</label>
-          <textarea id="browserGoal" maxlength="800" spellcheck="true"
-                    data-i18n-attr="placeholder" data-i18n="browserGoalPh"
-                    placeholder="e.g. Collect the product name, price and shipping cost as a table, then save a screenshot"></textarea>
-          <div class="input-foot">
-            <label class="bt-login-toggle"><input type="checkbox" id="browserLoginOn"> <span data-i18n="browserLoginOn">This site needs my login</span></label>
-            <span class="char" id="browserChar">0</span>
-          </div>
-          <div class="bt-login" id="browserLoginBox" hidden>
-            <p class="bt-sub" data-i18n="browserLoginNote">Your login is used once for this run and deleted from the server right after. It is never saved in this app.</p>
-            <input id="browserLoginUser" type="text" autocomplete="username" spellcheck="false"
-                   data-i18n-attr="placeholder" data-i18n="browserLoginUser" placeholder="ID or e-mail">
-            <input id="browserLoginPass" type="password" autocomplete="current-password"
-                   data-i18n-attr="placeholder" data-i18n="browserLoginPass" placeholder="Password">
-          </div>
-          <div class="run-row">
-            <button class="btn btn-primary btn-run" type="button" id="browserRunBtn">
-              <span class="run-dot" aria-hidden="true"></span><span class="run-label" data-i18n="browserRun">Run in browser</span>
-            </button>
-            <button class="btn btn-ghost btn-sm" type="button" id="browserStopBtn" hidden data-i18n="browserStop">Stop</button>
-          </div>
-          <p class="credit-rule" id="browserRule">A browser task = 2 gauge steps · free 5 days are unlimited</p>
-
-          <div class="bt-limits">
-            <h4 data-i18n="browserLimitsTitle">What it can and cannot do</h4>
-            <ul class="bt-can">
-              <li data-i18n="browserCan1">Go to a site, click, fill in forms, multi-step flows</li>
-              <li data-i18n="browserCan2">Log in with your own account, collect data, tables and links</li>
-              <li data-i18n="browserCan3">Save screenshots you can view and download</li>
-            </ul>
-            <ul class="bt-cannot">
-              <li data-i18n="browserCannot1">Never bypasses a captcha or two-factor step — a person clears it once</li>
-              <li data-i18n="browserCannot2">Never operates someone else's account</li>
-              <li data-i18n="browserCannot3">Never enters card details, pays or transfers money</li>
-              <li data-i18n="browserCannot4">Sites whose terms forbid automation are out of scope</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- 진행·결과 -->
-        <div class="card result-card" id="browserCard">
-          <div class="card-head">
-            <h3 data-i18n="browserResultTitle">Progress &amp; result</h3>
-            <span class="result-meta" id="browserMeta"></span>
-          </div>
-          <p class="bt-status" id="browserStatusLine" role="status" aria-live="polite"></p>
-          <div class="result-empty" id="browserEmpty">
-            <span class="big" aria-hidden="true">🖥</span>
-            <span data-i18n="browserEmpty">Give an address and a goal — the real browser goes in and does it.</span><br>
-            <span data-i18n="browserEmptyHint">The first run after a while can take a little longer while the browser wakes up.</span>
-          </div>
-          <div id="browserBody" hidden>
-            <div class="bt-blocked" id="browserBlockedBox" hidden></div>
-            <ol class="bt-steps" id="browserSteps"></ol>
-            <div class="bt-data" id="browserData"></div>
-            <div class="bt-shots" id="browserShots"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── 템플릿 ─────────────────────────────────────────── -->
-  <section class="section templates" id="templates">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-i18n="templatesTitle">Ready-made templates</h2>
-          <p data-i18n="templatesSub">Tap one to fill in the instruction, edit it, and run.</p>
-        </div>
-      </div>
-      <div class="tpl-grid" id="templatesGrid"></div>
-    </div>
-  </section>
-
-  <!-- ── 가격 ───────────────────────────────────────────── -->
-  <section class="section pricing" id="pricing">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-i18n="pricingTitle">Pricing</h2>
-          <p data-i18n="pricingSub">Top up when you need it, or subscribe for a monthly allowance.</p>
-        </div>
-      </div>
-
-      <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
-
-      <!-- ?adm=1 관리자 전용 — 첫 가입 50% 반값 이벤트 1클릭 ON/OFF -->
-      <div class="deal-admin" id="dealAdmin" hidden>
-        <b data-i18n="dealAdminLabel">🎁 First-purchase 50% off event</b>
-        <button class="btn btn-ghost btn-sm" type="button" id="dealAdminBtn" aria-pressed="false">—</button>
-      </div>
-      <div class="deal-admin" id="vipAdmin" hidden>
-        <b data-i18n="vipAdminLabel">🔑 VIP referral code</b>
-        <input id="vipAdminInput" type="text" maxlength="32" autocomplete="off" spellcheck="false"
-               data-i18n-attr="placeholder" data-i18n="vipAdminPh" placeholder="new code">
-        <button class="btn btn-primary btn-sm" type="button" id="vipAdminSave" data-i18n="vipAdminSave">Save code</button>
-        <button class="btn btn-ghost btn-sm" type="button" id="vipAdminReset" data-i18n="vipAdminReset">Reset</button>
-      </div>
-
-      <div class="price-group">
-        <h3 data-i18n="pricingPacks">One-off packs</h3>
-        <div class="price-grid two" id="packsGrid"></div>
-      </div>
-
-      <div class="price-group">
-        <h3 data-i18n="pricingPlans">Plans (30 days / 1 year)</h3>
-        <div class="term-switch" role="group" aria-label="billing term">
-          <button class="term-btn on" type="button" data-term="month" id="termMonth" aria-pressed="true">
-            <span data-i18n="termMonth">30-day billing</span>
+      <div class="ops-results">
+        <div class="ops-filters">
+          <button class="ops-filter on" type="button" data-filter="today" id="opsFilterToday">
+            <span data-i18n="opsToday">📅 Done today</span><b id="cntToday">0</b>
           </button>
-          <button class="term-btn" type="button" data-term="year" id="termYear" aria-pressed="false">
-            <span data-i18n="termYear">1-year billing</span>
-            <em class="term-save" data-i18n="termSave">save 20%</em>
+          <button class="ops-filter" type="button" data-filter="all" id="opsFilterAll">
+            <span data-i18n="opsAll">📚 All runs</span><b id="cntAll">0</b>
           </button>
+          <select id="opsKind" aria-label="kind">
+            <option value="" data-i18n="opsKindAll">All</option>
+            <option value="chat" data-i18n="opsKindChat">Chat</option>
+            <option value="browser" data-i18n="opsKindBrowser">Browser</option>
+            <option value="auto" data-i18n="opsKindAuto">Automation</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="button" id="opsClear" data-i18n="opsClear">Clear log</button>
         </div>
-        <div class="price-grid two" id="plansGrid"></div>
-        <p class="term-note" id="termNote" data-i18n="termNote">A 1-year plan charges once and gives 12 months of credits in one go, at about 20% less.</p>
-      </div>
-
-      <div class="same-all">
-        <b><span aria-hidden="true">✅</span> <span data-i18n="sameTitle">Every plan uses exactly the same app</span></b>
-        <p data-i18n="sameBody">The 5-day free trial, one-off credit packs, Starter and Pro all unlock the same features — chat, photo/file/video attachments, automation settings, the control room and real browser tasks. Only the credit amount and the length of access differ.</p>
-        <p class="same-daily"><span aria-hidden="true">🗓</span> <span data-i18n="dailyBody">Every day 5 base credits refill on their own at midnight (device time). Unused base credits do not carry over; pack and plan credits stay until you use them.</span></p>
-      </div>
-
-      <p class="pricing-note"><strong data-i18n="pricingSave">Monthly plans cost up to 75% less per credit than one-off packs.</strong><br>
-        <span data-i18n="pricingNote">Checkout is processed in US dollars by our payment provider.</span></p>
-
-      <div class="unlock" id="unlock">
-        <h3 data-i18n="unlockTitle">Redeem an unlock code</h3>
-        <p data-i18n="unlockSub">Enter the code from your purchase to add credits instantly.</p>
-        <div class="unlock-row">
-          <label class="sr-only" for="unlockInput" data-i18n="unlockTitle">Redeem an unlock code</label>
-          <input id="unlockInput" type="text" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder" data-i18n="unlockPlaceholder" placeholder="e.g. CPT-XXXX-XXXX-XXXX">
-          <button class="btn btn-primary" type="button" id="unlockBtn" data-i18n="unlockBtn">Redeem</button>
+        <ul class="ops-list" id="opsList"></ul>
+        <div class="ops-detail" id="opsDetail" hidden>
+          <div class="ops-detail-head">
+            <b id="opsDetailTitle">—</b>
+            <button class="btn btn-ghost btn-sm" type="button" id="opsDetailClose" data-i18n="opsClose">Close</button>
+          </div>
+          <div class="ops-detail-body" id="opsDetailBody"></div>
         </div>
-        <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
+</div>
 
-  <!-- ── 사용법 / 설치 ───────────────────────────────────── -->
-  <section class="section guide" id="guide">
-    <div class="wrap">
-      <div class="section-head">
-        <div><h2 data-i18n="guideTitle">How it works</h2></div>
-      </div>
-      <div class="steps">
-        <article class="step">
-          <b data-i18n="guide1Title">1. Instruct</b>
-          <p data-i18n="guide1Body">Say what you need in plain words.</p>
-        </article>
-        <article class="step">
-          <b data-i18n="guide2Title">2. Refine</b>
-          <p data-i18n="guide2Body">Run it again, or tell it what to change.</p>
-        </article>
-        <article class="step">
-          <b data-i18n="guide3Title">3. Save</b>
-          <p data-i18n="guide3Body">Copy, save as .md or .txt, or print to PDF.</p>
-        </article>
-      </div>
+<!-- ── 시트 · 요금제 ─────────────────────────────────────── -->
+<div class="sheet" id="pricingSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
+  <div class="sheet-box">
+    <header class="sheet-head">
+      <h2 id="pricingTitle" data-i18n="pricingTitle">Pricing</h2>
+      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="pricingSheet" data-i18n="close">Close</button>
+    </header>
+    <div class="sheet-body">
+      <section class="section pricing" id="pricing">
+        <div class="wrap">
+          <p class="sheet-sub" data-i18n="pricingSub">Top up when you need it, or subscribe for a monthly allowance.</p>
+          <p class="deal-banner" id="dealBanner" hidden><span data-deal-text></span></p>
 
-      <div class="install-card" id="installCard">
-        <div>
-          <h3 data-i18n="installTitle">Install it like an app</h3>
-          <p data-i18n="installBody">Add it to your home screen to open full-screen without the address bar.</p>
+          <div class="deal-admin" id="dealAdmin" hidden>
+            <b data-i18n="dealAdminLabel">🎁 First-purchase 50% off event</b>
+            <button class="btn btn-ghost btn-sm" type="button" id="dealAdminBtn" aria-pressed="false">—</button>
+          </div>
+          <div class="deal-admin" id="vipAdmin" hidden>
+            <b data-i18n="vipAdminLabel">🔑 VIP referral code</b>
+            <input id="vipAdminInput" type="text" maxlength="32" autocomplete="off" spellcheck="false"
+                   data-i18n-attr="placeholder" data-i18n="vipAdminPh" placeholder="new code">
+            <button class="btn btn-primary btn-sm" type="button" id="vipAdminSave" data-i18n="vipAdminSave">Save code</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="vipAdminReset" data-i18n="vipAdminReset">Reset</button>
+          </div>
+
+          <div class="price-group">
+            <h3 data-i18n="pricingPacks">One-off packs</h3>
+            <div class="price-grid two" id="packsGrid"></div>
+          </div>
+
+          <div class="price-group">
+            <h3 data-i18n="pricingPlans">Plans (30 days / 1 year)</h3>
+            <div class="term-switch" role="group" aria-label="billing term">
+              <button class="term-btn on" type="button" data-term="month" id="termMonth" aria-pressed="true">
+                <span data-i18n="termMonth">30-day billing</span>
+              </button>
+              <button class="term-btn" type="button" data-term="year" id="termYear" aria-pressed="false">
+                <span data-i18n="termYear">1-year billing</span>
+                <em class="term-save" data-i18n="termSave">save 20%</em>
+              </button>
+            </div>
+            <div class="price-grid two" id="plansGrid"></div>
+            <p class="term-note" id="termNote" data-i18n="termNote">A 1-year plan charges once and gives 12 months of credits in one go, at about 20% less.</p>
+          </div>
+
+          <div class="same-all">
+            <b><span aria-hidden="true">✅</span> <span data-i18n="sameTitle">Every plan uses exactly the same app</span></b>
+            <p data-i18n="sameBody">The 5-day free trial, one-off credit packs, Starter and Pro all unlock the same features — chat, photo/file/video attachments, automation settings, the control room and real browser tasks. Only the credit amount and the length of access differ.</p>
+            <p class="same-daily"><span aria-hidden="true">🗓</span> <span data-i18n="dailyBody">Every day 5 base credits refill on their own at midnight (device time). Unused base credits do not carry over; pack and plan credits stay until you use them.</span></p>
+          </div>
+
+          <p class="pricing-note"><strong data-i18n="pricingSave">Monthly plans cost up to 75% less per credit than one-off packs.</strong><br>
+            <span data-i18n="pricingNote">Checkout is processed in US dollars by our payment provider.</span></p>
+
+          <div class="unlock" id="unlock">
+            <h3 data-i18n="unlockTitle">Redeem an unlock code</h3>
+            <p data-i18n="unlockSub">Enter the code from your purchase to add credits instantly.</p>
+            <div class="unlock-row">
+              <label class="sr-only" for="unlockInput" data-i18n="unlockTitle">Redeem an unlock code</label>
+              <input id="unlockInput" type="text" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder" data-i18n="unlockPlaceholder" placeholder="e.g. CPT-XXXX-XXXX-XXXX">
+              <button class="btn btn-primary" type="button" id="unlockBtn" data-i18n="unlockBtn">Redeem</button>
+            </div>
+            <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
+          </div>
         </div>
-        <button class="btn btn-primary" type="button" data-install data-i18n="installBtn">Add to home screen</button>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- ── 푸터 ─────────────────────────────────────────────── -->
-<footer class="site">
-  <div class="wrap">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <div class="logo">
-          <img class="mark" src="icons/mark-256.png" width="34" height="34" alt="" aria-hidden="true" loading="eager" decoding="async">
-          <span class="name">
-            <span class="name-main" data-i18n="brand">Captain AI</span>
-            <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
-          </span>
-        </div>
-        <p data-i18n="footerDisclaimer">Results are AI-generated drafts. Verify facts before relying on them.</p>
-        <p><span data-i18n="footerOperator">Operated by MoneyArchiveLab</span> · <span id="planBadge" hidden></span></p>
-      </div>
-      <nav class="foot-links" aria-label="legal">
-        <a href="legal/terms.html" data-i18n="footerTerms">Terms of Service</a>
-        <a href="legal/privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
-        <a href="legal/refund.html" data-i18n="footerRefund">Refund Policy</a>
-        <a href="legal/ai.html" data-i18n="footerAi">AI Disclosure</a>
-        <a href="mailto:wewinjps@gmail.com" id="contactLink" data-i18n="footerContact">Contact</a>
-      </nav>
-    </div>
-    <div class="foot-bottom">
-      <span data-i18n="footerRights">© 2026 MoneyArchiveLab. All rights reserved.</span>
-      <span><span data-i18n="brand">Captain AI</span> · <span data-i18n="brandSub">Agent Command Center</span> · v1.6.0</span>
+      </section>
     </div>
   </div>
-</footer>
+</div>
+
+<!-- ── 시트 · 설치 · 사용법 · 약관 ───────────────────────── -->
+<div class="sheet" id="helpSheet" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="sheet-box">
+    <header class="sheet-head">
+      <h2 id="guideTitle" data-i18n="navGuide">How it works</h2>
+      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="helpSheet" data-i18n="close">Close</button>
+    </header>
+    <div class="sheet-body">
+      <section class="section guide" id="guide">
+        <div class="wrap">
+          <p class="sheet-sub" data-i18n="helpSub">Three steps, and you can install it on your home screen.</p>
+          <div class="steps">
+            <article class="step">
+              <b data-i18n="guide1Title">1. Instruct</b>
+              <p data-i18n="guide1Body">Say what you need in plain words.</p>
+            </article>
+            <article class="step">
+              <b data-i18n="guide2Title">2. Refine</b>
+              <p data-i18n="guide2Body">Run it again, or tell it what to change.</p>
+            </article>
+            <article class="step">
+              <b data-i18n="guide3Title">3. Save</b>
+              <p data-i18n="guide3Body">Copy, save as .md or .txt, or print to PDF.</p>
+            </article>
+          </div>
+
+          <div class="install-card" id="installCard">
+            <div>
+              <h3 data-i18n="installTitle">Install it like an app</h3>
+              <p data-i18n="installBody">Add it to your home screen to open full-screen without the address bar.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-install data-i18n="installBtn">Add to home screen</button>
+          </div>
+
+          <footer class="site">
+            <div class="wrap">
+              <div class="foot-top">
+                <div class="foot-brand">
+                  <div class="logo">
+                    <img class="mark" src="icons/mark-256.png" width="34" height="34" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                    <span class="name">
+                      <span class="name-main" data-i18n="brand">Captain AI</span>
+                      <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
+                    </span>
+                  </div>
+                  <p data-i18n="footerDisclaimer">Results are AI-generated drafts. Verify facts before relying on them.</p>
+                  <p><span data-i18n="footerOperator">Operated by MoneyArchiveLab</span> · <span id="planBadge" hidden></span></p>
+                </div>
+                <nav class="foot-links" aria-label="legal">
+                  <a href="legal/terms.html" data-i18n="footerTerms">Terms of Service</a>
+                  <a href="legal/privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                  <a href="legal/refund.html" data-i18n="footerRefund">Refund Policy</a>
+                  <a href="legal/ai.html" data-i18n="footerAi">AI Disclosure</a>
+                  <a href="mailto:wewinjps@gmail.com" id="contactLink" data-i18n="footerContact">Contact</a>
+                </nav>
+              </div>
+              <div class="foot-bottom">
+                <span data-i18n="footerRights">© 2026 MoneyArchiveLab. All rights reserved.</span>
+                <span><span data-i18n="brand">Captain AI</span> · <span data-i18n="brandSub">Agent Command Center</span> · v1.7.0</span>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
 
 <!-- ── 크레딧 모달 ─────────────────────────────────────── -->
 <div class="modal" id="creditModal" hidden>
@@ -822,7 +712,7 @@
     <p class="deal-modal" id="lockDeal" hidden><span data-deal-text></span></p>
     <div class="modal-actions">
       <button class="btn btn-ghost btn-sm" type="button" data-close="lockModal" data-i18n="close">Close</button>
-      <a class="btn btn-primary btn-sm" href="#pricing" id="lockGoPlans" data-i18n="lockCta">See plans</a>
+      <a class="btn btn-primary btn-sm" href="#pricing" id="lockGoPlans" data-close="lockModal" data-i18n="lockCta">See plans</a>
     </div>
   </div>
 </div>
@@ -830,11 +720,13 @@
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n-app.js"></script>
+<script src="js/i18n-screens.js"></script>
 <script src="js/credits.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/api.js"></script>
 <script src="js/browser.js"></script>
+<script src="js/screens.js"></script>
 <script src="js/app.js"></script>
 <script src="js/studio.js"></script>
 <script src="js/onboarding.js"></script>

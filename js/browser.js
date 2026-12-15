@@ -1,4 +1,4 @@
-/* 캡틴 AI — 「🖥 브라우저 작업」 화면
+/* 캡틴 AI — 「🖥️ 브라우저 작업」 화면
  *
  * 하는 일: 사용자가 주소와 목표를 넣으면
  *   ① AI 가 '무엇을 어떤 순서로 할지' 계획(단계 목록)을 세우고
@@ -458,6 +458,9 @@
         rows.forEach(function (r) { if (r.isIntersecting) wake(); });
       }, { threshold: 0.15 }).observe(sec);
     }
+    document.addEventListener("cpt:sub", function (e) {
+      if (e && e.detail && e.detail.sub === "browser") wake();
+    });
     var link = document.querySelector('a[href="#browser"]');
     if (link) link.addEventListener("click", wake);
   }

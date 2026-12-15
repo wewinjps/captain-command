@@ -60,6 +60,9 @@
     if (on) {
       var gate = $("introGate");
       if (gate && !gate.hidden) { gate.hidden = true; gate.classList.remove("open"); }
+      /* VIP 로 가입 화면을 건너뛰면 접속 화면(세 창)을 바로 연다 */
+      var root = $("appRoot");
+      if (root) root.hidden = false;
       var modal = $("lockModal");
       if (modal && !modal.hidden) { modal.hidden = true; modal.classList.remove("open"); }
     }

@@ -1232,3 +1232,266 @@ body.vip-mode #creditSplit { display: none !important; }
 .update-bar[hidden] { display: none; }
 .update-bar .update-ico { font-size: 18px; }
 .update-bar .update-txt { font-size: 12.8px; line-height: 1.4; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-15 · 단계별 창 구조
+   ① 부팅(소개) → ② 가입 유도 전용 화면 → ③ 접속 후 세 창(채팅 / 지시 / 관제)
+   한 번에 한 창만 보인다. 요금제·설치/사용법은 시트로만 열린다.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root { --topbar-h: 54px; --tabbar-h: 58px; }
+
+/* ── 부팅 화면의 소개 문구 ─────────────────────────────── */
+.boot-ad {
+  max-width: 460px; margin: 12px 0 0;
+  font-size: clamp(13px, 3.6vw, 14.5px); line-height: 1.6; color: #cfd8ee; font-weight: 600;
+}
+.boot-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; list-style: none; margin: 12px 0 2px; padding: 0; }
+.boot-chips li {
+  font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #ffe0a3;
+  border: 1px solid rgba(243, 192, 92, .38); background: rgba(243, 192, 92, .10);
+  border-radius: 999px; padding: 4px 10px;
+}
+
+/* ── ② 가입 유도 전용 화면 ─────────────────────────────── */
+.gate { align-items: center; }
+.gate-wrap {
+  width: min(880px, 100%); max-height: calc(100dvh - 20px); overflow: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px;
+  align-items: stretch;
+}
+.gate-offer {
+  background: linear-gradient(180deg, rgba(19, 30, 64, .72), rgba(9, 14, 30, .78));
+  border: 1px solid rgba(243, 192, 92, .28); border-radius: 22px; padding: 20px 18px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.gate-offer .gate-badge { align-self: flex-start; margin-bottom: 12px; }
+.gate-benefits { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.gate-benefits li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: #dfe6f5; }
+.gate-benefits li > span:first-child { color: var(--mint); font-weight: 900; }
+.gate-card {
+  width: 100%; max-height: none; border-radius: 22px; padding: 18px 16px 14px;
+  background: linear-gradient(180deg, #101a38, #0a1024);
+  border: 1px solid rgba(243, 192, 92, .42); box-shadow: 0 32px 80px rgba(0, 0, 0, .62);
+}
+.gate-hero {
+  margin: 0 0 12px; font-size: clamp(17px, 4.4vw, 19px); font-weight: 900;
+  letter-spacing: -.02em; line-height: 1.35; color: #ffe9bd;
+}
+.gate-form h4 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  margin: 0 0 10px; font-weight: 800;
+}
+.gate-pay { margin-top: 12px; }
+@media (max-width: 760px) {
+  .gate { padding: 8px; }
+  .gate-wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; max-height: calc(100dvh - 12px); }
+  .gate-offer { padding: 14px 14px 12px; border-radius: 18px; }
+  .gate-offer .gate-headline { font-size: 16px; margin-bottom: 6px; }
+  .gate-body { font-size: 12px; margin-bottom: 8px; }
+  .gate-benefits { gap: 5px; margin-top: 8px; }
+  .gate-benefits li { font-size: 12px; }
+  .gate-card { border-radius: 18px; padding: 15px 13px 10px; }
+  .gate-hero { font-size: 16.5px; margin-bottom: 10px; }
+  .gate-fields { grid-template-columns: minmax(0, 1fr); }
+  .gate-fields label:nth-child(3) { grid-column: auto; }
+}
+
+/* ── ③ 접속 후 앱 틀 ───────────────────────────────────── */
+.app-root { min-height: 100dvh; display: flex; flex-direction: column; }
+.app-root[hidden] { display: none !important; }
+.app-root .topbar { height: var(--topbar-h); }
+.app-root .topbar-inner { height: var(--topbar-h); gap: 10px; }
+.app-root .logo .mark { width: 28px; height: 28px; }
+.app-root .logo .name-main { font-size: 15px; }
+.app-root .logo .name-sub { font-size: 8.5px; }
+
+/* 창 탭 — 데스크톱은 상단 줄, 모바일은 하단 바 */
+.app-tabs {
+  position: sticky; top: var(--topbar-h); z-index: 35;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; margin: 0;
+  background: rgba(7, 12, 28, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.app-tabs .app-tab {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #cdd7ee;
+  border-radius: 999px; padding: 8px 16px; font-family: inherit; font-size: 13.5px; font-weight: 800;
+  cursor: pointer; white-space: nowrap;
+}
+.app-tabs .app-tab b { font-weight: 800; }
+.app-tabs .app-tab:hover { background: rgba(255, 255, 255, .09); }
+.app-tabs .app-tab.on {
+  background: linear-gradient(180deg, #f3c05c, #d99b2b); color: #241703;
+  border-color: rgba(243, 192, 92, .8); box-shadow: 0 10px 24px rgba(243, 192, 92, .22);
+}
+
+#top { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.screen {
+  flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+  width: min(1080px, 100% - 28px); margin: 0 auto; padding: 12px 0 18px;
+}
+.screen[hidden] { display: none !important; }
+#app.screen { padding: 10px 0 12px; }
+
+/* 창 1 — 채팅이 화면을 채운다(피클처럼 비어 있고 깔끔하게) */
+.chat-panel { flex: 1 1 auto; min-height: 0; border-radius: 20px; }
+.chat-log {
+  flex: 1 1 auto; height: auto; max-height: none; min-height: 0;
+  padding: 18px 18px 8px;
+}
+.chat-head { align-items: center; padding: 11px 16px; }
+.chat-head-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.chat-head-title b { font-size: 14.5px; font-weight: 850; }
+.chat-head-title span { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 창 2 — 지시 : 하위 화면 하나씩 */
+.sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; }
+.sub-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--muted);
+  border-radius: 999px; padding: 7px 13px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.sub-tab:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
+.sub-tab.on { color: #241703; background: linear-gradient(180deg, #f3d089, #e0b055); border-color: rgba(243, 192, 92, .7); }
+.sub-panel { display: block; }
+.sub-panel[hidden] { display: none !important; }
+.screen .panel-head { margin-bottom: 10px; }
+.screen .panel-head h2 { font-size: 19px; }
+.screen .panel-head p { font-size: 12.5px; }
+.auto-strong {
+  display: block; margin: 4px 0 6px; font-size: 12px; font-weight: 800; color: var(--muted);
+}
+.screen #browser, .screen #templates, .screen #pricing, .screen #guide { padding: 0; }
+.screen .browser-section .section-head { margin-bottom: 12px; }
+
+/* 창 3 — 관제 */
+.screen .ops-stages { margin-bottom: 12px; }
+
+/* ── ⋯ 메뉴 ─────────────────────────────────────────────── */
+.more-wrap { position: relative; }
+.more-btn {
+  width: 34px; height: 34px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: var(--text);
+  font-size: 18px; line-height: 1; font-weight: 800; display: grid; place-items: center; padding: 0;
+}
+.more-btn:hover { border-color: rgba(243, 192, 92, .6); color: var(--gold); }
+.more-menu {
+  position: absolute; right: 0; top: 42px; z-index: 60; min-width: 190px; display: grid; gap: 2px;
+  padding: 6px; border: 1px solid var(--line-2); border-radius: 14px;
+  background: #0f1932; box-shadow: 0 22px 44px rgba(0, 0, 0, .55);
+}
+.more-menu[hidden] { display: none !important; }
+.more-menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer;
+  border: 0 !important; background: transparent !important; color: var(--text) !important;
+  border-radius: 10px; padding: 10px 11px; font-family: inherit; font-size: 13px; font-weight: 700;
+  box-shadow: none !important;
+}
+.more-menu button:hover { background: rgba(243, 192, 92, .14) !important; color: var(--gold) !important; }
+
+/* ── 시트 (요금제 · 설치/사용법) ───────────────────────── */
+.sheet {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(3, 6, 16, .78);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); overflow: hidden;
+}
+.sheet[hidden] { display: none !important; }
+.sheet-box {
+  width: min(720px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #0e1730, #080e20);
+  border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 32px 80px rgba(0, 0, 0, .6);
+  overflow: hidden;
+}
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 13px 16px; border-bottom: 1px solid var(--line); background: rgba(243, 192, 92, .06);
+}
+.sheet-head h2 { margin: 0; font-size: 16px; font-weight: 850; }
+.sheet-body { overflow-y: auto; padding: 14px 16px 20px; -webkit-overflow-scrolling: touch; }
+.sheet-body .wrap { width: 100%; }
+.sheet-body footer.site { margin-top: 18px; padding: 16px 0 4px; background: transparent; border-top: 1px solid var(--line); }
+.sheet-body .guide .section-head { margin-bottom: 10px; }
+.sheet-body .install-card { margin-top: 12px; }
+
+/* ── 모바일 — 하단 창 바 + 채팅이 화면을 채운다 ─────────── */
+@media (max-width: 720px) {
+  :root { --topbar-h: 52px; --tabbar-h: 60px; }
+  .app-root .topbar { position: sticky; top: 0; }
+  .app-root .tools .trial-chip { display: inline-flex; font-size: 10.5px; padding: 4px 8px; }
+  .app-root .lang-wrap select { padding: 6px 24px 6px 9px; font-size: 12px; }
+  #top { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .app-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 70;
+    justify-content: space-around; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-bottom: 0; border-top: 1px solid var(--line);
+    background: rgba(7, 12, 28, .96);
+  }
+  .app-tabs .app-tab {
+    flex: 1 1 0; flex-direction: column; gap: 2px; padding: 6px 4px;
+    border: 0; border-radius: 12px; background: transparent; color: #97a4c1;
+    font-size: 11px; min-width: 0;
+  }
+  .app-tabs .app-tab span { font-size: 18px; line-height: 1.1; }
+  .app-tabs .app-tab.on {
+    background: rgba(243, 192, 92, .14); color: var(--gold); box-shadow: none;
+  }
+  .screen { width: 100%; padding: 8px 10px 10px; }
+  #app.screen { padding: 8px 8px 6px; }
+  .chat-panel { border-radius: 16px; }
+  .chat-log { padding: 12px 12px 4px; gap: 12px; }
+  .chat-head { padding: 9px 11px; }
+  .chat-head-title span { display: none; }
+  .chat-head-acts .btn { padding: 6px 10px; font-size: 11.5px; }
+  .sub-tabs { gap: 5px; margin-bottom: 10px; }
+  .sub-tab { padding: 6px 10px; font-size: 11.5px; }
+  .sheet { padding: 0; align-items: flex-end; }
+  .sheet-box { width: 100%; max-height: 94dvh; border-radius: 18px 18px 0 0; }
+  .ops-row { grid-template-columns: 70px 54px minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  .app-tabs .app-tab b { font-size: 10px; }
+}
+
+/* 인쇄 — 창·시트 chrome 은 빼고 결과만 */
+@media print {
+  .app-tabs, .sheet, .more-wrap, .boot, .gate { display: none !important; }
+}
+
+/* 고객센터 버튼이 채팅 전송 버튼을 가리지 않게 위로 올린다 */
+.support-fab { bottom: 86px; }
+@media (max-width: 720px) {
+  .support-fab { bottom: calc(var(--tabbar-h) + 82px + env(safe-area-inset-bottom)); right: 10px; }
+  .support-panel { bottom: calc(var(--tabbar-h) + 70px + env(safe-area-inset-bottom)); }
+}
+/* 가입 화면 — 두 칸 모두 위에서 시작해 빈 공간이 남지 않게 */
+.gate-wrap { align-items: start; }
+.gate-offer { justify-content: flex-start; }
+
+.sheet-sub { margin: 0 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+.chat-empty-title { color: #fff; }
+
+/* 가입 화면 추천코드 칸 라벨을 다른 입력칸과 같은 모양으로 */
+.gate-vip label { display: grid; gap: 4px; font-size: 11px; font-weight: 800; color: var(--muted); }
+@media (max-width: 720px) {
+  .auto-presets { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+  .auto-preset { padding: 8px 9px; }
+  .auto-preset b { font-size: 12px; }
+  .auto-preset em { font-size: 10px; }
+  /* 토스트가 하단 창 바와 입력창을 가리지 않게 */
+  .toast { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom)); }
+  .support-fab { bottom: calc(var(--tabbar-h) + 92px + env(safe-area-inset-bottom)); }
+}
+
+/* 모바일 상단 바 — 영어 등 긴 문구에서도 가로로 넘치지 않게 */
+@media (max-width: 720px) {
+  .app-root .topbar-inner { min-width: 0; }
+  .app-root .logo { min-width: 0; overflow: hidden; }
+  .app-root .logo .name { min-width: 0; }
+  .app-root .logo .name-main { overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+  .app-root .tools { min-width: 0; }
+  .app-root .tools .trial-chip { display: none; }   /* 체험 잔여는 관제·크레딧 모달에서 */
+  .app-root .lang-wrap select { max-width: 84px; }
+}

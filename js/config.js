@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.6.0",
+  version: "1.7.0",
   build: "2026-12-15",
 
   brand: {
@@ -81,7 +81,7 @@ window.CPT_CONFIG = {
     halfRuns: 5,             // 반 충전 팩 = 오늘 사용량 50%(5회) 복구
     fullRuns: 10,            // 올 충전 팩 = 오늘 사용량 100%(10회) 복구
     perRun: 1,               // 채팅 실행 1회 = 게이지 1칸
-    browserRun: 2,           // 🖥 브라우저 작업 = 게이지 2칸
+    browserRun: 2,           // 🖥️ 브라우저 작업 = 게이지 2칸
     maxInputChars: 8000,
     tokens: { fast: 1400, precise: 2600, creative: 2600 }
   },

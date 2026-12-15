@@ -29,6 +29,11 @@
     try { localStorage.setItem(C.storage.history, JSON.stringify(state.history.slice(0, 12))); } catch (e) {}
   }
 
+  /* 요금제는 창이 아니라 시트로 연다 — 채팅 첫 화면에 요금표가 깔리지 않게 */
+  function openPricing(anchor) {
+    if (window.CPT_SCREENS) window.CPT_SCREENS.openSheet("pricingSheet", anchor ? { anchor: anchor } : undefined);
+  }
+
   /* ── 토스트 ───────────────────────────────────────────── */
   var toastTimer = null;
   function toast(msg, kind) {
@@ -165,8 +170,7 @@
       var url = b.getAttribute("data-url") || "";
       if (url) { window.open(url, "_blank", "noopener"); return; }
       toast(t("pricingOpening"), "info");
-      var pricing = $("pricing");
-      if (pricing) pricing.scrollIntoView({ behavior: "smooth", block: "start" });
+      openPricing();
     });
   }
 
@@ -187,13 +191,15 @@
       btn.addEventListener("click", function () {
         var idx = Number(btn.getAttribute("data-tpl"));
         var tp = I.templates[idx];
+        if (!tp) return;
         var loc = tp[I.lang] || tp.en;
-        var ta = $("instruction");
+        if (window.CPT_STUDIO && window.CPT_STUDIO.fill) { window.CPT_STUDIO.fill(loc.prompt); return; }
+        var ta = $("chatInput");
+        if (!ta) return;
         ta.value = loc.prompt;
+        if (window.CPT_SCREENS) window.CPT_SCREENS.go("chat", { focus: true });
         ta.focus();
-        ta.setSelectionRange(ta.value.length, ta.value.length);
-        switchView("work");
-        ta.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
       });
     });
   }
@@ -458,6 +464,7 @@
   /* ── 결과 렌더 ────────────────────────────────────────── */
   function paintResult() {
     var empty = $("resultEmpty"), body = $("resultBody"), meta = $("resultMeta"), actions = $("resultActions");
+    if (!empty || !body) return;      /* 작업실 화면은 채팅으로 통합됐다 */
     if (!state.current) {
       empty.hidden = false;
       body.hidden = true;
@@ -637,7 +644,8 @@
     function add(name, ok, detail) { checks.push({ name: name, ok: !!ok, detail: detail || "" }); }
     function global_jobs() { return window.CPT_JOBS; }
 
-    add("dom.shell", !!(document.getElementById("instruction") && document.getElementById("runBtn") && document.getElementById("resultBody")));
+    add("dom.shell", !!(document.getElementById("chatInput") && document.getElementById("chatSend") && document.getElementById("chatLog")));
+    add("dom.screens-3", document.querySelectorAll(".app-tab").length === 3 && !!document.getElementById("panelAuto") && !!document.getElementById("panelOps"));
     add("i18n.languages", I.LANGS.length === 7, I.LANGS.join(","));
 
     var missing = [];
@@ -676,6 +684,8 @@
 
     /* 상용화 앱 화면(① 부팅 ② 가입 ③ 채팅 ④ 자동화 ⑤ 관제) */
     add("app.boot", !!document.getElementById("boot"), "boot screen");
+    add("app.first-screen-chat", !!document.querySelector("#app .chat-panel"), "chat first");
+    add("app.sheets", !!(document.getElementById("pricingSheet") && document.getElementById("helpSheet")), "pricing · help");
     add("app.tabs", document.querySelectorAll(".app-tab").length === 3,
       document.querySelectorAll(".app-tab").length + " tabs");
     add("app.chat", !!(document.getElementById("chatLog") && document.getElementById("chatForm") && document.getElementById("chatInput")));
@@ -698,10 +708,26 @@
     return { ok: failed.length === 0, at: new Date().toISOString(), version: C.version, checks: checks };
   }
 
+  /* ?health=1 — 작업실 결과 패널이 없으므로 채팅 창에 진단 결과를 붙인다 */
+  function healthToChat(h) {
+    var log = $("chatLog");
+    if (!log) return;
+    var row = document.createElement("div");
+    row.className = "msg ai";
+    row.innerHTML = '<div class="bubble"><h2>Self health check ' + (h.ok ? "✅ OK" : "⚠️ " + h.checks.filter(function (c) { return !c.ok; }).length + " failed") + "</h2>" +
+      '<p class="bubble-meta">' + MD.esc(h.at) + " · v" + MD.esc(h.version) + "</p>" +
+      '<div class="tablewrap"><table><thead><tr><th>check</th><th>ok</th><th>detail</th></tr></thead><tbody>' +
+      h.checks.map(function (c) {
+        return "<tr><td>" + MD.esc(c.name) + "</td><td>" + (c.ok ? "✅" : "❌") + "</td><td>" + MD.esc(c.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function paintHealth() {
     var h = selfHealthCheck();
     var body = $("resultBody"), empty = $("resultEmpty");
-    if (!body) return;
+    if (!body) { healthToChat(h); return; }
     empty.hidden = true;
     body.hidden = false;
     body.innerHTML = "<h2>Self health check " + (h.ok ? "✅ OK" : "⚠️ " + h.checks.filter(function (c) { return !c.ok; }).length + " failed") + "</h2>" +
@@ -740,13 +766,14 @@
       return;
     }
     var ta = $("instruction");
+    if (!ta) return;                  /* 지시는 채팅 창에서 바로 한다 */
     var text = ta.value.trim();
     if (!text) { toast(t("toastEmpty"), "warn"); ta.focus(); return; }
     if (text.length > C.credits.maxInputChars) { toast(t("toastTooLong"), "warn"); return; }
     if (rateLimited()) { toast(t("toastRate"), "warn"); return; }
     if (!CR.spend(C.credits.perRun)) {
       toast(t("toastNoCredits"), "warn");
-      $("pricing").scrollIntoView({ behavior: "smooth" });
+      openPricing();
       return;
     }
     paintCredits();
@@ -779,7 +806,8 @@
         if (window.CPT_JOBS && jobId) {
           window.CPT_JOBS.update(jobId, { status: "done", text: r.text, model: r.model || "", sec: item.sec });
         }
-        $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        var rc = $("resultCard");
+        if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" });
       })
       .catch(function (e) {
         var code = (e && e.code) || "net";
@@ -1233,32 +1261,35 @@
     } catch (e) {}
     paintMode();
 
-    $("runBtn").addEventListener("click", run);
-    $("instruction").addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
-    });
-    $("instruction").addEventListener("input", function () {
-      var n = $("charCount");
-      if (n) n.textContent = t("chars", { n: $("instruction").value.length });
-    });
+    /* 예전 작업실(직접 실행) 화면은 채팅으로 통합됐다 — 있으면 연결하고, 없으면 넘긴다 */
+    if ($("runBtn")) $("runBtn").addEventListener("click", run);
+    if ($("instruction")) {
+      $("instruction").addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+      });
+      $("instruction").addEventListener("input", function () {
+        var n = $("charCount");
+        if (n) n.textContent = t("chars", { n: $("instruction").value.length });
+      });
+    }
 
-    $("copyBtn").addEventListener("click", copyResult);
-    $("saveMd").addEventListener("click", function () { download("md", "text/markdown;charset=utf-8"); });
-    $("saveTxt").addEventListener("click", function () { download("txt", "text/plain;charset=utf-8"); });
-    $("printBtn").addEventListener("click", function () {
+    if ($("copyBtn")) $("copyBtn").addEventListener("click", copyResult);
+    if ($("saveMd")) $("saveMd").addEventListener("click", function () { download("md", "text/markdown;charset=utf-8"); });
+    if ($("saveTxt")) $("saveTxt").addEventListener("click", function () { download("txt", "text/plain;charset=utf-8"); });
+    if ($("printBtn")) $("printBtn").addEventListener("click", function () {
       toast(t("toastPrint"), "info");
       setTimeout(function () { window.print(); }, 260);
     });
-    $("retryBtn").addEventListener("click", run);
-    $("newBtn").addEventListener("click", function () {
+    if ($("retryBtn")) $("retryBtn").addEventListener("click", run);
+    if ($("newBtn")) $("newBtn").addEventListener("click", function () {
       state.current = null;
-      $("instruction").value = "";
+      if ($("instruction")) $("instruction").value = "";
       paintResult();
-      $("instruction").focus();
+      if ($("instruction")) $("instruction").focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    $("historyClear").addEventListener("click", function () {
+    if ($("historyClear")) $("historyClear").addEventListener("click", function () {
       if (!state.history.length) return;
       if (!window.confirm(t("historyClearConfirm"))) return;
       state.history = [];
@@ -1267,8 +1298,8 @@
       toast(t("toastCleared"), "ok");
     });
 
-    $("unlockBtn").addEventListener("click", redeem);
-    $("unlockInput").addEventListener("keydown", function (e) {
+    if ($("unlockBtn")) $("unlockBtn").addEventListener("click", redeem);
+    if ($("unlockInput")) $("unlockInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); redeem(); }
     });
 
@@ -1314,7 +1345,8 @@
     fetchDeal();
     window.addEventListener("cpt:admin", function () { paintCredits(); paintTrial(); paintPricing(); });
     try {
-      if (new URLSearchParams(location.search).get("health") === "1") paintHealth();
+      /* 채팅 창이 먼저 그려진 뒤에 진단 결과를 붙인다(studio.js 가 chatLog 를 다시 그리기 때문) */
+      if (new URLSearchParams(location.search).get("health") === "1") setTimeout(paintHealth, 700);
     } catch (e) {}
   }
 

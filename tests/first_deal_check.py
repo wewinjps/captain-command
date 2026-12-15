@@ -48,6 +48,17 @@ BADGES = {
 HALF = ["1,250원", "2,250원"]
 
 
+def close_sheets(page):
+    page.evaluate("() => window.CPT_SCREENS && window.CPT_SCREENS.closeSheets()")
+    page.wait_for_timeout(200)
+
+
+def open_pricing(page):
+    """요금제는 창이 아니라 시트다 — 검사 전에 시트를 연다."""
+    page.evaluate("() => window.CPT_SCREENS && window.CPT_SCREENS.openSheet('pricingSheet')")
+    page.wait_for_timeout(350)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
@@ -70,6 +81,7 @@ def main():
         page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
         page.goto(quiet, wait_until="load")
         page.wait_for_timeout(1300)
+        open_pricing(page)
 
         # ① 기본값 OFF — 정가만 보이고 배지·배너·WELCOME50 없음
         cards = page.locator("#packsGrid .price-card, #plansGrid .price-card")
@@ -85,14 +97,13 @@ def main():
         urls = page.eval_on_selector_all("#packsGrid [data-buy], #plansGrid [data-buy]",
                                          "els => els.map(e => e.getAttribute('data-url'))")
         check("deal.off-plain-urls", all(u and "WELCOME50" not in u for u in urls), urls)
-        page.evaluate("() => document.getElementById('pricing').scrollIntoView()")
-        page.wait_for_timeout(400)
         page.screenshot(path=os.path.join(SHOTS, "deal-off.png"), full_page=False)
 
         # ② 관리자 스위치 ON (기기 저장값) → 즉시 배지·WELCOME50
         page.evaluate("() => localStorage.setItem('cpt.deal.on', '1')")
         page.reload(wait_until="load")
         page.wait_for_timeout(1300)
+        open_pricing(page)
         check("deal.on-badge-2", page.locator(".price-card .deal-badge").count() == 2,
               page.locator(".price-card .deal-badge").count())
         check("deal.on-strike-2", page.locator(".price-card .deal-was").count() == 2,
@@ -116,6 +127,7 @@ def main():
         page.screenshot(path=os.path.join(SHOTS, "deal-on.png"), full_page=False)
 
         # ③ 결제 모달 · 사용량 0% 모달에도 이벤트 문구
+        close_sheets(page)
         page.click("[data-open-credits]")
         page.wait_for_timeout(400)
         check("deal.credit-modal", page.locator("#creditDeal").is_visible(), page.inner_text("#creditDeal")[:60])
@@ -131,9 +143,10 @@ def main():
 
         # ④ 7개 언어 배지
         for code, needle in BADGES.items():
+            close_sheets(page)
             page.select_option("#langSelect", code)
             page.wait_for_timeout(320)
-            txt = page.inner_text(".price-card .deal-badge")
+            txt = page.evaluate("() => { const b = document.querySelector('.price-card .deal-badge'); return b ? b.textContent.trim() : ''; }")
             check(f"deal.i18n.{code}", needle in txt, txt[:40])
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(300)
@@ -146,6 +159,7 @@ def main():
         if page.locator("#lockModal").is_visible():
             page.click('#lockModal [data-close="lockModal"]')
             page.wait_for_timeout(400)
+        open_pricing(page)
         code = "CPT-DEAL-CHECK-0001"
         digest = hashlib.sha256(code.encode()).hexdigest()
         ledger = {"version": 1, "codes": [{"h": digest, "c": 5, "exp": None, "note": "deal-check"}]}
@@ -179,8 +193,7 @@ def main():
         mp.evaluate("() => { localStorage.setItem('cpt.deal.on','1'); }")
         mp.reload(wait_until="load")
         mp.wait_for_timeout(1200)
-        mp.evaluate("() => document.getElementById('pricing').scrollIntoView()")
-        mp.wait_for_timeout(500)
+        open_pricing(mp)
         check("deal.mobile-no-hscroll", mp.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 2"),
               mp.evaluate("() => document.documentElement.scrollWidth"))
         check("deal.mobile-badge", mp.locator(".price-card .deal-badge").count() >= 1,

@@ -101,7 +101,10 @@ def main():
         title = page.title()
         check("load.title", ("캡틴" in title or "Captain" in title) and "AI" in title, title)
         check("load.lang-auto-ko", page.get_attribute("html", "lang") == "ko", page.get_attribute("html", "lang"))
-        check("load.hero-ko", "무엇이든" in page.inner_text("h1.hero-title"), page.inner_text("h1.hero-title")[:40])
+        # 접속 직후 첫 화면 = 채팅 하나 (지시·관제·요금은 다른 창/시트)
+        check("load.first-screen", page.locator("#panelChat").is_visible()
+              and page.locator("#panelAuto").is_hidden() and page.locator("#panelOps").is_hidden()
+              and page.locator("#pricingSheet").is_hidden(), "")
         check("load.gauge-unlimited", page.inner_text("#creditCount") in ("∞", "100%"), page.inner_text("#creditCount"))
         check("load.templates", page.locator("#templatesGrid .tpl").count() == 9, page.locator("#templatesGrid .tpl").count())
         check("load.trial-badge", page.locator("#trialBadge").is_visible(), page.inner_text("#trialBadge"))
@@ -109,20 +112,14 @@ def main():
         page.screenshot(path=os.path.join(SHOTS, "desktop-home.png"), full_page=False)
 
         # ── 2) 언어 전환 ──────────────────────────────────────────
-        expected = {
-            "en": "Give it any instruction",
-            "ja": "何でも指示",
-            "zh": "什么都可以",
-            "es": "Da cualquier",
-            "fr": "Donnez n'importe",
-            "de": "Geben Sie jede",
-        }
-        for code, needle in expected.items():
+        ko_title = page.evaluate("() => window.CPT_I18N.t('chatEmptyTitle')")
+        for code in ["en", "ja", "zh", "es", "fr", "de"]:
             page.select_option("#langSelect", code)
             page.wait_for_timeout(250)
-            hero = page.inner_text("h1.hero-title")
+            title = page.evaluate("() => window.CPT_I18N.t('chatEmptyTitle')")
+            tab = page.inner_text("#tabBtnOps").strip()
             rule_ok = page.get_attribute("html", "lang") == code
-            check(f"i18n.{code}", needle.lower() in hero.lower() and rule_ok, hero[:36])
+            check(f"i18n.{code}", rule_ok and bool(title) and title != ko_title and tab != "", f"{title[:24]} / {tab[:12]}")
 
         # ── 2-1) 정식 명칭 + 부제 언어별 자동 표기 ─────────────
         brands = {
@@ -139,11 +136,11 @@ def main():
             page.wait_for_timeout(250)
             h_main = page.inner_text("header .logo .name-main").strip()
             h_sub = page.inner_text("header .logo .name-sub").strip()
-            lock = page.inner_text(".brand-lock")
-            foot = page.inner_text(".foot-bottom")
             ttl = page.title()
+            foot = page.evaluate("() => { const f = document.querySelector('.foot-bottom'); return f ? f.textContent : ''; }")
+            else_main = page.evaluate("() => { const n = document.querySelector('.sheet-head h2'); return n ? n.textContent : ''; }")
             ok = (h_main == main and h_sub == sub and main in ttl
-                  and sub in lock and main in foot and sub in foot)
+                  and main in foot and sub in foot and bool(else_main))
             check(f"brand.{code}", ok, f"{h_main} / {h_sub} | {ttl[:52]}")
 
         page.select_option("#langSelect", "ko")
@@ -151,37 +148,45 @@ def main():
 
         # ── 3) 실제 AI 실행 ────────────────────────────────────────
         instruction = "한 문장으로 자기소개를 써줘. 이름은 캡틴 AI야."
-        page.fill("#instruction", instruction)
-        page.click("#runBtn")
+        page.fill("#chatInput", instruction)
+        page.click("#chatSend")
         try:
             page.wait_for_function(
-                "() => { const b = document.getElementById('resultBody'); return b && !b.hidden && b.innerText.length > 20; }",
+                "() => { const b = document.querySelectorAll('#chatLog .msg.ai .bubble-md'); return b.length && b[b.length-1].innerText.length > 20; }",
                 timeout=90000)
-            result_text = page.inner_text("#resultBody")
+            bubble = page.locator("#chatLog .msg.ai").last
+            result_text = bubble.inner_text()
             check("ai.http-200", ai_status["status"] == 200, ai_status["status"])
             check("ai.result", len(result_text) > 20, result_text[:60].replace("\n", " "))
             check("ai.unlimited-kept", page.inner_text("#creditCount") == "∞", page.inner_text("#creditCount"))
-            check("ai.meta", len(page.inner_text("#resultMeta")) > 0, page.inner_text("#resultMeta")[:50])
+            meta = page.evaluate("() => { const m = document.querySelector('#chatLog .bubble-meta'); return m ? m.innerText : ''; }")
+            check("ai.meta", len(meta) > 0, meta[:50])
+            check("ai.logged-in-ops", page.evaluate("() => window.CPT_JOBS.counts().all >= 1"), "")
             page.screenshot(path=os.path.join(SHOTS, "desktop-result.png"), full_page=False)
         except Exception as e:
             check("ai.run", False, repr(e)[:160])
 
         # ── 4) 내보내기 ───────────────────────────────────────────
-        page.click("#copyBtn")
+        last_acts = page.locator("#chatLog .bubble-acts").last
+        check("export.actions", last_acts.locator("[data-act]").count() >= 4,
+              last_acts.locator("[data-act]").all_inner_texts()[:4])
+        last_acts.locator("[data-act='copy']").click()
         page.wait_for_timeout(600)
         check("export.copy-toast", "복사" in page.inner_text("#toast"), page.inner_text("#toast")[:30])
         try:
             with page.expect_download(timeout=8000) as dl:
-                page.click("#saveMd")
+                page.locator("#chatLog .bubble-acts").last.locator("[data-act='md']").click()
             path = dl.value.path()
             ok = bool(path) and os.path.getsize(path) > 20 and dl.value.suggested_filename.endswith(".md")
             check("export.md-download", ok, dl.value.suggested_filename)
         except Exception as e:
             check("export.md-download", False, repr(e)[:120])
-
-        check("export.print-button", page.locator("#printBtn").is_visible())
+        check("export.print-button", page.locator("#chatLog .bubble-acts").last.locator("[data-act='pdf']").count() == 1)
 
         # ── 5) 가격·약관 ──────────────────────────────────────────
+        page.evaluate("() => window.CPT_SCREENS.openSheet('pricingSheet')")
+        page.wait_for_timeout(500)
+        check("pricing.sheet-open", page.locator("#pricingSheet").is_visible(), "")
         check("pricing.packs", page.locator("#packsGrid .price-card").count() == 2)
         check("pricing.plans", page.locator("#plansGrid .price-card").count() == 1)
         plans_txt = page.inner_text("#plansGrid")
@@ -208,7 +213,7 @@ def main():
         # ── 6) ?health=1 자가 진단 ────────────────────────────────
         page.goto(base + "?health=1&noboot=1&nogate=1", wait_until="load")
         page.wait_for_timeout(1500)
-        htext = page.inner_text("#resultBody")
+        htext = page.inner_text("#chatLog")
         check("health.rendered", "Self health check" in htext and "❌" not in htext, htext.split("\n")[0])
 
         # ── 7) 🖥 브라우저 작업 탭 ───────────────────────────────
@@ -216,9 +221,13 @@ def main():
         page.wait_for_timeout(700)
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(300)
+        page.click("#tabBtnAuto")
+        page.wait_for_timeout(300)
+        page.click("[data-subtab='browser']")
+        page.wait_for_timeout(400)
         check("browser.section", page.locator("#browser").count() == 1)
-        check("browser.nav-link", page.locator('a[href="#browser"]').count() >= 1,
-              page.inner_text('a[href="#browser"]')[:30])
+        check("browser.entry", page.locator('[data-goto="browser"]').count() >= 1
+              and page.locator("#panelAuto").is_visible(), page.locator('[data-goto="browser"]').count())
         check("browser.inputs", page.locator("#browserUrl").is_visible() and page.locator("#browserGoal").is_visible())
         check("browser.engine-badge", "Chromium" in page.inner_text("#browserEngineBadge"),
               page.inner_text("#browserEngineBadge")[:40])
@@ -236,7 +245,6 @@ def main():
         check("browser.empty-url-guard", "주소" in page.inner_text("#toast"), page.inner_text("#toast")[:40])
         page.fill("#browserUrl", "https://example.com")
         page.fill("#browserGoal", "제목만 확인")
-        page.evaluate("() => document.getElementById('browser').scrollIntoView()")
         page.wait_for_timeout(400)
         page.screenshot(path=os.path.join(SHOTS, "desktop-browser.png"), full_page=False)
         page.select_option("#langSelect", "en")
@@ -253,20 +261,28 @@ def main():
         page.wait_for_timeout(800)
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(300)
-        page.evaluate("() => { localStorage.setItem('cpt.history.v1', JSON.stringify([{at:Date.now(),instruction:'기존 작업',mode:'fast',text:'남아 있어야 하는 결과',model:'test',sec:1}])); }")
+        page.evaluate("""() => {
+            localStorage.setItem('cpt.jobs.v1', JSON.stringify({v:1, items:[{id:'jkeep1', at:Date.now(), day:window.CPT_JOBS.dayKey(),
+                kind:'chat', instruction:'기존 작업', status:'done', text:'남아 있어야 하는 결과', model:'test', sec:1}]}));
+        }""")
         # 5일 무료 종료 → 자동 지급 없음(0회) → 즉시 잠김
         page.evaluate("() => { window.CPT_CREDITS.expireTrialForTest(); window.CPT_CREDITS.useTodayForTest(0); }")
         page.reload(wait_until="load")
         page.wait_for_timeout(1200)
         check("gauge.locked-0", page.inner_text("#creditCount") == "0%", page.inner_text("#creditCount"))
         check("gauge.empty-modal", page.locator("#lockModal").is_visible(), "")
-        check("gauge.empty-run-disabled", page.locator("#runBtn").is_disabled(), "")
+        check("gauge.empty-run-disabled", page.locator("#chatSend").is_disabled(), "")
         check("gauge.empty-banner", ("충전" in page.inner_text("#trialBadge")) or ("종료" in page.inner_text("#trialBadge")), page.inner_text("#trialBadge"))
-        check("gauge.refill-buttons", page.locator("#lockPanel [data-refill]").count() == 2 and page.locator("#creditModal [data-refill]").count() == 2, page.locator("[data-refill]").count())
-        check("trial.history-kept", page.locator("#historyList button").count() >= 1,
-              page.locator("#historyList button").count())
+        check("gauge.refill-buttons", page.locator("#chatRefill [data-refill]").count() == 2 and page.locator("#creditModal [data-refill]").count() == 2, page.locator("[data-refill]").count())
         page.screenshot(path=os.path.join(SHOTS, "desktop-gauge-empty.png"), full_page=False)
         page.click('#lockModal [data-close="lockModal"]')
+        page.wait_for_timeout(300)
+        page.click("#tabBtnOps")
+        page.wait_for_timeout(500)
+        check("trial.history-kept", page.locator("#opsList .ops-row").count() >= 1,
+              page.locator("#opsList .ops-row").count())
+        page.click("#tabBtnChat")
+        page.wait_for_timeout(300)
 
         # ── 9) 활성키 등록 → 잠금 해제 ────────────────────────────
         # 라이브 검증: tools/issue_key.py 로 발급한 실제 키를 CPT_TEST_KEY 로 넘기면
@@ -281,18 +297,28 @@ def main():
         elif not live_key:
             print("[live] 활성키 원장 라우팅은 생략 — 실서비스 원장을 덮어쓰지 않는다 (CPT_TEST_KEY 로 실키 검증 가능)")
         # Gumroad 상품 매핑이 없으므로 원장 경로로 검증된다(설정 비어 있음)
+        page.evaluate("() => window.CPT_SCREENS.openSheet('pricingSheet')")
+        page.wait_for_timeout(500)
         page.fill("#unlockInput", test_code)
         page.click("#unlockBtn")
         page.wait_for_timeout(1500)
         msg = page.inner_text("#unlockMsg")
         check("unlock.accepted", "300" in msg or "충전" in msg, msg[:60])
         check("unlock.modal-closed", page.locator("#lockModal").is_visible() is False, "")
-        check("unlock.run-enabled", page.locator("#runBtn").is_enabled(), "")
+        check("unlock.run-enabled", page.locator("#chatSend").is_enabled(), "")
         check("unlock.runs-300", page.evaluate("() => window.CPT_CREDITS.bonusRuns()") == 300, page.evaluate("() => window.CPT_CREDITS.bonusRuns()"))
-        check("unlock.history-kept", page.locator("#historyList button").count() >= 1,
-              page.locator("#historyList button").count())
+        page.evaluate("() => window.CPT_SCREENS.closeSheets()")
+        page.wait_for_timeout(400)
+        page.click("#tabBtnOps")
+        page.wait_for_timeout(400)
+        kept = page.locator("#opsList .ops-row").count()
+        page.click("#tabBtnChat")
+        page.wait_for_timeout(300)
+        check("unlock.history-kept", kept >= 1, kept)
         check("unlock.marked-paid", page.evaluate("() => !!window.CPT_CREDITS.get().paid"), page.inner_text("#trialBadge"))
         page.screenshot(path=os.path.join(SHOTS, "desktop-unlocked.png"), full_page=False)
+        page.evaluate("() => window.CPT_SCREENS.closeSheets()")
+        page.wait_for_timeout(400)
 
         # ── 9) AI 고객센터 위젯 ─────────────────────────────────
         page.click("#supportFab")
@@ -339,7 +365,7 @@ def main():
         page.evaluate("() => { localStorage.removeItem('cpt.plan.v1'); }")
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
-        tampered_locked = page.locator("#lockModal").is_visible() or page.locator("#runBtn").is_disabled()
+        tampered_locked = page.locator("#lockModal").is_visible() or page.locator("#chatSend").is_disabled()
         integrity = page.evaluate("() => window.CPT_CREDITS.integrityOk()")
         check("security.tamper-detected", integrity is False, f"integrityOk={integrity}")
         check("security.tamper-locked", tampered_locked, "")
@@ -360,13 +386,15 @@ def main():
         mpage.goto(base + "?lang=en&noboot=1&nogate=1", wait_until="load")
         mpage.wait_for_timeout(1200)
         check("mobile.load", "Captain" in mpage.title())
-        check("mobile.run-visible", mpage.locator("#runBtn").is_visible())
+        check("mobile.run-visible", mpage.locator("#chatSend").is_visible())
         mpage.screenshot(path=os.path.join(SHOTS, "mobile-home.png"), full_page=False)
-        mpage.evaluate("() => document.getElementById('work').scrollIntoView()")
+        check("mobile.bottom-tabs", mpage.evaluate("""() => { const t = document.getElementById('appTabs').getBoundingClientRect();
+            return t.height > 30 && window.innerHeight - t.bottom < 30; }"""), "")
+        mpage.tap("#tabBtnOps")
         mpage.wait_for_timeout(500)
         mpage.screenshot(path=os.path.join(SHOTS, "mobile-work.png"), full_page=False)
-        mpage.evaluate("() => document.getElementById('pricing').scrollIntoView()")
-        mpage.wait_for_timeout(500)
+        mpage.evaluate("() => window.CPT_SCREENS.openSheet('pricingSheet')")
+        mpage.wait_for_timeout(600)
         mpage.screenshot(path=os.path.join(SHOTS, "mobile-pricing.png"), full_page=False)
         check("mobile.no-horizontal-scroll",
               mpage.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 2"),

@@ -259,12 +259,13 @@ def main():
                 localStorage.setItem('cpt.credits.v1', JSON.stringify(d));
                 CR.saveSig(d);
             }""")
-            check("adm.trial-expired-normal-locked", page.evaluate("() => window.CPT_CREDITS.locked()") is False,
-                  "관리자 모드에서 locked()=false")
+            check("adm.trial-expired-admin-unlimited",
+                  page.evaluate("() => window.CPT_CREDITS.unlimited()") is True,
+                  "관리자 모드 — 체험 만료와 무관하게 무제한")
             page.reload(wait_until="load")
             page.wait_for_timeout(1200)
             check("adm.reload-still-admin", page.inner_text("#creditCount") == "∞", page.inner_text("#creditCount"))
-            check("adm.run-enabled", page.locator("#runBtn").is_enabled())
+            check("adm.run-enabled", page.locator("#chatSend").is_enabled())
             check("adm.no-lock-modal", not page.locator("#lockModal").is_visible())
 
             # ── D) 활성키 등록 → PRO 플랜 · 브라우저 '유료' 판정 ────

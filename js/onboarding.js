@@ -162,9 +162,10 @@
   }
 
   function maybeShowGate() {
-    if (!shouldShowGate()) return;
+    if (!shouldShowGate()) { showApp(); return; }
     var gate = $("introGate");
-    if (!gate) return;
+    if (!gate) { showApp(); return; }
+    hideApp();
     buildAgeOptions();
     if (I && I.apply) I.apply();
     paintGateClaim();            // i18n 적용 뒤에 라벨을 확정한다
@@ -176,9 +177,21 @@
 
   function closeGate() {
     var gate = $("introGate");
-    if (!gate) return;
-    gate.classList.remove("open");
-    setTimeout(function () { gate.hidden = true; }, 260);
+    if (gate) {
+      gate.classList.remove("open");
+      setTimeout(function () { gate.hidden = true; }, 260);
+    }
+    showApp();
+  }
+
+  /* 접속 후 화면(세 창)은 가입·소개가 끝날 때까지 감춰 둔다 — 첫 화면은 채팅 하나뿐 */
+  function showApp() {
+    var root = $("appRoot");
+    if (root) root.hidden = false;
+  }
+  function hideApp() {
+    var root = $("appRoot");
+    if (root) root.hidden = true;
   }
 
   function gateError(msg) {
@@ -265,10 +278,8 @@
   }
 
   function goPricing() {
-    var pricing = $("pricing");
-    if (!pricing) return;
     setSess(S_GATE, "1");
-    pricing.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (global.CPT_SCREENS) global.CPT_SCREENS.openSheet("pricingSheet");
     var banner = $("dealBanner");
     if (banner) { banner.classList.add("flash"); setTimeout(function () { banner.classList.remove("flash"); }, 2600); }
   }

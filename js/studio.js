@@ -114,25 +114,37 @@
     return state.settings;
   }
 
-  /* ══ 탭 ════════════════════════════════════════════════ */
+  /* ══ 창 전환 — ① 채팅 ② 지시 ③ 관제 (js/screens.js) ══ */
   function setTab(name, opts) {
     if (["chat", "auto", "ops"].indexOf(name) < 0) name = "chat";
     state.tab = name;
-    Array.prototype.forEach.call(document.querySelectorAll(".app-tab"), function (b) {
-      var on = b.getAttribute("data-tab") === name;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    [["chat", "panelChat"], ["auto", "panelAuto"], ["ops", "panelOps"]].forEach(function (p) {
-      var el = $(p[1]);
-      if (el) el.hidden = p[0] !== name;
-    });
+    if (global.CPT_SCREENS) {
+      global.CPT_SCREENS.go(name, { focus: !!(opts && opts.focus), instant: true });
+    } else {
+      Array.prototype.forEach.call(document.querySelectorAll(".app-tab"), function (b) {
+        var on = b.getAttribute("data-tab") === name;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
     if (name === "ops") { paintOps(); if (!state.engine) pingEngine(); }
     if (name === "auto") paintAuto();
     if (name === "chat" && opts && opts.focus) {
       var ta = $("chatInput");
       if (ta && !lockedNow()) { try { ta.focus(); } catch (e) {} }
     }
+  }
+
+  /* 프리셋 · 템플릿이 채팅창을 채우고 그 창으로 데려간다 */
+  function fill(text) {
+    setTab("chat");
+    var ta = $("chatInput");
+    if (!ta) return;
+    ta.value = String(text || "");
+    autoGrow();
+    try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    var log = $("chatLog");
+    if (log) log.scrollTop = log.scrollHeight;
   }
 
   /* ══ 채팅 ══════════════════════════════════════════════ */
@@ -154,9 +166,11 @@
       { icon: "📑", key: 5 }
     ];
     var tpl = (I && I.templates) || [];
+    var u = user();
+    var title = (u && u.nick) ? greetText() : t("chatEmptyTitle");
     var html = '<div class="chat-empty">' +
       '<div class="chat-empty-mark"><img src="icons/mark-256.png" width="56" height="56" alt="" aria-hidden="true"></div>' +
-      '<b class="chat-empty-title">' + esc(t("chatEmptyTitle")) + "</b>" +
+      '<b class="chat-empty-title">' + esc(title) + "</b>" +
       '<p class="chat-empty-body">' + esc(t("chatEmptyBody")) + "</p>" +
       '<p class="chat-sug-title">' + esc(t("chatSuggest")) + "</p>" +
       '<div class="chat-sugs">';
@@ -219,8 +233,8 @@
     var log = $("chatLog");
     if (!log) return;
     if (!state.msgs.length) {
-      log.innerHTML = '<div class="msg ai intro"><div class="who"><img src="icons/mark-256.png" width="20" height="20" alt="" aria-hidden="true"><b>' +
-        esc(t("chatLabelAi")) + '</b></div><div class="bubble"><p>' + esc(greetText()) + "</p></div></div>" + emptyBlock();
+      /* 피클처럼 비어 있고 깔끔한 첫 화면 — 인사는 빈 화면 안에 한 번만 */
+      log.innerHTML = emptyBlock();
       bindSugs();
       return;
     }
@@ -730,11 +744,7 @@
           var tp = (I.templates || [])[Number(b.getAttribute("data-preset"))];
           if (!tp) return;
           var loc = tp[I.lang] || tp.en;
-          setTab("chat");
-          var ta = $("chatInput");
-          if (ta) { ta.value = loc.prompt; autoGrow(); ta.focus(); }
-          var app = $("app");
-          if (app) app.scrollIntoView({ behavior: "smooth", block: "start" });
+          fill(loc.prompt);
         });
       });
     }
@@ -1164,6 +1174,7 @@
   global.CPT_STUDIO = {
     tab: function () { return state.tab; },
     setTab: setTab,
+    fill: fill,
     send: send,
     addFiles: addFiles,
     settings: function () { return state.settings; },
