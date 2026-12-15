@@ -202,14 +202,17 @@ def main():
         page.click('#lockModal [data-close="lockModal"]')
 
         # ── 8) 활성키 등록 → 잠금 해제 ────────────────────────────
-        test_code = "CPT-TEST-UNIT-0001"
+        # 라이브 검증: tools/issue_key.py 로 발급한 실제 키를 CPT_TEST_KEY 로 넘기면
+        # 실서비스 원장(data/licenses.json)을 그대로 읽어 활성키 등록을 검증한다.
+        live_key = os.environ.get("CPT_TEST_KEY", "").strip()
+        test_code = live_key or "CPT-TEST-UNIT-0001"
         digest = hashlib.sha256(test_code.encode()).hexdigest()
         ledger = {"version": 1, "codes": [{"h": digest, "c": 300, "p": "starter", "exp": None, "note": "e2e"}]}
         if not args.live:
             page.route("**/data/licenses.json*", lambda route: route.fulfill(
                 status=200, content_type="application/json", body=json.dumps(ledger)))
-        else:
-            print("[live] 활성키 원장 라우팅은 생략 — 실서비스 원장을 덮어쓰지 않는다")
+        elif not live_key:
+            print("[live] 활성키 원장 라우팅은 생략 — 실서비스 원장을 덮어쓰지 않는다 (CPT_TEST_KEY 로 실키 검증 가능)")
         # Gumroad 상품 매핑이 없으므로 원장 경로로 검증된다(설정 비어 있음)
         page.fill("#unlockInput", test_code)
         page.click("#unlockBtn")
