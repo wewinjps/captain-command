@@ -386,3 +386,9 @@ html:not([data-booting]) .boot-emblem .shield-half { animation-delay: 0s; }
 @media print {
   .win-head, .chat-foot, .cmd-row, .board-head .bh-acts { display: none !important; }
 }
+
+/* 한국어 줄바꿈 — 게이트·에이전트·커맨드센터 공통 (2026-12-16) */
+html:lang(ko) .agent-panel .bubble-md,
+html:lang(ko) .agent-rail, html:lang(ko) .agent-step,
+html:lang(ko) .adm-h, html:lang(ko) .adm-note,
+html:lang(ko) .gate-wrap, html:lang(ko) .gate-card { word-break: keep-all; overflow-wrap: break-word; }

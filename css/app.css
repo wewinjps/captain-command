@@ -1558,3 +1558,21 @@ body.vip-mode #creditSplit { display: none !important; }
   .chat-shots a { width: 128px; }
 }
 .artbar-warn { flex-basis: 100%; font-size: 10.5px; color: #ffd9a8; }
+
+/* ── 한국어 줄바꿈 (2026-12-16 대표 지시: "줄좀 맞춰") ─────────────────────
+ * keep-all = 단어 중간에서 끊지 않는다(한국어는 띄어쓰기 단위로 끊는 것이 맞다).
+ * 긴 주소·코드는 overflow-wrap 이 받아 준다. 제목은 balance 로 줄 길이를 고르게.
+ */
+html:lang(ko) body,
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
+.gate-headline, .gate-body, .gate-hero,
+.chat-empty-title, .chat-empty-body, .bubble-md, .bubble-text,
+.hero h1, .hero p, .sec-title, .card h3, .win-head b {
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.gate-headline, .gate-hero, .chat-empty-title, .hero h1, .sec-title { text-wrap: balance; }
+/* 주소·코드는 단어 규칙보다 먼저 — 넘칠 때만 끊는다 */
+.bubble-md a, .bt-links a, .bubble-md code, .bt-table td, .bt-table th {
+  word-break: normal; overflow-wrap: anywhere;
+}
+.bubble-md pre, .bubble-md pre code { word-break: normal; overflow-wrap: normal; }

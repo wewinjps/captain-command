@@ -1564,7 +1564,12 @@
       var val = t(key, vars);
       var attr = el.getAttribute("data-i18n-attr");
       if (attr) el.setAttribute(attr, val);
-      else el.textContent = val;
+      else if (val.indexOf("\n") >= 0) {
+        /* 의미 단위 줄바꿈 — 번역문의 \n 을 <br> 로(글자를 먼저 이스케이프한다) */
+        el.innerHTML = String(val).replace(/[&<>]/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c];
+        }).split("\n").join("<br>");
+      } else el.textContent = val;
     }
     var tt = document.querySelectorAll("[data-i18n-title]");
     for (var j = 0; j < tt.length; j++) {
