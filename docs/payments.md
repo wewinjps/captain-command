@@ -38,7 +38,7 @@ payment: {
 1. https://gumroad.com 가입 (메일: `wewinjps@gmail.com` — 앱·약관·환불 창구와 같은 주소)
 2. **Settings → Payments** 에서 정산 수단 등록: 본인 명의 국내 은행 계좌(원화). 정산은 수요일에 이뤄지고 최소 $100 부터다.
 3. 프로필에 판매자명을 `MoneyArchiveLab` 으로 두면 영수증에 그 이름이 표시된다.
-   ※ `온달맛집` 사업자 정보는 **절대 사용하지 않는다**(신협 대출 약정).
+   ※ 다른 사업자(기존 대출 약정이 있는 사업자) 정보는 절대 사용하지 않는다. 결제 계정은 이 서비스 전용으로만 쓴다.
 
 ### 1-2. 상품 5개 만들기
 각 상품은 **Digital product** 로 만들고, **"Generate a unique license key for each sale"** 를 반드시 켠다.
