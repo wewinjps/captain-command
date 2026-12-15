@@ -78,7 +78,7 @@ window.CPT_CONFIG = {
         planDays: 30
       },
       direct_kr: {
-        label: "크티 · 카카오페이/토스/네이버페이",
+        label: "크티 · 간편결제",
         merchantOfRecord: "크티(ctee.kr)",
         onlyFor: ["ko"],                 // 한국어 접속자에게만 노출
         checkout: { pack50: "", pack150: "", pack500: "", starter: "", pro: "" },

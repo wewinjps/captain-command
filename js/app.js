@@ -106,6 +106,10 @@
     var P = C.payment.providers || {};
     var act = C.payment.active || Object.keys(P)[0];
     var order = [act].concat(Object.keys(P).filter(function (k) { return k !== act; }));
+    /* 한국어 접속자는 국내 간편결제(크티)를 먼저 — 카카오페이·토스·네이버페이로 바로 결제 */
+    if (I.lang === "ko" && P.direct_kr && P.direct_kr.checkout && P.direct_kr.checkout[id]) {
+      order = ["direct_kr"].concat(order.filter(function (k) { return k !== "direct_kr"; }));
+    }
     var out = [];
     order.forEach(function (key) {
       var p = P[key];

@@ -45,6 +45,7 @@ python3 tests/e2e.py --live   # 라이브 URL
 | `browser/desktop-unlocked.png` | 활성키 등록 후 복구 |
 | `browser/desktop-support.png` | AI 고객센터 대화 |
 | `browser/mobile-home2.png` · `mobile-pricing2.png` | 모바일 홈·가격 |
+| `browser/desktop-pricing-multi.png` | 4개 결제 경로 노출(국내=크티 우선) |
 | `browser/e2e-report.json` | 52개 항목 원본 결과 |
 
 ## 라이브 검증

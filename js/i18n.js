@@ -870,7 +870,7 @@
       pricingPacks: "1회 충전",
       pricingPlans: "월 구독",
       planMonthly: "매월 {n}크레딧",
-      payVia: "{p}(으)로 결제",
+      payVia: "{p}",
       toastPlan: "이번 달 {n}크레딧을 지급했습니다.",
       unlockMaxUses: "이 활성키는 이미 여러 기기에서 등록되었습니다. 문의해 주세요.",
       unlockPlanOk: "{n} 플랜이 등록되었습니다. 매월 {c}크레딧이 지급됩니다.",
