@@ -19,7 +19,9 @@
   var COST = (C.credits && C.credits.browserRun) || 2;
   var TRIAL_PER_DAY = 3;
   var POLL_MS = 2500;
-  var MAX_WAIT_MS = 240000;
+  var MAX_WAIT_MS = 300000;         /* 콜드스타트(20~60초) + 계획 + 실행을 넉넉히 덮는다 */
+  var COLD_START_MS = 55000;        /* 실행기가 잠들어 있을 때 깨우는 데 기다리는 시간 */
+  var STALL_MS = 150000;            /* 진행이 이 시간 동안 멈추면 한 번 더 깨우고 안내한다 */
 
   var state = {
     deviceId: "",
@@ -412,6 +414,70 @@
     fetch(BASE + "/health", { cache: "no-store", mode: "cors" }).catch(function () {});
   }
 
+  /* ── 실행기 준비 확인 (콜드스타트 대응) ─────────────────────────
+   * Render 무료 플랜은 15분 유휴 뒤 잠든다. 잠든 상태로 작업을 넣으면 첫 요청이 502/타임아웃이 된다.
+   * 그래서 ① /health 를 눌러 깨우고 ② 실제로 응답할 때까지(최대 COLD_START_MS) 기다린 뒤에 넣는다.
+   * 깨우는 동안 화면에는 "실행기 준비 중"을 보여 준다 — 멈춘 것처럼 보이지 않게.
+   */
+  function ensureReady(maxMs) {
+    var limit = Number(maxMs) || COLD_START_MS;
+    var t0 = Date.now();
+    var round = 0;
+    state.woke = Date.now();
+    return new Promise(function (resolve) {
+      function probe() {
+        round += 1;
+        if (round === 1) setLine(t("browserWaking"), "");
+        else setLine(t("browserWakingN", { n: round }), "");
+        var ctrl = null, to = null;
+        try { ctrl = new AbortController(); to = setTimeout(function () { ctrl.abort(); }, 12000); } catch (e) {}
+        fetch(BASE + "/health", { cache: "no-store", mode: "cors", signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (j) {
+            if (to) clearTimeout(to);
+            if (j && (j.ok || j.service)) { resolve(true); return; }
+            retry();
+          })
+          .catch(function () { if (to) clearTimeout(to); retry(); });
+      }
+      function retry() {
+        if (Date.now() - t0 > limit) { resolve(false); return; }
+        setTimeout(probe, Math.min(4000, 1200 + round * 400));
+      }
+      probe();
+    });
+  }
+
+  /* 작업 넣기 — 네트워크 오류·502/503 이면 깨우고 다시 넣는다(최대 3회) */
+  function postTask(payload) {
+    var delays = [1200, 2600, 4200];
+    var i = 0;
+    function once() {
+      return post("/api/browser/task", payload).catch(function () {
+        return { status: 0, body: { ok: false, error: "net" } };
+      }).then(function (r) {
+        var soft = (r.status === 0 || r.status === 502 || r.status === 503 || r.status === 504);
+        if (r.status === 200 && r.body && r.body.ok) return r;
+        if (!soft || i >= delays.length) return r;
+        setLine(t("browserRetrying") + " (" + (i + 1) + ")", "");
+        var wait = delays[i];
+        i += 1;
+        return new Promise(function (res) { setTimeout(res, wait); })
+          .then(function () { state.woke = 0; wake(); return ensureReady(22000); })
+          .then(once);
+      });
+    }
+    return once();
+  }
+
+  /* 준비 확인 → 작업 넣기 (한 곳에서만 정의해 두 화면이 같게 동작한다) */
+  function queueTask(payload) {
+    return ensureReady(COLD_START_MS).then(function (ready) {
+      if (!ready) return { status: 0, body: { ok: false, error: "offline" } };
+      return postTask(payload);
+    });
+  }
+
   function paintTrialRule() {
     var el = $("browserRule");
     if (!el) return;
@@ -425,6 +491,11 @@
     setLine(t("browserStopping"), "");
   }
 
+  function progressSig(task) {
+    var p = (task && task.progress) || {};
+    return (task && task.status) + "|" + (p.done || 0) + "|" + (p.total || 0) + "|" + ((task && task.steps) || []).length;
+  }
+
   function poll() {
     if (!state.taskId || state.polling) return;
     state.polling = true;
@@ -432,12 +503,23 @@
       state.polling = false;
       if (!j.ok) {
         if (j.error === "not_found") {
+          /* 방금 넣었는데 없다 = 실행기가 재시작(콜드스타트)됐을 수 있다 — 잠깐은 다시 묻는다 */
+          state.missing = (state.missing || 0) + 1;
+          if (state.missing <= 3 && Date.now() - state.started < 90000) {
+            setLine(t("browserWakingN", { n: state.missing }), "");
+            state.timer = setTimeout(poll, POLL_MS);
+            return;
+          }
           setLine(t("browserLost"), "bad");
           finish();
+          return;
         }
+        state.timer = setTimeout(poll, POLL_MS * 2);
         return;
       }
       var task = j.task;
+      var sig = progressSig(task);
+      if (sig !== state.sig) { state.sig = sig; state.changedAt = Date.now(); }
       if (task.status === "queued") {
         setLine(t("browserQueuedLine", { p: task.queue_position || 1 }));
       } else if (task.status === "running") {
@@ -447,6 +529,13 @@
       if (["done", "failed", "blocked", "cancelled"].indexOf(task.status) >= 0) {
         finish(task);
         return;
+      }
+      /* 진행이 오래 멈추면 실행기를 다시 깨우고 사유를 보여 준다(조용한 대기 금지) */
+      if (Date.now() - (state.changedAt || state.started) > STALL_MS) {
+        state.changedAt = Date.now();
+        state.woke = 0;
+        wake();
+        toast(t("browserStalled"), "info");
       }
       if (Date.now() - state.started > MAX_WAIT_MS) {
         setLine(t("browserTimeout"), "bad");
@@ -539,7 +628,7 @@
                       plan: paid() ? "paid" : "trial", license: licenseCode() };
       if (login) payload.login = login;
       if (!steps) setLine(t("browserNoPlan"), "warn");
-      post("/api/browser/task", payload).then(function (r) {
+      queueTask(payload).then(function (r) {
         if (lpass) lpass.value = "";
         if (r.status !== 200 || !r.body.ok) {
           finish();
@@ -620,6 +709,7 @@
 
     return new Promise(function (resolve) {
       var settled = false;
+      var deadline = Date.now() + MAX_WAIT_MS + COLD_START_MS;
       function done(res) {
         if (settled) return;
         settled = true;
@@ -629,11 +719,22 @@
       function pollTask(taskId) {
         get("/api/browser/task/" + encodeURIComponent(taskId)).then(function (j) {
           if (!j.ok) {
-            if (j.error === "not_found") { if (opts.onStep) opts.onStep(null); return done({ ok: false, reason: "not_found" }); }
+            if (j.error === "not_found") {
+              state.missing = (state.missing || 0) + 1;
+              if (state.missing <= 3 && Date.now() - state.started < 90000) {
+                setTimeout(function () { pollTask(taskId); }, POLL_MS);
+                return;
+              }
+              if (opts.onStep) opts.onStep(null);
+              return done({ ok: false, reason: "not_found" });
+            }
+            if (Date.now() > deadline) return done({ ok: false, reason: "timeout" });
             setTimeout(function () { pollTask(taskId); }, 3000);
             return;
           }
           var task = j.task;
+          var sig = progressSig(task);
+          if (sig !== state.sig) { state.sig = sig; state.changedAt = Date.now(); }
           renderResult(task);
           if (opts.onStep) opts.onStep(task);
           if (["done", "failed", "blocked", "cancelled"].indexOf(task.status) >= 0) {
@@ -651,6 +752,16 @@
             if (opts.onDone) opts.onDone(task);
             return done({ ok: ok, task: task, reason: task.status });
           }
+          if (Date.now() - (state.changedAt || state.started) > STALL_MS) {
+            state.changedAt = Date.now();
+            state.woke = 0;
+            wake();
+            toast(t("browserStalled"), "info");
+          }
+          if (Date.now() > deadline) {
+            setLine(t("browserTimeout"), "bad");
+            return done({ ok: false, reason: "timeout", task: task });
+          }
           setTimeout(function () { pollTask(taskId); }, POLL_MS);
         }).catch(function () {
           setTimeout(function () { pollTask(taskId); }, POLL_MS * 2);
@@ -663,9 +774,9 @@
           device_id: deviceId(), locale: (document.documentElement.lang || "ko"),
           plan: paid() ? "paid" : "trial", license: licenseCode()
         };
-        post("/api/browser/task", payload).then(function (r) {
+        queueTask(payload).then(function (r) {
           if (r.status !== 200 || !r.body.ok) {
-            var why = (r.body && r.body.error) || ("HTTP " + r.status);
+            var why = (r.body && r.body.error) || ("HTTP " + r.status || "offline");
             global.CPT_CREDITS.refund(COST, "browser queue failed");
             paintCreditsUi();
             setLine(t("browserQueueFail") + " — " + why, "bad");

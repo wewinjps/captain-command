@@ -118,6 +118,9 @@
           text: text,
           model: lastModel || "ai",
           provider: r.body.provider || "",
+          /* tier: 게이트웨이가 알려 주는 답의 등급 — strong(품질 모델) / lite(한도 소진 시 비상) */
+          tier: r.body.tier || "",
+          degraded: !!r.body.degraded,
           ms: r.body.ms || (Date.now() - started),
           elapsed: Date.now() - started
         };
