@@ -513,7 +513,7 @@
             fetch(base + "/api/video/status/" + id, { cache: "no-store" })
               .then(function (r) { return r.json(); })
               .then(function (st) {
-                if st && st.state === "done") {
+                if (st && st.state === "done") {
                   resolve({ id: id, url: base + "/api/video/file/" + id + ".mp4",
                             poster: st.poster ? base + st.poster : "",
                             download: base + "/api/video/file/" + id + ".mp4?dl=1",
