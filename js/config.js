@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.2.1",
+  version: "1.4.0",
   build: "2026-12-15",
 
   brand: {
@@ -38,6 +38,15 @@ window.CPT_CONFIG = {
     retry: 2,
     /* 기기당 실행 빈도 제한 — 오작동·스크립트 남용으로 크레딧·엔진을 낭비하는 것을 막는다 */
     maxRunsPerMinute: 12
+  },
+
+  /* 운영 API — 익명 접속 집계 · 연령대(선택) · 7개 언어 공지 (js/captain-live.js, js/admin.js) */
+  live: {
+    base: "https://donjul-api.onrender.com",
+    event: "/api/captain/event",
+    notice: "/api/captain/notice",
+    stats: "/api/captain/admin-stats",
+    issues: "/api/captain/issues"
   },
 
   /* 크레딧 정책 */

@@ -1,43 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Original decorative emblem: metallic concentric rings with a geometric shield">
-  <title>Captain AI — original metallic shield emblem</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Original decorative emblem: gold shield with a large C monogram on navy">
+  <title>Captain AI — original gold shield emblem</title>
   <defs>
-    <radialGradient id="bg" cx="52%" cy="42%" r="78%">
-      <stop offset="0%" stop-color="#12203f"/>
+    <radialGradient id="bg" cx="60%" cy="46%" r="80%">
+      <stop offset="0%" stop-color="#12203a"/>
       <stop offset="55%" stop-color="#0a1226"/>
       <stop offset="100%" stop-color="#05080f"/>
     </radialGradient>
 
-    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3d4454"/>
-      <stop offset="18%" stop-color="#c9d2e2"/>
-      <stop offset="33%" stop-color="#7b8598"/>
-      <stop offset="47%" stop-color="#eef3fb"/>
-      <stop offset="60%" stop-color="#8b95a8"/>
-      <stop offset="74%" stop-color="#d8dfec"/>
-      <stop offset="88%" stop-color="#5a6373"/>
-      <stop offset="100%" stop-color="#2a3040"/>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0%" stop-color="#fff7d8"/>
+      <stop offset="7%" stop-color="#fbe198"/>
+      <stop offset="20%" stop-color="#eaba60"/>
+      <stop offset="42%" stop-color="#bf8832"/>
+      <stop offset="50%" stop-color="#e4b35e"/>
+      <stop offset="64%" stop-color="#a06c26"/>
+      <stop offset="82%" stop-color="#eec26c"/>
+      <stop offset="100%" stop-color="#7a521a"/>
     </linearGradient>
 
-    <linearGradient id="metal2" x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2b3140"/>
-      <stop offset="30%" stop-color="#a9b3c6"/>
-      <stop offset="52%" stop-color="#e6ecf6"/>
-      <stop offset="70%" stop-color="#7c8698"/>
-      <stop offset="100%" stop-color="#39404e"/>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffecba"/>
+      <stop offset="22%" stop-color="#f7ce7e"/>
+      <stop offset="48%" stop-color="#dda858"/>
+      <stop offset="70%" stop-color="#f6d086"/>
+      <stop offset="100%" stop-color="#fff0c8"/>
     </linearGradient>
 
-    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2a0810"/>
-      <stop offset="35%" stop-color="#8d1b28"/>
-      <stop offset="58%" stop-color="#c23a45"/>
-      <stop offset="80%" stop-color="#6a1220"/>
-      <stop offset="100%" stop-color="#25070d"/>
-    </linearGradient>
-
-    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#16233f"/>
-      <stop offset="55%" stop-color="#0c1428"/>
-      <stop offset="100%" stop-color="#060b17"/>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172346"/>
+      <stop offset="42%" stop-color="#0e1732"/>
+      <stop offset="100%" stop-color="#080d20"/>
     </linearGradient>
 
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
@@ -47,66 +39,61 @@
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
 
-    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.012" numOctaves="3" seed="7" result="noise"/>
-      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
-      <feComponentTransfer in="mono" result="grain">
-        <feFuncA type="linear" slope="0.35"/>
-      </feComponentTransfer>
-      <feBlend in="SourceGraphic" in2="grain" mode="overlay"/>
-    </filter>
-
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="14"/>
+      <feGaussianBlur stdDeviation="16"/>
     </filter>
-
-    <filter id="glowRed" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="22" result="b"/>
+    <filter id="glowGold" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+
+    <!-- 자체 도안: 위가 둥근 방패 (0..1 좌표) -->
+    <path id="shieldShape"
+          d="M0.105 0.112 Q0.5 0.008 0.895 0.112
+             C0.895 0.50 0.735 0.79 0.5 0.988
+             C0.265 0.79 0.105 0.50 0.105 0.112 Z"/>
+    <!-- 가운데 큰 C 모노그램 (기하학적 호) -->
+    <path id="cMark"
+          d="M0.6017 0.4340 A0.152 0.152 0 1 0 0.6017 0.6600"
+          fill="none" stroke="url(#goldText)" stroke-width="0.082"/>
   </defs>
 
   <rect width="1600" height="900" fill="url(#bg)"/>
 
-  <!-- concentric metallic rings -->
-  <g fill="none" transform="translate(1010 430)" filter="url(#brush)" opacity="0.9">
-    <circle r="700" stroke="url(#metal)" stroke-width="2.2" opacity="0.18"/>
-    <circle r="640" stroke="url(#metal2)" stroke-width="1.2" opacity="0.22"/>
-    <circle r="560" stroke="url(#metal)" stroke-width="3" opacity="0.20"/>
-    <circle r="520" stroke="url(#red)" stroke-width="6" opacity="0.20" filter="url(#glowRed)"/>
-    <circle r="470" stroke="url(#metal2)" stroke-width="1.6" opacity="0.26"/>
-    <circle r="410" stroke="url(#metal)" stroke-width="2.4" opacity="0.22"/>
-    <circle r="360" stroke="url(#metal2)" stroke-width="8" stroke-dasharray="3 12" opacity="0.20"/>
-    <circle r="312" stroke="url(#red)" stroke-width="2.4" opacity="0.30"/>
-    <circle r="268" stroke="url(#metal)" stroke-width="1.4" opacity="0.30"/>
+  <!-- 동심원 (골드 링) -->
+  <g fill="none" transform="translate(1010 430)" opacity="0.85">
+    <circle r="700" stroke="url(#gold)" stroke-width="2.2" opacity="0.16"/>
+    <circle r="640" stroke="url(#gold)" stroke-width="1.2" opacity="0.14"/>
+    <circle r="560" stroke="url(#gold)" stroke-width="3" opacity="0.16"/>
+    <circle r="520" stroke="url(#gold)" stroke-width="6" opacity="0.14" filter="url(#glowGold)"/>
+    <circle r="470" stroke="url(#gold)" stroke-width="1.6" opacity="0.18"/>
+    <circle r="410" stroke="url(#gold)" stroke-width="2.4" opacity="0.16"/>
+    <circle r="360" stroke="url(#gold)" stroke-width="8" stroke-dasharray="3 12" opacity="0.16"/>
+    <circle r="312" stroke="url(#gold)" stroke-width="2.4" opacity="0.22"/>
+    <circle r="268" stroke="url(#gold)" stroke-width="1.4" opacity="0.22"/>
   </g>
 
-  <!-- emitted light from the emblem -->
-  <circle cx="1010" cy="430" r="230" fill="#c23a45" opacity="0.10" filter="url(#soft)"/>
-  <circle cx="1010" cy="430" r="150" fill="#e6ecf6" opacity="0.05" filter="url(#soft)"/>
+  <!-- 엠블럼에서 나오는 빛 -->
+  <circle cx="1010" cy="430" r="250" fill="#f3c05c" opacity="0.07" filter="url(#soft)"/>
+  <circle cx="1010" cy="430" r="150" fill="#fff3d0" opacity="0.05" filter="url(#soft)"/>
 
-  <!-- geometric shield emblem (original geometry) -->
-  <g transform="translate(1010 430)">
-    <path d="M0 -196 L150 -128 L150 34 C150 118 84 168 0 206 C-84 168 -150 118 -150 34 L-150 -128 Z"
-          fill="url(#navy)" stroke="url(#metal)" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M0 -196 L150 -128 L150 34 C150 118 84 168 0 206 C-84 168 -150 118 -150 34 L-150 -128 Z"
-          fill="none" stroke="#0a1020" stroke-width="2" opacity="0.65"/>
-    <path d="M0 -158 L118 -104 L118 30 C118 96 66 138 0 172 C-66 138 -118 96 -118 30 L-118 -104 Z"
-          fill="none" stroke="url(#metal2)" stroke-width="2.6" opacity="0.85"/>
-    <!-- red chevron band across the shield -->
-    <path d="M-118 26 L0 -44 L118 26 L118 62 L0 -8 L-118 62 Z" fill="url(#red)" opacity="0.95"/>
-    <path d="M-118 62 L0 -8 L118 62" fill="none" stroke="#e6ecf6" stroke-width="1.2" opacity="0.35"/>
-    <!-- vertical machined ridge -->
-    <path d="M-7 -150 L7 -150 L7 120 L0 150 L-7 120 Z" fill="url(#metal)" opacity="0.55"/>
-    <path d="M-46 128 L46 128" stroke="url(#metal)" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
-    <!-- bevel highlight -->
-    <path d="M0 -196 L150 -128 L150 -110 L0 -178 L-150 -110 L-150 -128 Z" fill="url(#sheen)" opacity="0.5"/>
+  <!-- 골드 방패 + C 엠블럼 -->
+  <g transform="translate(800 210) scale(440)">
+    <use href="#shieldShape" fill="url(#gold)" stroke="#422808" stroke-width="0.006" stroke-linejoin="round"/>
+    <g transform="translate(0.5 0.49) scale(0.78) translate(-0.5 -0.49)">
+      <use href="#shieldShape" fill="url(#plate)" stroke="#ffdec4" stroke-width="0.010" stroke-linejoin="round" opacity="0.97"/>
+    </g>
+    <use href="#cMark" filter="url(#glowGold)" opacity="0.95"/>
+    <!-- 상단 셰브론 -->
+    <path d="M0.415 0.293 L0.5 0.233 L0.585 0.293" fill="none" stroke="#fff2cd"
+          stroke-width="0.014" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <!-- 베벨 하이라이트 -->
+    <path d="M0.105 0.112 Q0.5 0.008 0.895 0.112 L0.875 0.132 Q0.5 0.030 0.125 0.132 Z"
+          fill="url(#sheen)" opacity="0.55"/>
   </g>
 
-  <!-- brushed sheen sweeping across the frame -->
-  <rect x="0" y="0" width="1600" height="900" fill="url(#sheen)" opacity="0.10"/>
+  <rect width="1600" height="900" fill="url(#sheen)" opacity="0.08"/>
 
-  <!-- vignette -->
   <radialGradient id="vig" cx="50%" cy="50%" r="72%">
     <stop offset="62%" stop-color="#000000" stop-opacity="0"/>
     <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>

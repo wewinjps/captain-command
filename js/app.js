@@ -38,14 +38,18 @@
   }
 
   /* ── 크레딧 표시 ──────────────────────────────────────── */
+  /* 관리자 모드(?adm=1 · PIN 통과)는 js/admin.js 가 켠다. 일반 접속에서는 항상 false. */
+  function adminOn() { return !!(window.CPT_ADMIN && window.CPT_ADMIN.active()); }
+
   function paintCredits() {
-    var n = CR.balance();
+    var adm = adminOn();
+    var n = adm ? 0 : CR.balance();
     var pill = $("creditCount");
-    if (pill) pill.textContent = String(n);
+    if (pill) pill.textContent = adm ? "∞" : String(n);
     var pillBox = $("creditPill");
-    if (pillBox) pillBox.classList.toggle("low", n <= 0);
+    if (pillBox) pillBox.classList.toggle("low", !adm && n <= 0);
     var modal = $("creditBalance");
-    if (modal) modal.textContent = t("creditsLeft", { n: n });
+    if (modal) modal.textContent = adm ? "관리자 모드 · 크레딧 무제한 (∞)" : t("creditsLeft", { n: n });
     var log = $("creditLog");
     if (log) {
       var d = CR.get();
@@ -227,6 +231,27 @@
     var badge = $("trialBadge");
     var st = trialState();
     var plan = loadPlan();
+
+    /* 관리자 모드: 5일 체험 제한·잠금을 모두 끄고 실행을 연다(배지는 상단 👑 관리자 모드가 대신한다) */
+    if (adminOn()) {
+      if (badge) badge.hidden = true;
+      var aRule = $("creditRule");
+      if (aRule) aRule.textContent = "관리자 모드 — 체험 제한 없음 · 크레딧 무제한(∞)";
+      var aPanel = $("lockPanel");
+      if (aPanel) aPanel.hidden = true;
+      if (state.lockShown) {
+        state.lockShown = false;
+        var aModal = $("lockModal");
+        if (aModal) { aModal.hidden = true; aModal.classList.remove("open"); }
+      }
+      var aTa = $("instruction"), aRun = $("runBtn");
+      if (aTa) aTa.disabled = false;
+      if (aRun) aRun.disabled = !!state.running;
+      document.body.classList.remove("is-locked");
+      paintPlanBadge();
+      return;
+    }
+
     if (badge) {
       if (st === "paid") {
         badge.hidden = false;
@@ -529,6 +554,7 @@
       paintCredits();
       msg.className = "unlock-msg ok";
       maybeUnlockResume();   // 유료 전환 → 잠금 해제, 기존 작업·설정 그대로
+      try { window.dispatchEvent(new Event("cpt:unlocked")); } catch (e) {}   // 익명 집계(js/captain-live.js)
     }
     function applyHit(hit, rawCode) {
       /* 브라우저 작업 실행기가 '유료 사용자'를 확인할 수 있게 원문 코드를 기기에만 보관한다.
@@ -568,6 +594,15 @@
           try { localStorage.setItem("cpt.license.v1", rawCode); } catch (e) {}
           var n = hit.c || hit.credits || 0;
           if (!n) throw new Error("bad");
+          /* 구독 상품 키(p = pro/starter)는 브라우저 작업 실행기가 '유료'로 판단하도록
+             플랜을 이 기기에 기록한다 — 서버는 보낸 활성키 해시를 공개 원장과 대조한다. */
+          if (hit.p === "pro" || hit.p === "starter") {
+            savePlan({
+              plan: hit.p, credits: n, key: rawCode, productId: "",
+              cancelled: false, nextAt: Date.now() + 3650 * 86400000
+            });
+            paintPlanBadge();
+          }
           grant(n, "ledger:" + (hit.p || "pack"));
           msg.textContent = t("unlockOk", { n: n });
           return null;
@@ -840,6 +875,14 @@
     }
 
     window.CPT_HEALTH = selfHealthCheck;
+    /* 관리자 모드(js/admin.js)가 같은 화면에서 자가진단·크레딧·체험 상태를 다시 그릴 수 있게 노출 */
+    window.CPT_APP = {
+      health: selfHealthCheck,
+      paintHealth: paintHealth,
+      paintCredits: paintCredits,
+      paintTrial: paintTrial
+    };
+    window.addEventListener("cpt:admin", function () { paintCredits(); paintTrial(); });
     try {
       if (new URLSearchParams(location.search).get("health") === "1") paintHealth();
     } catch (e) {}
