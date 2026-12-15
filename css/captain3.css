@@ -361,6 +361,9 @@ html:not([data-booting]) .boot-emblem .shield-half { animation-delay: 0s; }
 /* 커맨드센터 · 모바일 */
 @media (max-width: 760px) {
   .board-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 고객센터 버튼이 현황판 글자를 가리지 않게 */
+  .board-log { padding-bottom: 46px; }
+  .board-empty { padding-right: 68px; }
   .cmd-top { min-height: 40vh; padding: 10px 11px 12px; }
   #cmdInput { font-size: 15px; min-height: 96px; }
   .board-jobs { max-height: 40vh; }
