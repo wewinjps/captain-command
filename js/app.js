@@ -531,6 +531,9 @@
       maybeUnlockResume();   // 유료 전환 → 잠금 해제, 기존 작업·설정 그대로
     }
     function applyHit(hit, rawCode) {
+      /* 브라우저 작업 실행기가 '유료 사용자'를 확인할 수 있게 원문 코드를 기기에만 보관한다.
+         (서버는 이 코드의 해시를 공개 원장과 대조하고 저장하지 않는다) */
+      try { if (rawCode) localStorage.setItem("cpt.license.v1", rawCode); } catch (e) {}
       if (hit.plan) {
         var G = C.payment.providers.gumroad || {};
         savePlan({
