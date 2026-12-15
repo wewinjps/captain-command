@@ -376,7 +376,9 @@ def main():
     # (Gumroad 라이선스 검증은 키가 없는 상품에 404를 주는 것이 정상 동작이다)
     soft_errors = [e for e in console_errors if not e.startswith("Failed to load resource")]
     expected_prefixes = ("https://api.gumroad.com/v2/licenses/verify", "https://donjul-api.onrender.com/api/ai/warm",
-                         "https://captain-browser.onrender.com/health", "https://captain-browser.onrender.com/api/browser")
+                         "https://captain-browser.onrender.com/health", "https://captain-browser.onrender.com/api/browser",
+                         # 익명 집계는 fire-and-forget — 페이지를 떠나면 브라우저가 요청을 끊는다(ERR_ABORTED 정상)
+                         "https://donjul-api.onrender.com/api/captain/")
     unexpected = [u for u in failed_urls if not u.split(" ", 1)[1].startswith(expected_prefixes)]
     check("console.errors-0", not soft_errors and not unexpected,
           "; ".join((soft_errors + unexpected)[:3]))
