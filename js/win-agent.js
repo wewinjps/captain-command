@@ -278,6 +278,7 @@
     state.ctrl = ctrl;
     return API.chat({
       mode: "deep",
+      ensemble: API.isHard ? API.isHard(msgs[msgs.length - 1].content, atts) : false,
       maxTokens: 4096,
       temperature: 0.55,
       timeoutMs: timeoutMs,
@@ -439,7 +440,8 @@
       am.text = best.r.text;
       am.meta = (best.r.model || "ai") + (best.r.tier ? " · " + best.r.tier : "") + " · " + sec.toFixed(1) + "s · " +
         t("chars", { n: best.r.text.length }) + " · " + t("wAgentCost", { c: CORE.agentCreditText() }) +
-        (taskData ? " · " + t("wAgentWithWeb") : "") + (best.r.degraded ? " · " + t("aiDegraded") : "");
+        (taskData ? " · " + t("wAgentWithWeb") : "") + (best.r.degraded ? " · " + t("aiDegraded") : "") +
+        (best.r.ensemble && best.r.ensemble.used ? " · " + t("aiEnsemble", { n: (best.r.ensemble.members || []).length }) : "");
       if (VF && best.v && best.v.issues.length) {
         var vs = VF.summary(best.v);
         am.warn = (best.v.high > 0 ? "⚠ " : "") + vs + (best.trial > 1 ? " · " + t("wAgentRepaired") : "");

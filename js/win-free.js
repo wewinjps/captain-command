@@ -255,6 +255,7 @@
 
     API.chat({
       mode: "smart",
+      ensemble: API.isHard ? API.isHard(text, atts) : false,
       maxTokens: media ? 4096 : 3200,
       temperature: 0.55,
       timeoutMs: media ? 100000 : 70000,
@@ -268,7 +269,8 @@
       am.thinking = false;
       am.text = r.text;
       am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length }) +
-        (r.degraded ? " · " + t("aiDegraded") : "");
+        (r.degraded ? " · " + t("aiDegraded") : "") +
+        (r.ensemble && r.ensemble.used ? " · " + t("aiEnsemble", { n: (r.ensemble.members || []).length }) : "");
       var ext = requestedExt(text);
       if (ext) {
         am.file = { ext: ext };

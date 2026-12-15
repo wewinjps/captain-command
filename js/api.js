@@ -99,6 +99,8 @@
       temperature: opts.temperature !== undefined ? opts.temperature
         : (mode === "creative" ? 0.9 : (mode === "precise" ? 0.2 : 0.5))
     };
+    /* 교차검수 앙상블("200% 모드") — 서로 다른 모델 2~3개의 답을 합성한다(중요·복잡 요청에만) */
+    if (opts.ensemble) body.ensemble = true;
 
     var started = Date.now();
     var urls = [C.api.url].concat(C.api.fallbackUrls || []);
@@ -121,6 +123,7 @@
           /* tier: 게이트웨이가 알려 주는 답의 등급 — strong(품질 모델) / lite(한도 소진 시 비상) */
           tier: r.body.tier || "",
           degraded: !!r.body.degraded,
+          ensemble: r.body.ensemble || null,
           ms: r.body.ms || (Date.now() - started),
           elapsed: Date.now() - started
         };
@@ -162,5 +165,15 @@
     return fetch(C.api.warm, { mode: "cors", cache: "no-store" }).catch(function () {});
   }
 
-  global.CPT_API = { run: run, chat: chat, warm: warm, system: SYS_BASE };
+  /* 이 요청을 '중요·복잡'으로 볼 것인가 — 앙상블(교차검수) 여부를 정한다.
+   * 짧은 잡담까지 3~4배 호출로 처리하면 무료 한도만 태운다. 길거나 판단이 걸린 요청만. */
+  var HARD = /(계획서|보고서|제안서|계약|약관|세금|세무|계산|견적|분석|검토|전략|매뉴얼|논문|기획|사업|투자|법률|번역|요약|비교|선정|평가|진단)/;
+  function isHard(text, atts) {
+    var s = String(text || "");
+    if (atts && atts.length) return true;                 /* 첨부를 읽고 판단하는 요청 */
+    if (s.length >= 240) return true;
+    return HARD.test(s) && s.length >= 60;
+  }
+
+  global.CPT_API = { run: run, chat: chat, warm: warm, system: SYS_BASE, isHard: isHard };
 })(window);
