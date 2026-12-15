@@ -400,7 +400,7 @@
     return toEnglishPrompt(text).then(function (en) {
       var prompt = en || (String(text || "").replace(/[^\w\s가-힣.,'-]/g, " ") + ", ultra detailed, professional lighting, high resolution");
       var t0 = Date.now();
-      /* 무료 엔진은 1분에 1장 정도라 503 이 올 수 있다 — 앱이 스스로 한 번은 더 시도한다 */
+      /* 무료 엔진은 45초에 1장이라 402/503 이 온다 — 서버가 알려 준 대기시간만큼 기다렸다가 한 번 더 시도한다 */
       function attempt(n) {
         return fetch(url, {
           method: "POST",
@@ -410,8 +410,16 @@
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (j) {
             if (!res.ok || !j || !j.ok || !j.b64) {
-              if (n < 1) return new Promise(function (r) { setTimeout(r, 12000); }).then(function () { return attempt(n + 1); });
-              var e = new Error("img"); e.code = "img"; throw e;
+              if (n < 1) {
+                var wait = Math.max(8, Math.min(50, Number(j && j.retry_after) || 20));
+                if (global.CPT_CORE && TTS.waitToast) { /* noop */ }
+                toast(t("wImgWait", { s: wait }), "info");
+                return new Promise(function (r) { setTimeout(r, wait * 1000); }).then(function () { return attempt(n + 1); });
+              }
+              var e = new Error("img");
+              e.code = (j && j.code) || "img";
+              e.retryAfter = Number(j && j.retry_after) || 45;
+              throw e;
             }
             var head = String(j.b64).slice(0, 8);
             var mime = head.charAt(0) === "/" ? "image/jpeg" : (head.slice(0, 4) === "UklGR" ? "image/webp" : "image/png");
