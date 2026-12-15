@@ -166,8 +166,8 @@
     var gate = $("introGate");
     if (!gate) return;
     buildAgeOptions();
-    paintGateClaim();
     if (I && I.apply) I.apply();
+    paintGateClaim();            // i18n 적용 뒤에 라벨을 확정한다
     gate.hidden = false;
     setTimeout(function () { gate.classList.add("open"); }, 30);
     var name = $("gateName");
