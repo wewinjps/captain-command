@@ -594,3 +594,10 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 .bt-login[hidden], #browserBody[hidden], .bt-blocked[hidden], #browserStopBtn[hidden] { display: none !important; }
 /* 앵커로 이동할 때 고정 상단바에 제목이 가리지 않게 */
 .section { scroll-margin-top: 76px; }
+textarea#browserGoal {
+  width: 100%; min-height: 116px; resize: vertical;
+  background: rgba(4, 8, 20, .55); color: var(--text);
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  padding: 14px; font-family: inherit; font-size: 15px; line-height: 1.7; outline: none;
+}
+textarea#browserGoal:focus { border-color: rgba(243, 192, 92, .65); box-shadow: 0 0 0 3px rgba(243, 192, 92, .14); }
