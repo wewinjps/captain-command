@@ -592,3 +592,5 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 
 /* hidden 속성이 display 규칙에 밀리지 않도록 */
 .bt-login[hidden], #browserBody[hidden], .bt-blocked[hidden], #browserStopBtn[hidden] { display: none !important; }
+/* 앵커로 이동할 때 고정 상단바에 제목이 가리지 않게 */
+.section { scroll-margin-top: 76px; }

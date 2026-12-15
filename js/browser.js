@@ -428,6 +428,12 @@
     });
     setupLogin();
     paintTrialRule();
+    // 언어를 바꾸면 JS로 그린 문구도 다시 그린다(HTML의 data-i18n 은 i18n 쪽에서 자동 처리)
+    document.addEventListener("cpt:lang", function () {
+      paintTrialRule();
+      var m = $("browserMeta");
+      if (m && state.last) renderResult(state.last);
+    });
     // 이 화면이 보이면 실행기를 미리 깨운다(무료 플랜은 잠들어 있으면 첫 요청이 느리다)
     var sec = $("browser");
     if (sec && "IntersectionObserver" in global) {
