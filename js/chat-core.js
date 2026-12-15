@@ -419,6 +419,8 @@
               var e = new Error("img");
               e.code = (j && j.code) || "img";
               e.retryAfter = Number(j && j.retry_after) || 45;
+              e.prompt = prompt;
+              e.size = size;
               throw e;
             }
             var head = String(j.b64).slice(0, 8);
@@ -435,6 +437,23 @@
         });
       }
       return attempt(0);
+    }).catch(function (err) {
+      /* 서버(공유 IP)가 45초 한도에 걸렸으면, 사용자 회선에서 직접 한 장 받아 본다(같은 FLUX). */
+      if (!err || (err.code !== "free_limit" && err.code !== "img")) throw err;
+      var p = err.prompt || String(text || "");
+      var sz = err.size || imageSize(text);
+      var direct = "https://image.pollinations.ai/prompt/" + encodeURIComponent(p.slice(0, 480)) +
+        "?width=" + sz.w + "&height=" + sz.h + "&nologo=true&model=flux&seed=" + Math.floor(Math.random() * 1000000);
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        var to = setTimeout(function () { reject(err); }, 75000);
+        im.onload = function () {
+          clearTimeout(to);
+          resolve({ dataUrl: direct, remote: true, prompt: p, english: true, engine: "FLUX", w: sz.w, h: sz.h, ms: Date.now() - t0 });
+        };
+        im.onerror = function () { clearTimeout(to); reject(err); };
+        im.src = direct;
+      });
     });
   }
 
@@ -761,6 +780,10 @@
         if (act === "open") {
           try { var w = global.open(); if (w) w.document.write('<img src="' + m.image.dataUrl + '" style="max-width:100%">'); } catch (e) {}
         } else if (act === "save") {
+          if (m.image.remote) {
+            try { var w = global.open(m.image.dataUrl, "_blank"); if (w) toast(t("wImgSaveHint"), "info"); } catch (e) {}
+            return;
+          }
           fetch(m.image.dataUrl).then(function (r) { return r.blob(); }).then(function (b) {
             downloadBlob(b, "captain-ai-" + stamp() + ".png");
             toast(t("toastSaved"), "ok");
