@@ -138,6 +138,16 @@
   /* 이 기기에서 무료 체험을 이미 받았으면 게이트의 무료 버튼을 그 사실에 맞게 바꾼다 */
   function paintGateClaim() {
     var d = CR && CR.get ? CR.get() : null;
+    /* 반값 이벤트가 꺼져 있으면 '50% 반값' 대신 '이용권 보기'로 바꾼다 */
+    var dealOn = !!(global.CPT_APP && global.CPT_APP.dealOn && global.CPT_APP.dealOn());
+    var pay = $("gatePay");
+    if (pay) {
+      var pl = pay.querySelector("span");
+      if (pl) pl.textContent = dealOn ? t("gatePay") : t("gatePayPlain");
+      pay.classList.toggle("plain", !dealOn);
+    }
+    var pnote = $("gatePayNote");
+    if (pnote) pnote.hidden = !dealOn;
     var used = !!(d && d.noTrial);
     var free = $("gateFree");
     if (free) {
@@ -317,6 +327,8 @@
     document.addEventListener("cpt:lang", function () { buildAgeOptions(); });
     boot();
   }
+
+  global.addEventListener("cpt:deal", function () { paintGateClaim(); });
 
   global.CPT_BOOT = {
     info: function () {

@@ -1303,6 +1303,7 @@
     /* 관리자 모드(js/admin.js)가 같은 화면에서 자가진단·크레딧·체험 상태를 다시 그릴 수 있게 노출 */
     window.CPT_APP = {
       health: selfHealthCheck,
+      dealOn: dealOn,
       paintHealth: paintHealth,
       paintCredits: paintCredits,
       paintTrial: paintTrial

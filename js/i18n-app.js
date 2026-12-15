@@ -1661,7 +1661,8 @@
   "updateBtn": "🔄 업데이트 받기",
   "updateCheck": "업데이트 확인",
   "updateChecking": "새 버전을 확인하는 중…",
-  "updateLatest": "이미 최신 버전입니다."
+  "updateLatest": "이미 최신 버전입니다.",
+  "gatePayPlain": "이용권 · 충전 보기"
  },
  "en": {
   "vipCode": "Referral code (optional)",
@@ -1681,7 +1682,8 @@
   "updateBtn": "🔄 Get the update",
   "updateCheck": "Check for updates",
   "updateChecking": "Checking for a new version…",
-  "updateLatest": "You are on the latest version."
+  "updateLatest": "You are on the latest version.",
+  "gatePayPlain": "See passes and refills"
  },
  "ja": {
   "vipCode": "紹介コード（任意）",
@@ -1701,7 +1703,8 @@
   "updateBtn": "🔄 アップデートを受け取る",
   "updateCheck": "更新を確認",
   "updateChecking": "新しいバージョンを確認中…",
-  "updateLatest": "すでに最新です。"
+  "updateLatest": "すでに最新です。",
+  "gatePayPlain": "利用券・チャージを見る"
  },
  "zh": {
   "vipCode": "推荐码（可选）",
@@ -1721,7 +1724,8 @@
   "updateBtn": "🔄 获取更新",
   "updateCheck": "检查更新",
   "updateChecking": "正在检查新版本…",
-  "updateLatest": "已是最新版本。"
+  "updateLatest": "已是最新版本。",
+  "gatePayPlain": "查看定期券与充值"
  },
  "es": {
   "vipCode": "Código de invitación (opcional)",
@@ -1741,7 +1745,8 @@
   "updateBtn": "🔄 Obtener actualización",
   "updateCheck": "Buscar actualizaciones",
   "updateChecking": "Buscando una nueva versión…",
-  "updateLatest": "Ya tienes la última versión."
+  "updateLatest": "Ya tienes la última versión.",
+  "gatePayPlain": "Ver pases y recargas"
  },
  "fr": {
   "vipCode": "Code de parrainage (facultatif)",
@@ -1761,7 +1766,8 @@
   "updateBtn": "🔄 Obtenir la mise à jour",
   "updateCheck": "Vérifier les mises à jour",
   "updateChecking": "Recherche d'une nouvelle version…",
-  "updateLatest": "Vous êtes à jour."
+  "updateLatest": "Vous êtes à jour.",
+  "gatePayPlain": "Voir les pass et recharges"
  },
  "de": {
   "vipCode": "Empfehlungscode (optional)",
@@ -1781,7 +1787,8 @@
   "updateBtn": "🔄 Update holen",
   "updateCheck": "Nach Updates suchen",
   "updateChecking": "Suche nach neuer Version…",
-  "updateLatest": "Du hast die neueste Version."
+  "updateLatest": "Du hast die neueste Version.",
+  "gatePayPlain": "Pässe und Auffüllen ansehen"
  }
 };
   Object.keys(VIP_PACK).forEach(function (lang) {
