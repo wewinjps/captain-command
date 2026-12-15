@@ -4,18 +4,23 @@
  *  · AI 호출(POST)과 외부 도메인은 절대 캐시하지 않는다(항상 네트워크).
  *  · 새 버전은 CACHE 이름을 올려서 배포한다.
  */
-var CACHE = "captain-ai-v18";
+var CACHE = "captain-ai-v22";
 var SHELL = [
   "./",
   "index.html",
+  "js/vip.js",
   "css/app.css",
   "js/config.js",
   "js/i18n.js",
+  "js/i18n-app.js",
   "js/credits.js",
   "js/markdown.js",
+  "js/jobs.js",
   "js/api.js",
   "js/browser.js",
   "js/app.js",
+  "js/studio.js",
+  "js/onboarding.js",
   "js/admin.js",
   "js/captain-live.js",
   "manifest.webmanifest",
@@ -92,4 +97,9 @@ self.addEventListener("fetch", function (e) {
       return hit || network;
     })
   );
+});
+
+/* 새 버전 즉시 적용 — 앱의 「🔄 업데이트 받기」 버튼이 보낸다 */
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "SKIP_WAITING") { self.skipWaiting(); }
 });

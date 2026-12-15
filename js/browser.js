@@ -16,7 +16,7 @@
   var C = global.CPT_CONFIG;
   var BASE = (C.browser && C.browser.base) || "https://captain-browser.onrender.com";
   var TOKEN = (C.browser && C.browser.token) || C.api.token;
-  var COST = (C.browser && C.browser.credits) || 2;
+  var COST = (C.credits && C.credits.browserRun) || 2;
   var TRIAL_PER_DAY = 3;
   var POLL_MS = 2500;
   var MAX_WAIT_MS = 240000;
@@ -267,9 +267,8 @@
   function paintTrialRule() {
     var el = $("browserRule");
     if (!el) return;
-    if (paid()) { el.textContent = t("browserRulePaid"); return; }
-    var rec = trialToday();
-    el.textContent = t("browserRuleTrial", { n: Math.max(0, TRIAL_PER_DAY - rec.n), c: COST });
+    /* 요금제(5일 체험·크레딧 팩·Starter·Pro)와 상관없이 브라우저 작업 조건은 같다. */
+    el.textContent = t("browserRuleTrial", { n: "", c: COST });
   }
 
   function stop() {
@@ -315,6 +314,16 @@
 
   function finish(task) {
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+    if (global.CPT_JOBS && state.jobId) {
+      var doneOk = !!(task && task.status === "done");
+      global.CPT_JOBS.update(state.jobId, {
+        status: doneOk ? "done" : "failed",
+        note: task ? String(task.status || "") : "unknown",
+        text: task && task.data ? JSON.stringify(task.data).slice(0, 4000) : "",
+        sec: task && task.elapsed_ms ? task.elapsed_ms / 1000 : 0
+      });
+      state.jobId = null;
+    }
     var btn = $("browserRunBtn");
     if (btn) { btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".run-label").textContent = t("run"); }
     var stopBtn = $("browserStopBtn");
@@ -348,17 +357,19 @@
     if (!goal) { toast(t("browserNeedGoal"), "warn"); goalEl.focus(); return; }
     if (!/^https?:\/\//i.test(url)) { url = "https://" + url; urlEl.value = url; }
 
-    if (global.CPT_CREDITS.locked()) { toast(t("browserLocked"), "warn"); return; }
-    if (!paid()) {
-      var rec = trialToday();
-      if (rec.n >= TRIAL_PER_DAY) { toast(t("browserTrialLimit", { n: TRIAL_PER_DAY }), "warn"); return; }
-    }
+    var studio = global.CPT_STUDIO && global.CPT_STUDIO.settings ? global.CPT_STUDIO.settings() : null;
+    if (studio && studio.browser === false) { toast(t("autoBrowserOff"), "warn"); return; }
+    if (!global.CPT_CREDITS.unlimited() && global.CPT_CREDITS.leftRuns() <= 0) { toast(t("toastNoCredits"), "warn"); return; }
     if (!global.CPT_CREDITS.spend(COST)) {
       toast(t("toastNoCredits"), "warn");
       var p = $("pricing"); if (p) p.scrollIntoView({ behavior: "smooth" });
       return;
     }
     paintCreditsUi();
+    if (global.CPT_JOBS) {
+      var bj = global.CPT_JOBS.add({ kind: "browser", status: "running", instruction: url + " · " + goal });
+      state.jobId = bj && bj.id;
+    }
 
     var login = null;
     var luser = $("browserLoginUser"), lpass = $("browserLoginPass");
@@ -385,7 +396,7 @@
         if (r.status !== 200 || !r.body.ok) {
           finish();
           var why = (r.body && r.body.error) || ("HTTP " + r.status);
-          if (why === "device_day") toast(t("browserTrialLimit", { n: TRIAL_PER_DAY }), "warn");
+          if (why === "device_day") toast(t("browserTrialLimit"), "warn");
           else if (why === "ip_hour" || why === "ip_day") toast(t("browserRateLimit"), "warn");
           else toast(t("browserQueueFail") + " — " + why, "warn");
           global.CPT_CREDITS.refund(COST, "browser queue failed");

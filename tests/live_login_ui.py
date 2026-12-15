@@ -21,7 +21,7 @@ with sync_playwright() as p:
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
 
-    page.goto(LIVE, wait_until="load")
+    page.goto(LIVE + "?noboot=1&nogate=1", wait_until="load")
     page.wait_for_timeout(1200)
     page.select_option("#langSelect", "ko")
     page.wait_for_timeout(300)

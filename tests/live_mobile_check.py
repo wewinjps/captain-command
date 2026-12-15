@@ -11,7 +11,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 430, "height": 932}, locale="ko-KR", service_workers="block")
     page = ctx.new_page()
-    page.goto(LIVE, wait_until="load")
+    page.goto(LIVE + "?noboot=1&nogate=1", wait_until="load")
     page.wait_for_timeout(1200)
     page.select_option("#langSelect", "ko")
     page.wait_for_timeout(300)

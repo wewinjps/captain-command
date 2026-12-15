@@ -7,11 +7,14 @@
 
   var state = {
     mode: "fast",
+    term: "month",      // 가격표 결제 주기 — month(30일) | year(1년)
     running: false,
     controller: null,
     lockShown: false,
     current: null,      // {instruction, mode, text, model, at}
-    history: []
+    history: [],
+    dealRemote: null    // donjul-api /api/captain/deal 결과 (null = 아직 모름)
+
   };
 
   /* ── 저장소 ───────────────────────────────────────────── */
@@ -43,13 +46,49 @@
 
   function paintCredits() {
     var adm = adminOn();
-    var n = adm ? 0 : CR.balance();
+    var vip = !!(CR.isVip && CR.isVip());
+    document.body.classList.toggle("vip-mode", vip);
+    var vbadge = $("vipBadge");
+    if (vbadge) vbadge.hidden = !vip;
+    if (vip) {
+      var pillBox0 = $("creditPill");
+      if (pillBox0) pillBox0.hidden = true;
+      var gauge0 = $("creditGauge");
+      if (gauge0) gauge0.hidden = true;
+      var split0 = $("creditSplit");
+      if (split0) split0.textContent = t("vipBadge");
+      var mod0 = $("creditBalance");
+      if (mod0) mod0.textContent = t("vipBadge");
+      var chat0 = $("chatRefill");
+      if (chat0) chat0.hidden = true;
+      return;
+    }
+    var pillBoxX = $("creditPill");
+    if (pillBoxX) pillBoxX.hidden = false;
+    var inf = adm || CR.unlimited();
+    var pct = adm ? 100 : CR.percentLeft();
     var pill = $("creditCount");
-    if (pill) pill.textContent = adm ? "∞" : String(n);
+    if (pill) pill.textContent = inf ? "∞" : pct + "%";
     var pillBox = $("creditPill");
-    if (pillBox) pillBox.classList.toggle("low", !adm && n <= 0);
+    if (pillBox) {
+      pillBox.classList.toggle("low", !adm && !inf && pct <= 0);
+      pillBox.setAttribute("title", inf
+        ? (CR.passActive() ? t("badgePass", { d: CR.passDaysLeft() }) : t("badgeTrial", { d: Math.max(0, CR.trialDaysLeft() - 1) }))
+        : t("gaugeTitle", { p: pct, n: CR.leftRuns() }));
+    }
     var modal = $("creditBalance");
-    if (modal) modal.textContent = adm ? "관리자 모드 · 크레딧 무제한 (∞)" : t("creditsLeft", { n: n });
+    if (modal) {
+      modal.textContent = adm ? "관리자 모드 · 무제한 (∞)"
+        : CR.unlimited()
+          ? (CR.passActive() ? t("balPass", { d: CR.passDaysLeft() }) : t("balTrial", { d: Math.max(0, CR.trialDaysLeft() - 1) }))
+          : t("balGauge", { p: pct, n: CR.leftRuns(), d: CR.dailyRuns });
+    }
+    var split = $("creditSplit");
+    if (split) {
+      if (adm) split.textContent = "";
+      else if (CR.unlimited()) split.textContent = t("gaugeUnlimited");
+      else split.textContent = t("gaugeReset", { d: CR.dailyRuns }) + (CR.bonusRuns() ? " · " + t("gaugeBonus", { n: CR.bonusRuns() }) : "");
+    }
     var log = $("creditLog");
     if (log) {
       var d = CR.get();
@@ -57,9 +96,78 @@
         var sign = e.amount > 0 ? "+" : "";
         var when = new Date(e.at);
         var hh = ("0" + when.getHours()).slice(-2), mm = ("0" + when.getMinutes()).slice(-2);
-        return '<li><span>' + hh + ":" + mm + " " + MD.esc(e.note || e.kind) + '</span><b class="' + (e.amount > 0 ? "plus" : "minus") + '">' + sign + e.amount + "</b></li>";
+        return '<li><span>' + hh + ":" + mm + " " + MD.esc(e.note || e.kind) + '</span><b class="' + (e.amount > 0 ? "plus" : "minus") + '">' + (e.amount ? sign + e.amount : "") + "</b></li>";
       }).join("");
     }
+    paintRefill();
+    var gauge = $("creditGauge");
+    if (gauge) {
+      gauge.hidden = inf;
+      var fill = gauge.querySelector("i");
+      if (fill) fill.style.width = pct + "%";
+    }
+  }
+
+  /* 충전 팩 바로가기 — 잠금 패널 · 크레딧 모달 · 채팅 입력창 아래 세 곳을 같은 상태로 그린다 */
+  function refillUrl(id) {
+    var item = (C.catalog.packs || []).filter(function (p) { return p.id === id; })[0];
+    if (!item) return "";
+    var list = resolveCheckouts(id);
+    var url = list.length ? list[0].url : "";
+    if (url && dealEligible()) url = dealUrl(url);
+    return url;
+  }
+
+  function priceOf(id) {
+    var item = (C.catalog.packs || []).filter(function (p) { return p.id === id; })[0];
+    if (!item) return "";
+    var cur = currencyFor(I.lang);
+    var text = (item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd);
+    if (dealEligible() && dealApplies(item)) {
+      var d = dealPriceText(item);
+      if (d) return d;
+    }
+    return money(text);
+  }
+
+  function paintRefill() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-refill]"), function (btn) {
+      var id = btn.getAttribute("data-refill");
+      btn.textContent = id === "half"
+        ? t("refillHalfBtn", { p: priceOf("half") })
+        : t("refillFullBtn", { p: priceOf("full") });
+      btn.setAttribute("data-url", refillUrl(id));
+    });
+    var n = CR.ticketCount();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ticket]"), function (btn) {
+      btn.hidden = n <= 0;
+      btn.textContent = t("useTicketBtn", { n: n });
+    });
+    var held = $("ticketsHeld");
+    if (held) {
+      held.hidden = n <= 0;
+      held.textContent = n > 0 ? t("ticketsHeld", { n: n }) : "";
+    }
+    var chatRow = $("chatRefill");
+    if (chatRow) chatRow.hidden = !(CR.unlimited() === false && CR.percentLeft() <= 0 && !adminOn());
+  }
+
+  function bindRefill() {
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-refill],[data-ticket]") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-ticket")) {
+        var used = CR.useTicket();
+        if (used) { toast(t("ticketUsed", { n: used }), "ok"); paintTrial(); paintCredits(); paintRefill(); }
+        else toast(t("toastNoCredits"), "warn");
+        return;
+      }
+      var url = b.getAttribute("data-url") || "";
+      if (url) { window.open(url, "_blank", "noopener"); return; }
+      toast(t("pricingOpening"), "info");
+      var pricing = $("pricing");
+      if (pricing) pricing.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   /* ── 템플릿 ───────────────────────────────────────────── */
@@ -141,11 +249,57 @@
     try { return !!CR.get().paid; } catch (e) { return false; }
   }
 
+  /* 반값 이벤트가 켜져 있는가 — 서버 설정 > 기기 저장값 > config 기본값(false) */
+  function dealOn() {
+    if (state.dealRemote !== null) return !!state.dealRemote;
+    try {
+      var v = localStorage.getItem("cpt.deal.on");
+      if (v === "1") return true;
+      if (v === "0") return false;
+    } catch (e) {}
+    return !!(C.firstDeal && C.firstDeal.enabled);
+  }
+
   function dealEligible() {
     var D = C.firstDeal;
-    if (!D || !D.enabled || !D.code) return false;
-    if (adminOn()) return false;   // 대표님(관리자) 화면에는 이벤트를 띄우지 않는다
+    if (!D || !D.code) return false;
+    if (!dealOn()) return false;
     return !dealUsed();
+  }
+
+  /* 서버에 지금 켜져 있는지 물어본다(공개 조회). 실패하면 기기 값/config 로 둔다. */
+  function fetchDeal() {
+    var base = (C.live && C.live.base) || "";
+    if (!base) return;
+    fetch(base + "/api/captain/deal", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.ok || typeof j.enabled !== "boolean") return;
+        /* 관리자 화면에서 방금 바꾼 값이 있으면 그쪽을 우선한다 */
+        if (state.dealLocal) return;
+        state.dealRemote = j.enabled;
+        paintPricing();
+      })
+      .catch(function () {});
+  }
+
+  /* 관리자 1클릭 스위치 ?adm=1 — 켜면 반값 배지·WELCOME50 링크가 즉시 살아난다 */
+  function toggleDeal() {
+    var next = !dealOn();
+    state.dealRemote = next;
+    state.dealLocal = true;
+    try { localStorage.setItem("cpt.deal.on", next ? "1" : "0"); } catch (e) {}
+    paintPricing();
+    var adm = window.CPT_ADMIN;
+    if (adm && adm.authed && adm.authed() && adm.api) {
+      adm.api(next ? "/deal" : "/deal", { method: "POST", body: { enabled: next } })
+        .then(function (j) {
+          if (j && j.ok) toast(t("dealAdminSaved", { s: next ? t("dealAdminOn") : t("dealAdminOff") }), "ok");
+          else toast("서버 저장 실패 — 이 기기에만 적용됩니다", "warn");
+        });
+    } else {
+      toast(t("dealAdminSaved", { s: next ? t("dealAdminOn") : t("dealAdminOff") }), "info");
+    }
   }
 
   function markDealUsed() {
@@ -158,6 +312,13 @@
     if (!text) return text;
     if ((lang || I.lang) === "ko" && String(text).charAt(0) === "₩") return String(text).slice(1) + "원";
     return text;
+  }
+
+  /* 이 상품이 이벤트 대상인가 — config.firstDeal.applyTo 에 든 상품만 */
+  function dealApplies(item) {
+    var list = (C.firstDeal && C.firstDeal.applyTo) || [];
+    if (!list.length) return true;
+    return list.indexOf(item.id) >= 0;
   }
 
   function dealPriceText(item) {
@@ -179,6 +340,17 @@
 
   /* 가격표·결제 모달의 이벤트 배너를 상태에 맞춰 켜고 끈다 */
   function paintDeal() {
+    var box = $("dealAdmin");
+    if (box) {
+      box.hidden = !adminOn();
+      var btn = $("dealAdminBtn");
+      if (btn) {
+        var live = dealOn();
+        btn.textContent = live ? t("dealAdminOn") : t("dealAdminOff");
+        btn.className = "btn btn-sm " + (live ? "btn-primary" : "btn-ghost");
+        btn.setAttribute("aria-pressed", live ? "true" : "false");
+      }
+    }
     var on = dealEligible();
     var code = (C.firstDeal || {}).code || "";
     var ids = ["dealBanner", "creditDeal", "lockDeal"];
@@ -193,35 +365,62 @@
     });
   }
 
-  function priceCard(item, monthly) {
+  function planTitle(item) {
+    var key = item.labelKey || (item.term === "year" ? "planYearTitle" : (item.term === "month" ? "planMonthTitle" : "pricingCreditsUnit"));
+    return t(key, { n: num(item.credits) });
+  }
+
+  /* 1,000 단위 구분 — 크레딧 수량을 읽기 쉽게 */
+  function num(n) {
+    try { return Number(n || 0).toLocaleString(I.lang === "ko" ? "ko-KR" : I.lang); } catch (e) { return String(n); }
+  }
+
+  function priceCard(item, term) {
     var cur = currencyFor(I.lang);
     var price = money((item.price && (item.price[cur] || item.price.USD)) || ("$" + item.usd));
-    var deal = dealEligible() ? dealPriceText(item) : "";
+    var deal = (dealEligible() && dealApplies(item)) ? dealPriceText(item) : "";
     var list = resolveCheckouts(item.id);
     var main = list[0];
     var label = main ? t("payVia", { p: main.provider }) : t("pricingBuy");
     var others = list.slice(1).map(function (o) {
       return '<a class="pay-alt" href="' + MD.esc(deal ? dealUrl(o.url) : o.url) + '" target="_blank" rel="noopener">' + MD.esc(o.provider) + "</a>";
     }).join("");
-    var cls = "price-card" + (item.popular ? " popular" : "") + (item.pro ? " pro" : "") + (deal ? " has-deal" : "");
+    var cls = "price-card" + (item.popular ? " popular" : "") + (item.pro ? " pro" : "") + (deal ? " has-deal" : "") +
+      (term === "year" ? " yearly" : "");
+    var per = term === "year" ? t("pricingPerYear") : (term === "month" ? t("pricingPerMonth") : "");
     return '<article class="' + cls + '">' +
       (deal ? '<span class="deal-badge">' + MD.esc(t("dealBadge")) + "</span>" : "") +
       (item.popular ? '<span class="badge">' + t("pricingPopular") + "</span>" : "") +
-      '<h4>' + (monthly ? t("planMonthly", { n: item.credits }) : item.credits + " " + t("pricingCreditsUnit")) + "</h4>" +
-      (item.pro ? '<p class="pro-note">' + MD.esc(t("proNote")) + "</p>" : "") +
+      '<h4>' + planTitle(item) + "</h4>" +
+      (term === "year" ? '<p class="year-note">' + MD.esc(t("yearNote", { n: num(item.credits) })) + "</p>" : "") +
+      (item.noteKey ? '<p class="pack-note">' + MD.esc(t(item.noteKey)) + "</p>" : "") +
       '<p class="price">' +
         (deal ? '<s class="deal-was">' + MD.esc(price) + "</s>" : "") +
-        '<b' + (deal ? ' class="deal-now"' : "") + ">" + MD.esc(deal || price) + "</b><span>" + (monthly ? t("pricingPerMonth") : "") + "</span></p>" +
+        '<b' + (deal ? ' class="deal-now"' : "") + ">" + MD.esc(deal || price) + "</b><span>" + per + "</span></p>" +
       (deal ? '<p class="deal-note">' + MD.esc(t("dealNote", { c: (C.firstDeal || {}).code })) + "</p>" : "") +
       '<button class="btn btn-buy" type="button" data-buy="' + item.id + '" data-url="' + MD.esc(main ? (deal ? dealUrl(main.url) : main.url) : "") + '">' + MD.esc(label) + "</button>" +
       (others ? '<div class="pay-alts"><span>' + MD.esc(t("payOther")) + "</span>" + others + "</div>" : "") +
       "</article>";
   }
 
+  function paintTermSwitch() {
+    Array.prototype.forEach.call(document.querySelectorAll(".term-btn"), function (b) {
+      var on = b.getAttribute("data-term") === state.term;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var note = $("termNote");
+    if (note) note.hidden = state.term !== "year";
+  }
+
   function paintPricing() {
     var packs = $("packsGrid"), plans = $("plansGrid");
-    if (packs) packs.innerHTML = C.catalog.packs.map(function (p) { return priceCard(p, false); }).join("");
-    if (plans) plans.innerHTML = C.catalog.plans.map(function (p) { return priceCard(p, true); }).join("");
+    if (packs) packs.innerHTML = C.catalog.packs.map(function (p) { return priceCard(p, null); }).join("");
+    if (plans) {
+      var list = state.term === "year" ? (C.catalog.planYears || []) : C.catalog.plans;
+      plans.innerHTML = list.map(function (p) { return priceCard(p, state.term); }).join("");
+    }
+    paintTermSwitch();
     paintDeal();
     Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
       btn.addEventListener("click", function () {
@@ -232,6 +431,23 @@
         if (u) { u.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { u.focus(); }, 420); }
       });
     });
+  }
+
+  /* 가결제 주기 전환(30일 ↔ 1년) — 고른 주기는 이 기기에 기억한다 */
+  function bindTerm() {
+    Array.prototype.forEach.call(document.querySelectorAll(".term-btn"), function (b) {
+      b.addEventListener("click", function () {
+        var term = b.getAttribute("data-term") === "year" ? "year" : "month";
+        if (term === state.term) return;
+        state.term = term;
+        try { localStorage.setItem("cpt.term.v1", term); } catch (e) {}
+        paintPricing();
+      });
+    });
+    try {
+      var saved = localStorage.getItem("cpt.term.v1");
+      if (saved === "year" && state.term !== "year") { state.term = "year"; paintPricing(); }
+    } catch (e) {}
   }
 
   /* ── 화면 전환(모바일에서 결과로 스크롤) ───────────────── */
@@ -290,23 +506,45 @@
     });
   }
 
-  /* ── 무료 체험 5일 · 잠금/복구 ────────────────────────── */
+  /* ── 무료 5일 · 이용권 · 일일 게이지 ─────────────────── */
   function trialState() {
-    if (CR.locked()) return "locked";
+    if (adminOn()) return "admin";
+    if (CR.passActive()) return "pass";
     if (CR.trialActive()) return "trial";
-    return "paid";
+    if (CR.leftRuns() > 0) return "daily";
+    return "empty";            // 오늘 사용량을 다 씀 → 충전/이용권 안내
   }
 
   function paintTrial() {
+    var vipNow = !!(CR.isVip && CR.isVip());
+    var v = $("vipBadge");
+    if (v) v.hidden = !vipNow;
+    document.body.classList.toggle("vip-mode", vipNow);
+    if (vipNow) {
+      var vb = $("trialBadge");
+      if (vb) vb.hidden = true;
+      var vrule = $("creditRule");
+      if (vrule) vrule.textContent = t("vipRule");
+      var vpanel = $("lockPanel");
+      if (vpanel) vpanel.hidden = true;
+      var vmodal = $("lockModal");
+      if (vmodal && !vmodal.hidden) { vmodal.hidden = true; vmodal.classList.remove("open"); }
+      var vta = $("instruction"), vrun = $("runBtn");
+      if (vta) vta.disabled = false;
+      if (vrun) vrun.disabled = !!state.running;
+      document.body.classList.remove("is-locked");
+      paintPlanBadge();
+      paintRefill();
+      return;
+    }
     var badge = $("trialBadge");
     var st = trialState();
     var plan = loadPlan();
 
-    /* 관리자 모드: 5일 체험 제한·잠금을 모두 끄고 실행을 연다(배지는 상단 👑 관리자 모드가 대신한다) */
-    if (adminOn()) {
+    if (st === "admin") {
       if (badge) badge.hidden = true;
       var aRule = $("creditRule");
-      if (aRule) aRule.textContent = "관리자 모드 — 체험 제한 없음 · 크레딧 무제한(∞)";
+      if (aRule) aRule.textContent = "관리자 모드 — 제한 없음 · 무제한(∞)";
       var aPanel = $("lockPanel");
       if (aPanel) aPanel.hidden = true;
       if (state.lockShown) {
@@ -323,48 +561,51 @@
     }
 
     if (badge) {
-      if (st === "paid") {
-        badge.hidden = false;
-        badge.textContent = t("trialBadgePaid", { p: (plan && plan.plan ? String(plan.plan).toUpperCase() : "+") });
+      badge.hidden = false;
+      if (st === "pass") {
+        badge.textContent = t("badgePass", { d: CR.passDaysLeft() });
         badge.className = "trial-chip paid";
       } else if (st === "trial") {
-        var d = CR.trialDaysLeft();
-        badge.hidden = false;
-        badge.textContent = d > 1 ? t("trialBadge", { d: d - 1 }) : t("trialBadgeToday");
+        var d = Math.max(0, CR.trialDaysLeft() - 1);
+        badge.textContent = d > 0 ? t("badgeTrial", { d: d }) : t("badgeTrialToday");
         badge.className = "trial-chip";
+      } else if (st === "daily") {
+        badge.textContent = t("badgeGauge", { p: CR.percentLeft() });
+        badge.className = "trial-chip" + (CR.percentLeft() <= 20 ? " low" : "");
       } else {
-        badge.hidden = false;
-        badge.textContent = t("lockBanner");
+        badge.textContent = t("badgeEmpty");
         badge.className = "trial-chip locked";
       }
     }
 
     var rule = $("creditRule");
     if (rule) {
-      rule.textContent = st === "trial"
-        ? t("creditsRuleFull", { d: Math.max(0, CR.trialDaysLeft() - 1) })
-        : (st === "paid" ? t("creditsRule") : t("lockBanner"));
+      rule.textContent = st === "trial" ? t("ruleTrial", { d: Math.max(0, CR.trialDaysLeft() - 1) })
+        : st === "pass" ? t("rulePass", { d: CR.passDaysLeft() })
+        : st === "daily" ? t("ruleDaily", { p: CR.percentLeft(), n: CR.leftRuns(), d: CR.dailyRuns })
+        : t("ruleEmpty");
     }
 
     var panel = $("lockPanel");
-    if (panel) panel.hidden = st !== "locked";
+    if (panel) panel.hidden = st !== "empty";
 
-    var locked = st === "locked";
+    var empty = st === "empty";
     var ta = $("instruction"), runBtn = $("runBtn");
-    if (ta) ta.disabled = locked;
-    if (runBtn) runBtn.disabled = locked || state.running;
-    document.body.classList.toggle("is-locked", locked);
+    if (ta) ta.disabled = false;
+    if (runBtn) runBtn.disabled = empty || state.running;
+    document.body.classList.toggle("is-locked", empty);
 
-    if (locked && !state.lockShown) {
+    if (empty && !state.lockShown) {
       state.lockShown = true;
       var m = $("lockModal");
       if (m) { m.hidden = false; m.classList.add("open"); }
     }
     paintPlanBadge();
+    paintRefill();
   }
 
   function maybeUnlockResume() {
-    if (CR.locked()) return;
+    if (CR.leftRuns() <= 0 && !CR.unlimited()) return;
     if (state.lockShown) {
       state.lockShown = false;
       var m = $("lockModal");
@@ -372,6 +613,7 @@
       toast(t("resumed"), "ok");
     }
     paintTrial();
+    paintCredits();
   }
 
   /* ── 실행 빈도 제한(자체 방어) ───────────────────────── */
@@ -391,6 +633,7 @@
   function selfHealthCheck() {
     var checks = [];
     function add(name, ok, detail) { checks.push({ name: name, ok: !!ok, detail: detail || "" }); }
+    function global_jobs() { return window.CPT_JOBS; }
 
     add("dom.shell", !!(document.getElementById("instruction") && document.getElementById("runBtn") && document.getElementById("resultBody")));
     add("i18n.languages", I.LANGS.length === 7, I.LANGS.join(","));
@@ -422,12 +665,31 @@
     var t = CR.trial();
     add("trial.window", t && (t.expiresAt - t.startedAt) === CR.trialHours * 3600000, new Date(t.expiresAt).toISOString());
     add("credits.balance", CR.balance() >= 0, String(CR.balance()));
-    add("state.locked", true, CR.locked() ? "locked" : (CR.trialActive() ? "trial" : "paid"));
+    add("state.gauge", true, CR.unlimited() ? (CR.passActive() ? "pass" : "trial") : (CR.leftRuns() + "/" + CR.dailyRuns));
 
     var xss = MD.render('<img src=x onerror=alert(1)> **b** `c`');
     add("security.escape", xss.indexOf("<img") === -1 && xss.indexOf("&lt;img") >= 0);
     add("security.csp", !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'));
     add("security.history-escape", true, "history labels rendered through MD.esc");
+
+    /* 상용화 앱 화면(① 부팅 ② 가입 ③ 채팅 ④ 자동화 ⑤ 관제) */
+    add("app.boot", !!document.getElementById("boot"), "boot screen");
+    add("app.tabs", document.querySelectorAll(".app-tab").length === 3,
+      document.querySelectorAll(".app-tab").length + " tabs");
+    add("app.chat", !!(document.getElementById("chatLog") && document.getElementById("chatForm") && document.getElementById("chatInput")));
+    add("app.attach", !!(document.getElementById("fileImage") && document.getElementById("fileDoc") && document.getElementById("fileVideo")),
+      "photo · file · video");
+    add("app.auto", !!(document.getElementById("autoMode") && document.getElementById("autoOut") && document.getElementById("autoPresets")));
+    add("app.ops", !!(document.getElementById("opsList") && document.getElementById("cntToday") && document.getElementById("cntAll")));
+    add("app.jobs", !!(global_jobs() && typeof global_jobs().counts === "function"));
+    var missApp = [];
+    ["bootLoading", "introHeadline", "gateFree", "gateSubmit", "chatPlaceholder", "chatHint",
+      "autoTitle", "opsTitle", "opsToday", "opsAll"].forEach(function (k) {
+      I.LANGS.forEach(function (l) {
+        if (!(I.dict[l] && I.dict[l][k])) missApp.push(l + ":" + k);
+      });
+    });
+    add("app.i18n", missApp.length === 0, missApp.slice(0, 5).join(","));
 
     add("sw.supported", "serviceWorker" in navigator);
     var failed = checks.filter(function (c) { return !c.ok; });
@@ -455,7 +717,7 @@
     state.running = on;
     var btn = $("runBtn");
     if (!btn) return;
-    btn.disabled = on || CR.locked();
+    btn.disabled = on || (!CR.unlimited() && CR.leftRuns() <= 0);
     btn.classList.toggle("busy", on);
     btn.querySelector(".run-label").textContent = on ? t("running") : t("run");
   }
@@ -469,7 +731,7 @@
 
   function run() {
     if (state.running) return;
-    if (CR.locked()) {
+    if (!CR.unlimited() && CR.leftRuns() <= 0) {
       paintTrial();
       var lm = $("lockModal");
       if (lm) { lm.hidden = false; lm.classList.add("open"); }
@@ -490,6 +752,11 @@
     setRunning(true);
     var t0 = Date.now();
     state.controller = new AbortController();
+    var jobId = null;
+    if (window.CPT_JOBS) {
+      var job = window.CPT_JOBS.add({ kind: "work", status: "running", instruction: text });
+      jobId = job && job.id;
+    }
 
     API.run({ instruction: text, mode: state.mode, signal: state.controller.signal })
       .then(function (r) {
@@ -507,10 +774,16 @@
         saveHistory();
         paintHistory();
         paintResult();
+        if (window.CPT_JOBS && jobId) {
+          window.CPT_JOBS.update(jobId, { status: "done", text: r.text, model: r.model || "", sec: item.sec });
+        }
         $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
       })
       .catch(function (e) {
         var code = (e && e.code) || "net";
+        if (window.CPT_JOBS && jobId) {
+          window.CPT_JOBS.update(jobId, { status: code === "abort" ? "stopped" : "failed", note: code });
+        }
         if (code === "abort") { CR.refund(C.credits.perRun, "stopped"); toast(t("stop"), "info"); return; }
         CR.refund(C.credits.perRun, "failed:" + code);
         toast(t("failedTitle") + " — " + errMessage(code) + " " + t("refunded"), "warn");
@@ -620,7 +893,7 @@
       .finally(function () { btn.disabled = false; });
 
     function grant(n, note) {
-      CR.add(n, note || "unlock");
+      if (n > 0) CR.addRuns(n, note || "unlock");
       paintCredits();
       /* 유료 활성키를 한 번이라도 썼다 → 첫 가입 반값은 종료(1회성) */
       markDealUsed();
@@ -636,19 +909,19 @@
       try { if (rawCode) localStorage.setItem("cpt.license.v1", rawCode); } catch (e) {}
       if (hit.plan) {
         var G = C.payment.providers.gumroad || {};
+        var days = hit.days || G.planDays || 30;
         savePlan({
-          plan: hit.plan,
-          credits: hit.credits,
-          key: rawCode,
-          productId: hit.productId,
-          cancelled: !!hit.cancelled,
-          nextAt: Date.now() + (G.planDays || 30) * 86400000
+          plan: hit.plan, credits: hit.credits || 0, days: days, key: rawCode,
+          productId: hit.productId, cancelled: !!hit.cancelled,
+          nextAt: Date.now() + days * 86400000
         });
-        grant(hit.credits, "plan:" + hit.plan);
-        msg.textContent = t("unlockPlanOk", { n: hit.plan, c: hit.credits });
+        CR.startPass(days, hit.plan, "plan:" + hit.plan);
+        syncPassPlan();
+        msg.textContent = t("unlockPlanOk", { n: days });
       } else {
-        grant(hit.credits, "pack");
-        msg.textContent = t("unlockOk", { n: hit.credits });
+        var runs = hit.runs || hit.credits || 0;
+        grant(runs, "pack");
+        msg.textContent = t("unlockOk", { n: runs });
       }
       paintPlanBadge();
     }
@@ -670,12 +943,16 @@
           if (!n) throw new Error("bad");
           /* 구독 상품 키(p = pro/starter)는 브라우저 작업 실행기가 '유료'로 판단하도록
              플랜을 이 기기에 기록한다 — 서버는 보낸 활성키 해시를 공개 원장과 대조한다. */
-          if (hit.p === "pro" || hit.p === "starter") {
+          if (hit.p === "pro" || hit.p === "starter" || hit.p === "pass") {
             savePlan({
-              plan: hit.p, credits: n, key: rawCode, productId: "",
-              cancelled: false, nextAt: Date.now() + 3650 * 86400000
+              plan: "pass", credits: 0, days: 30, key: rawCode, productId: "",
+              cancelled: false, nextAt: Date.now() + 30 * 86400000
             });
+            CR.startPass(30, "pass", "ledger:pass");
+            syncPassPlan();
+            msg.textContent = t("unlockPlanOk", { n: 30 });
             paintPlanBadge();
+            return null;
           }
           grant(n, "ledger:" + (hit.p || "pack"));
           msg.textContent = t("unlockOk", { n: n });
@@ -723,6 +1000,7 @@
           return {
             credits: info.credits || 0,
             plan: info.plan || null,
+            days: info.days || 0,
             productId: pid,
             cancelled: !!(pur.subscription_cancelled_at || pur.subscription_ended_at || pur.subscription_failed_at)
           };
@@ -739,6 +1017,15 @@
     try { localStorage.setItem(C.storage.plan, JSON.stringify(p)); } catch (e) {}
   }
 
+  /* 이용권 기간을 원장과 화면 배지에 맞춘다 */
+  function syncPassPlan() {
+    var p = loadPlan();
+    if (!p) return;
+    p.nextAt = (CR.get().pass && CR.get().pass.until) || p.nextAt;
+    savePlan(p);
+    paintPlanBadge();
+  }
+
   function paintPlanBadge() {
     var el = $("planBadge");
     if (!el) return;
@@ -749,7 +1036,10 @@
     var label = p.cancelled
       ? t("planCancelled")
       : t("planBadge", { d: d ? (d.getMonth() + 1) + "/" + d.getDate() : "—" });
-    el.textContent = String(p.plan).toUpperCase() + " · " + label;
+    var pname = (p.plan === "pass") ? t("planBadgePass")
+      : (p.plan === "pro" || p.plan === "starter") ? t("planBadgePass")
+      : String(p.plan).toUpperCase();
+    el.textContent = pname + " · " + label;
   }
 
   function checkPlan() {
@@ -760,8 +1050,9 @@
     verifyGumroadKey(p.key, false).then(function (hit) {
       if (!hit) return;
       if (hit.cancelled) { p.cancelled = true; savePlan(p); paintPlanBadge(); return; }
-      CR.add(p.credits, "plan:" + p.plan);
-      p.nextAt = Date.now() + (((C.payment.providers.gumroad || {}).planDays) || 30) * 86400000;
+      var days = p.days || ((C.payment.providers.gumroad || {}).planDays) || 30;
+      CR.startPass(days, p.plan, "plan renewal");
+      p.nextAt = Date.now() + days * 86400000;
       savePlan(p);
       paintCredits();
       paintPlanBadge();
@@ -855,6 +1146,67 @@
     });
   }
 
+  /* ── PWA 새 버전 — 홈 화면 아이콘을 지우지 않고 한 번에 갱신 ──────────
+   *  · 새 서비스 워커가 대기(waiting)하면 「🔄 업데이트 받기」 버튼이 뜬다.
+   *  · 버튼 → SKIP_WAITING → controllerchange → 새로고침(설정·기록은 그대로).
+   *  · 「업데이트 확인」은 registration.update() 로 즉시 서버를 확인한다.
+   */
+  function setupSW() {
+    if (!("serviceWorker" in navigator)) return;
+    var bar = $("updateBar"), txt = $("updateTxt"), nowBtn = $("updateNow"), checkBtn = $("updateCheck");
+    var wantReload = false;
+    var reg = null;
+
+    function show(msg) {
+      if (!bar) return;
+      if (txt && msg) txt.textContent = msg;
+      bar.hidden = false;
+    }
+    function hide() { if (bar) bar.hidden = true; }
+
+    function track(r) {
+      reg = r;
+      if (r.waiting && navigator.serviceWorker.controller) show(t("updateReady"));
+      r.addEventListener("updatefound", function () {
+        var nw = r.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", function () {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) show(t("updateReady"));
+        });
+      });
+    }
+
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(track).catch(function () {});
+    });
+
+    if (nowBtn) nowBtn.addEventListener("click", function () {
+      var w = (reg && reg.waiting) || (navigator.serviceWorker && navigator.serviceWorker.controller ? reg && reg.waiting : null);
+      if (w) {
+        wantReload = true;
+        w.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(function () { if (wantReload) location.reload(); }, 1600);
+      } else {
+        location.reload();
+      }
+    });
+
+    if (checkBtn) checkBtn.addEventListener("click", function () {
+      if (!reg) { toast(t("updateLatest"), "info"); return; }
+      show(t("updateChecking"));
+      reg.update().then(function () {
+        setTimeout(function () {
+          if (reg.waiting) show(t("updateReady"));
+          else { hide(); toast(t("updateLatest"), "ok"); }
+        }, 1200);
+      }).catch(function () { hide(); toast(t("updateLatest"), "info"); });
+    });
+
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (wantReload) { wantReload = false; location.reload(); }
+    });
+  }
+
   /* ── 초기화 ───────────────────────────────────────────── */
   function init() {
     loadHistory();
@@ -933,6 +1285,7 @@
 
     paintTemplates();
     paintPricing();
+    bindTerm();
     paintHistory();
     paintResult();
     paintCredits();
@@ -941,12 +1294,8 @@
     API.warm();
     setInterval(function () { API.warm(); }, 240000);
 
-    /* 서비스 워커 — 오프라인에서도 화면은 열린다 */
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
-      });
-    }
+    /* 서비스 워커 — 오프라인에서도 화면은 열리고, 새 버전은 한 번 눌러 갈아끼운다 */
+    setupSW();
 
     window.CPT_HEALTH = selfHealthCheck;
     /* 관리자 모드(js/admin.js)가 같은 화면에서 자가진단·크레딧·체험 상태를 다시 그릴 수 있게 노출 */
@@ -956,6 +1305,10 @@
       paintCredits: paintCredits,
       paintTrial: paintTrial
     };
+    bindRefill();
+    var dealBtn = $("dealAdminBtn");
+    if (dealBtn) dealBtn.addEventListener("click", toggleDeal);
+    fetchDeal();
     window.addEventListener("cpt:admin", function () { paintCredits(); paintTrial(); paintPricing(); });
     try {
       if (new URLSearchParams(location.search).get("health") === "1") paintHealth();

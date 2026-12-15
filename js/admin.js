@@ -349,7 +349,7 @@
   function patchCredits() {
     var CR = global.CPT_CREDITS;
     if (!CR || original) return;
-    original = { spend: CR.spend, refund: CR.refund, locked: CR.locked, balance: CR.balance };
+    original = { spend: CR.spend, refund: CR.refund, unlimited: CR.unlimited, balance: CR.balance };
     CR.spend = function () {
       if (active) return true;
       return original.spend.apply(CR, arguments);
@@ -358,9 +358,9 @@
       if (active) return CR.get();
       return original.refund.apply(CR, arguments);
     };
-    CR.locked = function () {
-      if (active) return false;
-      return original.locked.call(CR);
+    CR.unlimited = function () {
+      if (active) return true;
+      return original.unlimited ? original.unlimited.call(CR) : false;
     };
     CR.balance = function () {
       if (active) return Infinity;
@@ -373,7 +373,7 @@
     if (!CR || !original) return;
     CR.spend = original.spend;
     CR.refund = original.refund;
-    CR.locked = original.locked;
+    CR.unlimited = original.unlimited;
     CR.balance = original.balance;
     original = null;
   }
@@ -1011,7 +1011,9 @@
     close: deactivate,
     requested: requested,
     /* 관리자 세션 토큰이 살아 있는지(다른 모듈이 참고) */
-    authed: function () { return !!(token() || pinMem); }
+    authed: function () { return !!(token() || pinMem); },
+    token: function () { return token(); },
+    api: function (path, opts) { return api(path, opts); }
   };
 
   /* 최근 화면 오류 — 피클 수리 리포트에 자동 첨부 */

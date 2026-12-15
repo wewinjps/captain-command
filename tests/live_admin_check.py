@@ -69,6 +69,7 @@ def main():
     args = ap.parse_args()
 
     base = "https://wewinjps.github.io/captain-command/" if args.live else f"http://127.0.0.1:{args.port}/"
+    quiet = base + "?noboot=1&nogate=1"
     httpd = None if args.live else serve(args.port)
     errors = []
 
@@ -86,9 +87,9 @@ def main():
 
         # ── A) 일반 주소 — 관리자 흔적 0건 ──────────────────────────
         ctx, page = new_ctx()
-        page.goto(base, wait_until="load")
+        page.goto(quiet, wait_until="load")
         page.wait_for_timeout(1200)
-        check("general.credits-5", page.inner_text("#creditCount") == "5", page.inner_text("#creditCount"))
+        check("general.gauge-trial", page.inner_text("#creditCount") in ("∞", "100%"), page.inner_text("#creditCount"))
         check("general.no-admin-dom", page.evaluate("() => document.querySelectorAll('#admChip,#admLock,#admPanel,#admStyle').length") == 0)
         check("general.no-admin-ids", page.evaluate(
             "() => Array.prototype.filter.call(document.querySelectorAll('[id]'), e => /^adm/i.test(e.id)).length") == 0)
@@ -123,7 +124,7 @@ def main():
         else:
             # ── B) 틀린 PIN 차단 ────────────────────────────────────
             ctx, page = new_ctx()
-            page.goto(base + "?adm=1", wait_until="load")
+            page.goto(base + "?adm=1&noboot=1", wait_until="load")
             page.wait_for_timeout(800)
             check("adm.lock-shown", page.locator("#admLock").is_visible())
             page.fill("#admPin", wrong_pin(PIN))
@@ -290,7 +291,7 @@ def main():
 
             # ── B-2) 5회 오입력 → 15분 잠금 ─────────────────────────
             ctx, page = new_ctx()
-            page.goto(base + "?adm=1", wait_until="load")
+            page.goto(base + "?adm=1&noboot=1", wait_until="load")
             page.wait_for_timeout(700)
             for i in range(5):
                 page.fill("#admPin", wrong_pin(PIN))
@@ -319,7 +320,7 @@ def main():
                                                                 body=json.dumps(notice, ensure_ascii=False)))
         page.route("**/api/captain/event", lambda r: (events.append(r.request.post_data),
                                                       r.fulfill(status=200, content_type="application/json", body='{"ok":true}'))[1])
-        page.goto(base + "?lang=ja", wait_until="load")
+        page.goto(base + "?lang=ja&noboot=1&nogate=1", wait_until="load")
         page.wait_for_timeout(1500)
         check("banner.shown", page.locator("#noticeBar").is_visible(), "")
         check("banner.lang-ja", "お知らせ見出し" in page.inner_text("#noticeBar"), page.inner_text("#noticeBar")[:60].replace("\n", " "))

@@ -68,6 +68,8 @@ def main():
 
     base = "https://wewinjps.github.io/captain-command/" if args.live else f"http://127.0.0.1:{args.port}/"
     httpd = None if args.live else serve(args.port)
+    # 부팅 화면·신규 소개는 이 검사(기능 검사)와 별개다 — tests/ux_flow.py 가 그 둘을 전담한다.
+    QUIET = base + "?noboot=1&nogate=1"
 
     console_errors = []
 
@@ -93,14 +95,14 @@ def main():
 
         page.on("response", on_response)
 
-        page.goto(base, wait_until="load")
+        page.goto(QUIET, wait_until="load")
         page.wait_for_timeout(1200)
 
         title = page.title()
         check("load.title", ("캡틴" in title or "Captain" in title) and "AI" in title, title)
         check("load.lang-auto-ko", page.get_attribute("html", "lang") == "ko", page.get_attribute("html", "lang"))
         check("load.hero-ko", "무엇이든" in page.inner_text("h1.hero-title"), page.inner_text("h1.hero-title")[:40])
-        check("load.credits-5", page.inner_text("#creditCount") == "5", page.inner_text("#creditCount"))
+        check("load.gauge-unlimited", page.inner_text("#creditCount") in ("∞", "100%"), page.inner_text("#creditCount"))
         check("load.templates", page.locator("#templatesGrid .tpl").count() == 9, page.locator("#templatesGrid .tpl").count())
         check("load.trial-badge", page.locator("#trialBadge").is_visible(), page.inner_text("#trialBadge"))
 
@@ -158,7 +160,7 @@ def main():
             result_text = page.inner_text("#resultBody")
             check("ai.http-200", ai_status["status"] == 200, ai_status["status"])
             check("ai.result", len(result_text) > 20, result_text[:60].replace("\n", " "))
-            check("ai.credit-spent", page.inner_text("#creditCount") == "4", page.inner_text("#creditCount"))
+            check("ai.unlimited-kept", page.inner_text("#creditCount") == "∞", page.inner_text("#creditCount"))
             check("ai.meta", len(page.inner_text("#resultMeta")) > 0, page.inner_text("#resultMeta")[:50])
             page.screenshot(path=os.path.join(SHOTS, "desktop-result.png"), full_page=False)
         except Exception as e:
@@ -180,10 +182,10 @@ def main():
         check("export.print-button", page.locator("#printBtn").is_visible())
 
         # ── 5) 가격·약관 ──────────────────────────────────────────
-        check("pricing.packs", page.locator("#packsGrid .price-card").count() == 3)
-        check("pricing.plans", page.locator("#plansGrid .price-card").count() == 2)
+        check("pricing.packs", page.locator("#packsGrid .price-card").count() == 2)
+        check("pricing.plans", page.locator("#plansGrid .price-card").count() == 1)
         plans_txt = page.inner_text("#plansGrid")
-        check("pricing.plan-prices", ("27,900" in plans_txt) and ("69,900" in plans_txt), plans_txt.replace("\n", " ")[:70])
+        check("pricing.plan-prices", ("39,900" in plans_txt), plans_txt.replace("\n", " ")[:70])
         page.click("#packsGrid [data-buy]")
         page.wait_for_timeout(400)
         check("pricing.opening-toast", len(page.inner_text("#toast")) > 5, page.inner_text("#toast")[:60])
@@ -204,13 +206,13 @@ def main():
         check("legal.lang-query", page.locator('section[data-lang="en"]').is_visible())
 
         # ── 6) ?health=1 자가 진단 ────────────────────────────────
-        page.goto(base + "?health=1", wait_until="load")
+        page.goto(base + "?health=1&noboot=1&nogate=1", wait_until="load")
         page.wait_for_timeout(1500)
         htext = page.inner_text("#resultBody")
         check("health.rendered", "Self health check" in htext and "❌" not in htext, htext.split("\n")[0])
 
         # ── 7) 🖥 브라우저 작업 탭 ───────────────────────────────
-        page.goto(base, wait_until="load")
+        page.goto(QUIET, wait_until="load")
         page.wait_for_timeout(700)
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(300)
@@ -247,20 +249,23 @@ def main():
         page.fill("#browserGoal", "")
 
         # ── 8) 5일 체험 만료 → 잠금 ────────────────────────────
-        page.goto(base, wait_until="load")
+        page.goto(QUIET, wait_until="load")
         page.wait_for_timeout(800)
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(300)
         page.evaluate("() => { localStorage.setItem('cpt.history.v1', JSON.stringify([{at:Date.now(),instruction:'기존 작업',mode:'fast',text:'남아 있어야 하는 결과',model:'test',sec:1}])); }")
-        page.evaluate("() => window.CPT_CREDITS.expireTrialForTest()")
+        # 5일 무료 종료 → 자동 지급 없음(0회) → 즉시 잠김
+        page.evaluate("() => { window.CPT_CREDITS.expireTrialForTest(); window.CPT_CREDITS.useTodayForTest(0); }")
         page.reload(wait_until="load")
         page.wait_for_timeout(1200)
-        check("trial.lock-modal", page.locator("#lockModal").is_visible(), "")
-        check("trial.run-disabled", page.locator("#runBtn").is_disabled(), "")
-        check("trial.banner", "일시정지" in page.inner_text("#trialBadge"), page.inner_text("#trialBadge"))
+        check("gauge.locked-0", page.inner_text("#creditCount") == "0%", page.inner_text("#creditCount"))
+        check("gauge.empty-modal", page.locator("#lockModal").is_visible(), "")
+        check("gauge.empty-run-disabled", page.locator("#runBtn").is_disabled(), "")
+        check("gauge.empty-banner", ("충전" in page.inner_text("#trialBadge")) or ("종료" in page.inner_text("#trialBadge")), page.inner_text("#trialBadge"))
+        check("gauge.refill-buttons", page.locator("#lockPanel [data-refill]").count() == 2 and page.locator("#creditModal [data-refill]").count() == 2, page.locator("[data-refill]").count())
         check("trial.history-kept", page.locator("#historyList button").count() >= 1,
               page.locator("#historyList button").count())
-        page.screenshot(path=os.path.join(SHOTS, "desktop-trial-locked.png"), full_page=False)
+        page.screenshot(path=os.path.join(SHOTS, "desktop-gauge-empty.png"), full_page=False)
         page.click('#lockModal [data-close="lockModal"]')
 
         # ── 9) 활성키 등록 → 잠금 해제 ────────────────────────────
@@ -269,7 +274,7 @@ def main():
         live_key = os.environ.get("CPT_TEST_KEY", "").strip()
         test_code = live_key or "CPT-TEST-UNIT-0001"
         digest = hashlib.sha256(test_code.encode()).hexdigest()
-        ledger = {"version": 1, "codes": [{"h": digest, "c": 300, "p": "starter", "exp": None, "note": "e2e"}]}
+        ledger = {"version": 1, "codes": [{"h": digest, "c": 300, "exp": None, "note": "e2e"}]}
         if not args.live:
             page.route("**/data/licenses.json*", lambda route: route.fulfill(
                 status=200, content_type="application/json", body=json.dumps(ledger)))
@@ -283,10 +288,10 @@ def main():
         check("unlock.accepted", "300" in msg or "충전" in msg, msg[:60])
         check("unlock.modal-closed", page.locator("#lockModal").is_visible() is False, "")
         check("unlock.run-enabled", page.locator("#runBtn").is_enabled(), "")
-        check("unlock.credits-304", page.inner_text("#creditCount") == "304", page.inner_text("#creditCount"))
+        check("unlock.runs-300", page.evaluate("() => window.CPT_CREDITS.bonusRuns()") == 300, page.evaluate("() => window.CPT_CREDITS.bonusRuns()"))
         check("unlock.history-kept", page.locator("#historyList button").count() >= 1,
               page.locator("#historyList button").count())
-        check("unlock.badge-paid", ("유료" in page.inner_text("#trialBadge")) or ("Paid" in page.inner_text("#trialBadge")), page.inner_text("#trialBadge"))
+        check("unlock.marked-paid", page.evaluate("() => !!window.CPT_CREDITS.get().paid"), page.inner_text("#trialBadge"))
         page.screenshot(path=os.path.join(SHOTS, "desktop-unlocked.png"), full_page=False)
 
         # ── 9) AI 고객센터 위젯 ─────────────────────────────────
@@ -352,7 +357,7 @@ def main():
         mpage = mctx.new_page()
         mpage.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         mpage.on("pageerror", lambda e: console_errors.append("pageerror: " + str(e)))
-        mpage.goto(base + "?lang=en", wait_until="load")
+        mpage.goto(base + "?lang=en&noboot=1&nogate=1", wait_until="load")
         mpage.wait_for_timeout(1200)
         check("mobile.load", "Captain" in mpage.title())
         check("mobile.run-visible", mpage.locator("#runBtn").is_visible())
