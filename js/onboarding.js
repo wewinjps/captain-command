@@ -1,5 +1,5 @@
 /* 캡틴 AI — 앱 진입 동선
- *   ① 로고 부팅 화면(2.5~3초, 7개 언어) → ② 신규 유저 소개 + 10초 간단 가입 → ③ 메인 채팅(js/studio.js)
+ *   ① 로고 부팅 화면(약 5초, 7개 언어) → ② 신규 유저 소개 + 10초 간단 가입 → ③ 메인 채팅(js/studio.js)
  *
  * 지키는 선
  *  · 부팅은 탭 세션당 1회. 새로고침으로 매번 기다리게 하지 않는다. ?noboot=1 로 건너뛴다.
@@ -62,18 +62,18 @@
     try { return global.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
 
-  /* 오프닝은 '접속해서 화면이 뜰 때까지'를 포함해 약 3초가 되게 한다.
-   *  · 첫 방문은 파일을 받느라 DOM 준비가 늦다 → 그만큼 오프닝을 짧게(최소 900ms는 유지).
-   *  · 두 번째 방문(캐시·서비스워커)은 즉시 뜨므로 3초를 그대로 채운다. */
+  /* 오프닝은 화면에 약 5초를 그대로 보여 준다(2026-12-16 상향).
+   *  · 대문 글을 읽고 들어오게 하는 것이 목적이라, 파일 로딩 시간으로 깎지 않는다.
+   *  · 같은 탭 세션의 두 번째 접속은 건너뛴다(?noboot=1 과 ?adm=1 도 즉시 통과). */
   function bootDuration() {
     if (param("noboot") === "1") return 0;
     if (sess(S_BOOT) === "1") return 0;                       // 같은 탭 세션에서 두 번째 접속
     if (adminRequested()) return Number(A.bootAdminMs || 600);
     if (reducedMotion()) return Number(A.bootReducedMs || 900);
-    var want = Number(A.bootMs || 2600);
-    var elapsed = 0;
-    try { elapsed = (global.performance && performance.now) ? performance.now() : 0; } catch (e) { elapsed = 0; }
-    return Math.max(900, Math.min(want, Math.round(want - elapsed * 0.85)));
+    var want = Number(A.bootMs || 5000);
+    /* 대문 글(브랜드·한 줄 소개·안내 칩)을 읽고 들어오도록 화면에 5초를 그대로 보여 준다.
+     *  파일 로딩이 늦어도 오프닝을 깎지 않는다(최소 4000ms). */
+    return Math.max(4000, want);
   }
 
   /* ── ① 부팅 화면 ───────────────────────────────────────── */

@@ -1,11 +1,11 @@
 /* ══════════════════════════════════════════════════════════════════════
    Captain AI — 3대 창 전면 개편 (2026-12-15)
-   ① 대문 오프닝(골드 방패 반갈림, 약 3초) ② 일반 AI창 ③ AI 에이전트창
+   ① 대문 오프닝(골드 방패 반갈림, 약 5초 · 입구 대문 글을 읽을 시간) ② 일반 AI창 ③ AI 에이전트창
    ④ AI 커맨드센터(상단 지시 / 하단 실시간 현황판 / 1·2차 자가수리)
    기존 css/app.css 위에 덧입히는 파일이다(기존 화면·시트·모달은 그대로).
    ══════════════════════════════════════════════════════════════════════ */
 
-/* ── ① 대문 오프닝 · 골드 방패가 반으로 갈라지며 좌우로 열린다 ────────── */
+/* ── ① 대문 오프닝 · 골드 방패가 반으로 갈라지며 좌우로 열린다(약 5초) ── */
 .boot-emblem .shield {
   position: relative; width: 132px; height: 132px; display: block; z-index: 2;
   filter: drop-shadow(0 14px 30px rgba(243, 192, 92, .42));
@@ -13,7 +13,7 @@
 .boot-emblem .shield-half {
   position: absolute; inset: 0; display: block; overflow: hidden;
   animation-duration: 1.5s; animation-timing-function: cubic-bezier(.2, .82, .2, 1);
-  animation-fill-mode: forwards; animation-delay: 1.15s;
+  animation-fill-mode: forwards; animation-delay: 3.15s;
 }
 .boot-emblem .shield-half img {
   width: 132px; height: 132px; display: block;
@@ -24,13 +24,13 @@
 .boot-emblem .shield-seam {
   position: absolute; top: 8%; bottom: 8%; left: 50%; width: 2px; margin-left: -1px; z-index: 3;
   background: linear-gradient(180deg, rgba(255, 246, 223, 0), #fff6df 22%, #f3c05c 78%, rgba(243, 192, 92, 0));
-  opacity: 0; animation: shieldSeam 1.5s ease-in-out 1.05s forwards;
+  opacity: 0; animation: shieldSeam 1.5s ease-in-out 3.05s forwards;
   box-shadow: 0 0 18px 3px rgba(243, 192, 92, .55);
 }
 .boot-emblem .shield-burst {
   position: absolute; inset: -12%; z-index: 1; border-radius: 50%; opacity: 0;
   background: radial-gradient(circle, rgba(255, 246, 223, .85), rgba(243, 192, 92, .35) 42%, rgba(243, 192, 92, 0) 68%);
-  animation: shieldBurst 1.3s ease-out 1.1s forwards;
+  animation: shieldBurst 1.3s ease-out 3.1s forwards;
 }
 @keyframes shieldLeft {
   0% { transform: translateX(0) rotate(0); opacity: 1; }
