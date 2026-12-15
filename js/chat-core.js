@@ -461,6 +461,92 @@
     });
   }
 
+  /* ══ 영상 생성(캡틴 영상 엔진 · 0원 · 실제 MP4) ════════════════════
+   * "영상 만들어 줘" → 서버가 장면 이미지 병렬 + 나레이션 + 자막 + ffmpeg 조립 → 실제 MP4.
+   * 앱이 키를 갖지 않는다(게이트 토큰만). 서버가 오래 걸리므로 잡을 걸고 진행률을 받아 보여준다.
+   */
+  var VID_VERB = /(영상|동영상|비디오|릴스|쇼츠|숏폼|video|reel|shorts|clip)/i;
+  var VID_MAKE = /(만들|제작|생성|찍|뽑아|구성|편집|제작해|make|create|generate|produce|edit)/i;
+
+  function wantsVideo(text) {
+    var s = String(text || "");
+    if (!VID_VERB.test(s) || !VID_MAKE.test(s)) return false;
+    if (/(영상|동영상)\s*(은|는|이|가)?\s*(뭐|무엇|어떻게|왜)/.test(s)) return false;
+    return true;
+  }
+
+  function videoAspect(text) {
+    var s = String(text || "");
+    if (/(가로|와이드|유튜브|landscape|wide|youtube|16:9)/i.test(s)) return "16:9";
+    if (/(정사각|1:1|square|인스타\s*피드)/i.test(s)) return "1:1";
+    if (/(4:5|피드)/i.test(s)) return "4:5";
+    return "9:16";
+  }
+
+  function videoBase() {
+    var base = String((C.api && C.api.url) || "").replace(/\/api\/v1\/.*$/, "");
+    return base || "";
+  }
+
+  function makeVideo(text, onStage) {
+    var base = videoBase();
+    if (!base) return Promise.reject(new Error("nourl"));
+    var tok = (C.api && C.api.token) || "";
+    var lang = (global.CPT_I18N && global.CPT_I18N.current && global.CPT_I18N.current()) || "ko";
+    var body = { prompt: String(text || "").slice(0, 3000), aspect: videoAspect(text), lang: lang,
+                 scene_count: 4, voice: "on" };
+    var t0 = Date.now();
+    return fetch(base + "/api/video/make", {
+      method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json", "X-Proxy-Token": tok },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok || !j || !j.ok) {
+          var e = new Error("video"); e.code = (j && j.error && j.error.code) || "http"; throw e;
+        }
+        var id = j.id;
+        var deadline = Date.now() + 9 * 60 * 1000;
+        return new Promise(function (resolve, reject) {
+          function poll() {
+            if (Date.now() > deadline) { var e2 = new Error("video"); e2.code = "timeout"; reject(e2); return; }
+            fetch(base + "/api/video/status/" + id, { cache: "no-store" })
+              .then(function (r) { return r.json(); })
+              .then(function (st) {
+                if (st && st.state === "done") {
+                  resolve({ id: id, url: base + "/api/video/file/" + id + ".mp4",
+                            download: base + "/api/video/file/" + id + ".mp4?dl=1",
+                            seconds: st.seconds || 0, sizeKb: st.size_kb || 0,
+                            engines: st.engines || {}, scenes: st.scenes || 0,
+                            ms: st.elapsed_ms || (Date.now() - t0) });
+                  return;
+                }
+                if (st && st.state === "error") {
+                  var e3 = new Error(st.error || "video"); e3.code = "engine"; e3.detail = st.error || ""; reject(e3);
+                  return;
+                }
+                if (onStage && st) onStage({ progress: st.progress || 0, step: st.step || "" });
+                setTimeout(poll, 2000);
+              })
+              .catch(function () { setTimeout(poll, 3000); });
+          }
+          poll();
+        });
+      });
+    });
+  }
+
+  function videoCard(m) {
+    if (!m.video) return "";
+    var v = m.video;
+    return '<figure class="vid-card" data-vid="' + m.id + '">' +
+      '<video src="' + v.url + '" controls playsinline preload="metadata" ' +
+      'style="width:100%;border-radius:14px;background:#000;display:block"></video>' +
+      "<figcaption>🎬 " + esc(v.seconds ? v.seconds.toFixed(1) + "s · " + Math.round(v.sizeKb / 1024 * 10) / 10 + "MB" : "MP4") +
+      '<a class="img-btn" href="' + v.download + '" download="captain-video.mp4">' + esc(t("wVidSave")) + "</a>" +
+      '<button class="img-btn" type="button" data-vidact="share">' + esc(t("wVidShare")) + "</button></figcaption></figure>";
+  }
+
   /* ══ 복사 · 선택 · 공유 ═══════════════════════════════════════════════ */
   function copyText(text) {
     var s = String(text || "");
@@ -726,6 +812,7 @@
       if (m.error) body += '<p class="bubble-err">' + esc(m.error) + "</p>";
       if (m.text) body += '<div class="bubble-md">' + (MD ? MD.render(m.text) : esc(m.text)) + "</div>";
       body += imageCard(m);
+      body += videoCard(m);
       if (m.task && global.CPT_BROWSER) body += '<div class="bt-data chat-bt">' + global.CPT_BROWSER.dataHtml(m.task) + "</div>";
       if (m.warn) body += '<p class="bubble-warn">' + esc(m.warn).replace(/\n/g, "<br>") + "</p>";
       if (m.meta) body += '<p class="bubble-meta">' + esc(m.meta) + "</p>";
@@ -797,6 +884,19 @@
         }
       });
     });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-vidact]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var fig = btn.closest("[data-vid]");
+        var m = fig ? getMsg(fig.getAttribute("data-vid")) : null;
+        if (!m || !m.video) return;
+        var payload = m.video.download || m.video.url;
+        if (navigator.share) {
+          navigator.share({ title: "Captain AI MP4", text: "Captain AI video", url: payload }).catch(function () {});
+        } else {
+          sharePayload(payload).then(function (r) { if (r === "copied") toast(t("wShareCopied"), "ok"); });
+        }
+      });
+    });
     Array.prototype.forEach.call(root.querySelectorAll("[data-webrun]"), function (btn) {
       btn.addEventListener("click", function () {
         var m = getMsg(btn.getAttribute("data-webrun"));
@@ -863,6 +963,7 @@
     MAX_FILES: MAX_FILES, MAX_IMAGE_MB: MAX_IMAGE_MB, MAX_VIDEO_MB: MAX_VIDEO_MB,
     tts: TTS, speak: speak, stopSpeak: stopSpeak, paintTts: paintTts, plainText: plainText,
     wantsImage: wantsImage, generateImage: generateImage, imageSize: imageSize,
+    wantsVideo: wantsVideo, makeVideo: makeVideo, videoAspect: videoAspect,
     copyText: copyText, copySelection: copySelection, selectNodeText: selectNodeText,
     setupSelectionBar: setupSelectionBar, sharePayload: sharePayload,
     makeFile: makeFile, saveFile: saveFile, downloadBlob: downloadBlob, stamp: stamp, slug: slug,

@@ -216,6 +216,31 @@
       }
     };
 
+    /* 영상 요청 — '영상 만들어 줘'류면 서버 영상 엔진으로 진짜 MP4 를 만든다(0원·병렬) */
+    if (!atts.length && CORE.wantsVideo(text)) {
+      am.stage = t("wVidMaking");
+      paint();
+      CORE.makeVideo(text, function (p) {
+        am.stage = t("wVidMaking") + " " + (p.progress || 0) + "%" + (p.step ? " · " + p.step : "");
+        paint();
+      }).then(function (vid) {
+        am.thinking = false;
+        am.video = vid;
+        am.text = t("wVidDone");
+        am.meta = "MP4 · " + (vid.seconds || 0).toFixed(1) + "s · " + Math.round(vid.sizeKb || 0) + "KB · " + ((vid.ms || 0) / 1000).toFixed(1) + "s";
+        if (job && JOBS) JOBS.update(job.id, { status: "done", text: t("wVidDone"), sec: (Date.now() - t0) / 1000 });
+        finish();
+        if (CORE.tts.on) CORE.speak(t("wVidDoneSpoken"), am.id);
+      }).catch(function (e) {
+        am.thinking = false;
+        am.error = t("wVidFail");
+        am.warn = (e && e.detail) ? String(e.detail).slice(0, 220) : t("wVidFailHint");
+        if (job && JOBS) JOBS.update(job.id, { status: "failed", note: "video" });
+        finish();
+      });
+      return;
+    }
+
     /* 그림 요청 — 사진/파일 없이 '그려줘'류면 곧장 그린다 */
     if (!atts.length && CORE.wantsImage(text)) {
       am.stage = t("wImgMaking");

@@ -364,6 +364,35 @@
     };
 
     (async function () {
+      /* ⓿ 영상 지시 — '영상 만들어 줘'류면 서버 영상 엔진으로 진짜 MP4 를 만든다(에이전트 창에서도 동일) */
+      if (!atts.length && CORE.wantsVideo(text)) {
+        setStep(0, "done");
+        setStep(1, "done");
+        setStep(2, "run");
+        am.stage = t("wVidMaking");
+        paint();
+        try {
+          var _vid = await CORE.makeVideo(text, function (p) {
+            am.stage = t("wVidMaking") + " " + (p.progress || 0) + "%" + (p.step ? " · " + p.step : "");
+            paint();
+          });
+          am.thinking = false;
+          am.video = _vid;
+          am.text = t("wVidDone");
+          am.meta = "MP4 · " + (_vid.seconds || 0).toFixed(1) + "s · " + Math.round(_vid.sizeKb || 0) + "KB · " + ((_vid.ms || 0) / 1000).toFixed(1) + "s";
+          setStep(2, "done");
+          if (job && JOBS) JOBS.update(job.id, { status: "done", text: t("wVidDone"), sec: (Date.now() - t0) / 1000 });
+          finish();
+        } catch (e) {
+          am.thinking = false;
+          am.error = t("wVidFail");
+          am.warn = (e && e.detail) ? String(e.detail).slice(0, 220) : t("wVidFailHint");
+          if (job && JOBS) JOBS.update(job.id, { status: "failed", note: "video" });
+          finish();
+        }
+        return;
+      }
+
       var ctx = { usedBrowser: false, wanted: 0, collected: 0, links: [], goal: text, offUrl: "" };
       var taskData = "";
       var target = atts.length ? null : webTarget(text);
