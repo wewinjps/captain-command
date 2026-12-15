@@ -1,0 +1,2 @@
+6804da9a48bf4134bc30244f865a3d8540a02055a5ed0fa5a002f6dd696364ec  captain-ai-1.5.0.apk
+9ba5e3595aa44b891aad60508fdbbbfffb79df00198cdd296ddb3baf661c87a8  captain-ai-1.5.0.aab
