@@ -1335,7 +1335,19 @@
     setRunningUI();
   }
 
+  /* 앱이 중간에 닫혀 '실행 중'으로 남은 기록 정리 — 10분이 지난 실행 중은 '중단'으로 본다 */
+  function sweepStale() {
+    if (!JOBS) return;
+    var now = Date.now();
+    JOBS.all().forEach(function (j) {
+      if (j.status !== "running") return;
+      if (now - (j.at || 0) < 10 * 60 * 1000) return;
+      JOBS.update(j.id, { status: "failed", note: "중단(앱 종료)" });
+    });
+  }
+
   function init() {
+    sweepStale();
     if (!$("panelChat")) return;
     state.settings = loadSettings();
     bindTabs();
