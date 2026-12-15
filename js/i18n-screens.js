@@ -18,7 +18,7 @@
       gateB1: "가입하면 5일 무료 · 그동안 무제한",
       gateB2: "카드 등록 없이 바로 시작 · 1인 1회",
       gateB3: "채팅에 지시하면 바로 실행 · 결과는 같은 창에",
-      gateFreeNote: "카드 없이 5일 무제한 · 1인 1회",
+      gateFreeNote: "카드 없이 바로 시작 · 1인 1회",
       appTabChat: "채팅",
       appTabAuto: "지시",
       appTabOps: "관제",
