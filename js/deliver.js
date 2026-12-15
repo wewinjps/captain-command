@@ -251,8 +251,11 @@
   function openShare(html) {
     toast(t("shareMaking"), "info");
     return shareUrl(html).then(function (u) {
-      var w = global.open(u, "_blank", "noopener");
-      if (!w) { copy(u); toast(t("shareCopied"), "ok"); }
+      /* noopener 를 주면 돌려받는 창 핸들이 null 이라 '차단됐다'고 착각한다 → 핸들을 받는다.
+       * 공유 페이지(share.html)는 opener 를 쓰지 않으므로 안전하다. */
+      var w = null;
+      try { w = global.open(u, "_blank"); } catch (e) { w = null; }
+      if (!w) { copy(u); }
       return u;
     }).catch(function (e) {
       if (e && e.code === "too_long") {
