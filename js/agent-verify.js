@@ -116,10 +116,10 @@
     var out = [];
     var re = /\[([\s\S]{0,160}?)\]\(\s*([^)\s]*)\s*\)/g, m;
     var s = norm(text);
-    while ((m = re.exec(s))) out.push({ t: m[1], href: m[2] });
-    /* 맨 주소도 본다 */
+    while ((m = re.exec(s))) out.push({ t: m[1], href: m[2], md: true });
+    /* 맨 주소도 본다(본문에 그대로 적은 참고 주소 — 링크 정확도 검사에서는 제외) */
     var re2 = /(?<![("'\w])(https?:\/\/[^\s<>"')\]]+)/g;
-    while ((m = re2.exec(s))) out.push({ t: "", href: m[1] });
+    while ((m = re2.exec(s))) out.push({ t: "", href: m[1], md: false });
     return out;
   }
 
@@ -156,15 +156,35 @@
    * 그래서 '수집한 주소의 앞부분만 쓴 링크'를 잘림으로 보고, 정확한 주소를 알려 준다.
    */
   function checkLinkFidelity(text, ctx) {
-    var links = ctx && ctx.links ? ctx.links : [];
-    if (!links.length) return { issues: [], fixed: [] };
-    var pool = links.map(function (l) { return String((l && (l.h || l)) || ""); }).filter(Boolean);
+    /* 비교 대상은 '실제로 수집한 모든 주소' — 페이지 링크(links) + 표 칸별 링크(table hrefs).
+     * 표 링크를 빼면, 본문 링크는 맞는데 표의 주소만 잘린 경우를 놓친다(라이브에서 그랬다). */
+    var pool = []
+      .concat((ctx && ctx.links) || [])
+      .concat((ctx && ctx.hrefs) || [])
+      .map(function (l) { return String((l && (l.h || l)) || "").trim(); })
+      .filter(Boolean);
+    if (!pool.length) return { issues: [], fixed: [] };
     var issues = [], fixed = [];
+    var tableCells = [];
+    norm(text).split("\n").forEach(function (line) {
+      if (!/^\s*\|/.test(line)) return;
+      line.split("|").forEach(function (c) { tableCells.push(String(c).trim()); });
+    });
+    function inTable(href) {
+      /* 칸 전체가 그 주소이거나, [이름](주소) 안에 정확히 들어 있을 때만 */
+      return tableCells.some(function (c) {
+        return c === href || c.indexOf("](" + href + ")") >= 0;
+      });
+    }
     markdownLinks(text).forEach(function (l) {
+      /* 본문에 그냥 적은 참고 주소는 표 링크와 비교하지 않는다(표 안 주소·마크다운 링크만) */
+      if (l.md === false && !inTable(norm(l.href).trim())) return;
       var h = norm(l.href).trim();
       if (!/^https?:/i.test(h)) return;
-      if (pool.indexOf(h) >= 0) return;                       /* 정확히 일치 — 통과 */
-      var cut = pool.filter(function (p) { return p.indexOf(h + "/") === 0 || p.indexOf(h + "?") === 0; })[0];
+      if (pool.indexOf(h) >= 0 && !pool.some(function (p) { return p !== h && p.indexOf(h) === 0; })) return;
+      /* ① 수집 주소의 앞부분만 쓴 경우(잘림) — h 가 더 긴 수집 주소의 시작과 같다 */
+      var cut = pool.filter(function (p) { return p !== h && p.indexOf(h) === 0; })[0] ||
+                pool.filter(function (p) { return p.indexOf(h + "/") === 0 || p.indexOf(h + "?") === 0; })[0];
       if (cut && fixed.length < 4) {
         issues.push({ code: "link_truncated", severity: "high",
           msg: "링크가 잘렸습니다: " + h + " → 실제 주소 " + cut.slice(0, 90) });

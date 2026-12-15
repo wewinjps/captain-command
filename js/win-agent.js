@@ -158,6 +158,7 @@
     "- Continue the conversation with memory of previous turns; keep earlier decisions.",
     "- If the user gives a site address and asks to visit/collect/check, the app opens a real browser; its collected result is attached to the message under 'BROWSER RESULT'. Write the report from it: put the real rows into a markdown table and keep the real links. Never claim access you do not have.",
     "- When 'BROWSER RESULT' is attached, cite what was actually collected and say plainly if it was fewer rows than asked, blocked, or empty.",
+    "- Copy every link from 'BROWSER RESULT' character for character. A domain shown as the link label is fine, but the address in the parentheses must be the FULL collected URL — never shorten it, never swap it for the site home page.",
     "- Deliver finished output: a usable plan, document, table, code or copy. No placeholders (no TODO, ○○, ㅇㅇ, X표), no 'I will do it later', no '필요하면 더 만들어 드릴게요'.",
     "- If the request is for a document, report page, pitch deck, calculator or any page the user will open, include ONE complete self-contained HTML file in a ```html code block (doctype, charset, viewport, CSS in <style>, JS in <script>, no CDN) — the app turns it into .html, PDF and a share link.",
     "- If the request is a document without a page, deliver the full markdown document itself, ready to save as PDF.",
@@ -208,6 +209,18 @@
   function taskLinks(task) {
     if (!task) return [];
     return ((task.data || {}).links || []).filter(function (l) { return l && l.h; }).slice(0, 40);
+  }
+
+  /* 표 칸별 실제 링크(href) — 답에 적힌 링크가 잘리지 않았는지 비교하는 기준 */
+  function taskHrefs(task) {
+    if (!task) return [];
+    var out = [];
+    ((task.data || {}).tables || []).forEach(function (tb) {
+      ((tb && tb.hrefs) || []).forEach(function (row) {
+        (row || []).forEach(function (h) { if (h) out.push(h); });
+      });
+    });
+    return out.slice(0, 80);
   }
 
   function runBrowser(target, text, am) {
@@ -365,6 +378,7 @@
           ctx.usedBrowser = true;
           ctx.collected = Math.max(taskRows(task), Math.min(taskLinks(task).length, 30));
           ctx.links = taskLinks(task);
+          ctx.hrefs = taskHrefs(task);
           taskData = "\n\n[BROWSER RESULT — actually collected by a real browser]\nURL: " + (task.final_url || task.url || target.url) +
             "\nstatus: " + (task.status || "") + (task.blocked ? " / blocked: " + ((task.blocked || {}).message || "") : "") +
             "\n" + (global.CPT_BROWSER.toText ? global.CPT_BROWSER.toText(task).slice(0, 7000) : "");
