@@ -62,12 +62,18 @@
     try { return global.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
 
+  /* 오프닝은 '접속해서 화면이 뜰 때까지'를 포함해 약 3초가 되게 한다.
+   *  · 첫 방문은 파일을 받느라 DOM 준비가 늦다 → 그만큼 오프닝을 짧게(최소 900ms는 유지).
+   *  · 두 번째 방문(캐시·서비스워커)은 즉시 뜨므로 3초를 그대로 채운다. */
   function bootDuration() {
     if (param("noboot") === "1") return 0;
     if (sess(S_BOOT) === "1") return 0;                       // 같은 탭 세션에서 두 번째 접속
     if (adminRequested()) return Number(A.bootAdminMs || 600);
     if (reducedMotion()) return Number(A.bootReducedMs || 900);
-    return Number(A.bootMs || 2600);
+    var want = Number(A.bootMs || 2600);
+    var elapsed = 0;
+    try { elapsed = (global.performance && performance.now) ? performance.now() : 0; } catch (e) { elapsed = 0; }
+    return Math.max(900, Math.min(want, Math.round(want - elapsed * 0.85)));
   }
 
   /* ── ① 부팅 화면 ───────────────────────────────────────── */
