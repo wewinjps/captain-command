@@ -42,7 +42,7 @@
 ## 구조
 
 ```
-index.html               앱 화면 (히어로 · 작업실 · 템플릿 · 가격 · 사용법 · 푸터 · 모달 · AI 고객센터)
+index.html               화면 — ① 부팅 ② 가입 유도 ③ 세 창(채팅 · 지시 · 관제) + 요금제/사용법 시트 · 모달 · AI 고객센터
 css/app.css              화면 스타일 (다크 + 골드, 모바일/인쇄 대응)
 css/legal.css            법적 문서 스타일
 js/config.js             ★ 설정 한 곳 — 브랜드 · AI 게이트웨이 · 가격 · 결제 공급자 · 체험 기간
@@ -50,7 +50,10 @@ js/i18n.js               7개 언어 UI 문자열 + 9개 실전 템플릿
 js/credits.js            크레딧 원장 · 5일 체험 · 변조 방어(서명·불변식)
 js/api.js                AI 호출 (재시도 → 게이트웨이 재기동 → 백업 주소 자가 복구)
 js/markdown.js           안전한 Markdown 렌더러 (모든 HTML 이스케이프)
-js/app.js                화면 동작 · 실행 · 내보내기 · 활성키 · 잠금/복구 · 자가 진단
+js/app.js                화면 동작 · 내보내기 · 활성키 · 잠금/복구 · 자가 진단 (실행은 채팅이 담당)
+js/screens.js            창 전환기 — 세 창(채팅·지시·관제) · 하위 화면 · 시트 · 앵커 라우팅
+js/studio.js             채팅·지시·관제 화면 (첨부 · 실행 · 기록)
+js/onboarding.js         부팅 → 가입 유도 → 접속 동선
 js/support.js            AI 고객센터 위젯 (프롬프트 탈취 방어 포함)
 legal/{terms,privacy,refund,ai}.html   4종 법적 문서 × 7개 언어
 data/licenses.json       활성키 원장 (SHA-256 해시만 저장)
