@@ -26,7 +26,32 @@
 
   function write(list) {
     var items = list.slice(0, MAX);
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, items: items })); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, items: items }));
+    } catch (e) {
+      /* 저장 공간이 찼다 — 큰 결과물 때문에 기록 전체를 잃지 않도록 단계적으로 줄인다 */
+      try {
+        var light = items.map(function (it) {
+          var c = {};
+          Object.keys(it).forEach(function (k) { c[k] = it[k]; });
+          if (typeof c.text === "string" && c.text.length > 20000) c.text = c.text.slice(0, 20000) + "\n\n…(저장 공간 때문에 줄임)";
+          return c;
+        });
+        localStorage.setItem(KEY, JSON.stringify({ v: 1, items: light }));
+        items = light;
+      } catch (e2) {
+        try {
+          var fewer = items.slice(0, 40).map(function (it) {
+            var c = {};
+            Object.keys(it).forEach(function (k) { c[k] = it[k]; });
+            if (typeof c.text === "string") c.text = c.text.slice(0, 8000);
+            return c;
+          });
+          localStorage.setItem(KEY, JSON.stringify({ v: 1, items: fewer }));
+          items = fewer;
+        } catch (e3) {}
+      }
+    }
     emit();
     return items;
   }
@@ -54,7 +79,7 @@
       kind: job.kind || "chat",
       instruction: clean(job.instruction, 1200),
       status: job.status || "running",
-      text: typeof job.text === "string" ? job.text.slice(0, 60000) : "",
+      text: typeof job.text === "string" ? job.text.slice(0, 120000) : "",
       model: clean(job.model, 80),
       sec: Number(job.sec) || 0,
       attachments: Array.isArray(job.attachments) ? job.attachments.slice(0, 8).map(function (a) {
@@ -75,7 +100,7 @@
       if (it.id !== id) return it;
       hit = it;
       Object.keys(patch || {}).forEach(function (k) {
-        if (k === "text") it.text = String(patch.text || "").slice(0, 60000);
+        if (k === "text") it.text = String(patch.text || "").slice(0, 120000);
         else if (k === "sec") it.sec = Number(patch.sec) || 0;
         else if (k === "instruction") it.instruction = clean(patch.instruction, 1200);
         else if (k === "status" || k === "model" || k === "note" || k === "kind") it[k] = patch[k];

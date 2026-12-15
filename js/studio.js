@@ -200,6 +200,35 @@
     return '<span class="att att-file"><span aria-hidden="true">📄</span>' + esc(a.name) + " · " + kb(a.size) + "</span>";
   }
 
+  /* ── 자리표시(미완성 값) 점검 ─────────────────────────────
+   * 2026-12-15 검증: "[가게 주소 입력]", "총 00페이지" 같은 빈칸이 그대로 나왔다.
+   * 프롬프트로 먼저 막고, 그래도 남으면 답변 아래에 "확인이 필요한 값"으로 분명히 알린다.
+   */
+  var PH_PATTERNS = [
+    /\[[^\]\n()]{1,20}(?:입력|기재|작성|주소|지역|상호|메뉴|가격|영업|연락|날짜|시간|이름)[^\]\n()]{0,12}\]/g,
+    /\[(?:지역명|가게 ?이름|가게 ?주소|주소|전화번호|상호명|날짜|시간)\]/g,
+    /총\s*0+\s*(?:페이지|쪽|p)\b/gi,
+    /\b0{2,}\s*(?:원|개|건|명|페이지|쪽)\b/g,
+    /\bXX+\b/g,
+    /ㅇㅇ+/g
+  ];
+
+  function placeholders(text) {
+    var s = String(text || ""), found = [], seen = {};
+    PH_PATTERNS.forEach(function (re) {
+      var m;
+      re.lastIndex = 0;
+      while ((m = re.exec(s))) {
+        var v = String(m[0]).trim();
+        if (!v || seen[v]) continue;
+        seen[v] = 1;
+        found.push(v);
+        if (found.length >= 8) break;
+      }
+    });
+    return found;
+  }
+
   function bubble(m) {
     if (m.role === "user") {
       return '<div class="msg me" data-id="' + m.id + '">' +
@@ -210,13 +239,29 @@
     }
     var body = "";
     if (m.thinking) {
-      body = '<div class="thinking"><i></i><i></i><i></i><span>' + esc(t("chatThinking")) + "</span></div>";
+      body = '<div class="thinking"><i></i><i></i><i></i><span>' + esc(m.stage || t("chatThinking")) + "</span></div>";
     } else if (m.error) {
       body = '<p class="bubble-err">' + esc(m.error) + "</p>";
     } else {
-      body = '<div class="bubble-md">' + MD.render(m.text || "") + "</div>" +
+      var taskHtml = m.task ? '<div class="bt-data chat-bt">' + global.CPT_BROWSER.dataHtml(m.task) + "</div>" : "";
+      var shots = "";
+      if (m.task && m.task.screenshots && m.task.screenshots.length) {
+        var base = global.CPT_BROWSER.base;
+        shots = '<div class="chat-shots">' + m.task.screenshots.slice(0, 3).map(function (s) {
+          return '<a href="' + esc(base + s.url) + '" target="_blank" rel="noopener">' +
+            '<img loading="lazy" src="' + esc(base + s.url) + '" alt="' + esc(s.name) + '">' +
+            "<span>" + esc(s.name) + "</span></a>";
+        }).join("") + "</div>";
+      }
+      var warn = (m.warn || "").trim();
+      body = '<div class="bubble-md">' + MD.render(m.text || "") + "</div>" + taskHtml + shots +
+        (warn ? '<p class="bubble-warn">' + esc(warn) + "</p>" : "") +
         '<div class="bubble-meta">' + esc(m.meta || "") + "</div>" +
+        (global.CPT_DELIVER ? global.CPT_DELIVER.artifactBar(m) : "") +
+        (m.offer ? '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' +
+          esc(t("chatWebOfferBtn")) + "</button><span>" + esc(t("chatWebOffer")) + "</span></div>" : "") +
         '<div class="bubble-acts">' +
+        (m.task ? '<button type="button" data-act="tab" data-mid="' + m.id + '">' + esc(t("chatWebOpen")) + "</button>" : "") +
         '<button type="button" data-act="copy" data-mid="' + m.id + '">' + esc(t("copy")) + "</button>" +
         '<button type="button" data-act="md" data-mid="' + m.id + '">' + esc(t("autoOutMd")) + "</button>" +
         '<button type="button" data-act="txt" data-mid="' + m.id + '">' + esc(t("autoOutTxt")) + "</button>" +
@@ -261,10 +306,36 @@
         var m = state.msgs.filter(function (x) { return x.id === b.getAttribute("data-mid"); })[0];
         if (!m) return;
         var act = b.getAttribute("data-act");
-        if (act === "copy") copyText(m.text);
-        else if (act === "md") download(m.text, "md", "text/markdown;charset=utf-8");
-        else if (act === "txt") download(m.text, "txt", "text/plain;charset=utf-8");
-        else if (act === "pdf") printText(m.text);
+        var out = m.doc || m.text || "";
+        if (act === "copy") copyText(out);
+        else if (act === "md") download(out, "md", "text/markdown;charset=utf-8");
+        else if (act === "txt") download(out, "txt", "text/plain;charset=utf-8");
+        else if (act === "pdf") {
+          if (global.CPT_DELIVER) global.CPT_DELIVER.pdf(out, { title: global.CPT_DELIVER.docTitle(out) });
+          else printText(out);
+        } else if (act === "tab") {
+          setTab("auto");
+          var sec = $("browser");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+    /* HTML 산출물 버튼(파일·미리보기·공유·PDF) */
+    if (global.CPT_DELIVER) global.CPT_DELIVER.bindArtifactBar($("chatLog"), function (id) {
+      return state.msgs.filter(function (x) { return x.id === id; })[0] || null;
+    });
+    /* "브라우저로 실행할까요?" 제안 */
+    Array.prototype.forEach.call(document.querySelectorAll("#chatLog [data-webrun]"), function (b) {
+      b.addEventListener("click", function () {
+        var m = state.msgs.filter(function (x) { return x.id === b.getAttribute("data-webrun"); })[0];
+        if (!m || !m.offer) return;
+        var o = m.offer;
+        m.offer = null;
+        if ($("chatInput")) $("chatInput").value = o.goal || o.url;
+        paintChat();
+        var ta = $("chatInput");
+        if (ta) { ta.value = o.goal || o.url; }
+        send();
       });
     });
   }
@@ -584,6 +655,106 @@
   /* ── 보내기 ────────────────────────────────────────── */
   function newId() { return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
+  /* ── 채팅 → 브라우저 작업 연결 ─────────────────────────────
+   * 2026-12-15 검증 결함: 채팅에서 "실제로 접속해서 5건 가져와"라고 하면
+   * "그런 기능은 제공되지 않는다"고만 답하고, 실제로 있는 브라우저 작업 탭을 안내하지도 않았다.
+   * 수리: 주소 + 접속/수집 의도가 보이면 채팅에서 곧바로 실행기로 넘겨 결과를 그 자리에서 가져온다.
+   */
+  var WEB_VERBS = ["접속", "들어가", "방문", "열어", "조회", "검색해", "긁", "수집", "추출", "크롤", "스크래핑",
+    "가져와", "가져다", "최신", "확인해", "가서", "에서", "사이트", "페이지",
+    "visit", "open the", "browse", "scrape", "crawl", "extract", "collect", "fetch", "latest", "go to"];
+
+  function webIntent(text) {
+    var s = String(text || "");
+    var m = s.match(/https?:\/\/[^\s<>"')\]]+/i);
+    if (!m) {
+      m = s.match(/\b((?:[a-z0-9-]+\.)+(?:com|net|org|kr|io|co|jp|me|ai|dev|app|shop|news|xyz|gg)(?:\/[^\s]*)?)/i);
+    }
+    if (!m) return null;
+    var url = m[0].replace(/[.,)]+$/, "");
+    if (!/^https?:/i.test(url)) url = "https://" + url;
+    var low = s.toLowerCase();
+    var hit = WEB_VERBS.some(function (v) { return low.indexOf(v.toLowerCase()) >= 0; });
+    if (!hit) return null;
+    var limit = 0;
+    var lm = s.match(/(\d{1,2})\s*(?:건|개|개씩|줄|항목|items?|results?|links?|rows?)/i);
+    if (lm) limit = Math.max(1, Math.min(30, Number(lm[1])));
+    return { url: url, limit: limit };
+  }
+
+  function browserAnswer(task) {
+    var d = (task && task.data) || {};
+    var rows = 0, links = (d.links || []).length;
+    (d.tables || []).forEach(function (tb) { rows += ((tb && tb.rows) || tb || []).length; });
+    var out = [];
+    if (d.title) out.push("**" + String(d.title).slice(0, 120) + "**");
+    out.push(t("chatWebDone", { s: ((task.elapsed_ms || 0) / 1000).toFixed(1) }));
+    var bits = [];
+    if (rows) bits.push(rows + "행");
+    if (links) bits.push(links + "링크");
+    if (bits.length) out.push(bits.join(" · "));
+    if (task.final_url) out.push("출처: " + task.final_url);
+    var notes = (task.notes || []).filter(Boolean);
+    if (notes.length) out.push("_" + notes.slice(0, 3).join(" / ") + "_");
+    return out.join("\n\n");
+  }
+
+  function sendBrowserPlan(plan, text) {
+    var um = { id: newId(), role: "user", text: text, atts: [] };
+    var am = { id: newId(), role: "ai", thinking: true, stage: t("chatWebRun"), text: "" };
+    state.msgs.push(um, am);
+    var ta = $("chatInput");
+    if (ta) { ta.value = ""; autoGrow(); }
+    paintChat();
+    state.running = true;
+    setRunningUI();
+
+    var t0 = Date.now();
+    var job = JOBS ? JOBS.add({ kind: "browser", status: "running", instruction: plan.url + " · " + text }) : null;
+
+    global.CPT_BROWSER.run({
+      url: plan.url,
+      goal: text,
+      limit: plan.limit,
+      onStep: function (task) {
+        if (!task) return;
+        var pr = task.progress || {};
+        am.stage = t("chatWebRunning", { d: pr.done || 0, t: pr.total || 0 });
+        paintChat();
+      }
+    }).then(function (res) {
+      state.running = false;
+      am.thinking = false;
+      if (res && res.ok && res.task) {
+        am.task = res.task;
+        am.text = browserAnswer(res.task);
+        am.doc = global.CPT_BROWSER.toText(res.task);
+        am.meta = "captain-browser · " + ((res.task.elapsed_ms || 0) / 1000).toFixed(1) + "s · " +
+          t("chars", { n: am.doc.length });
+      } else {
+        var why = (res && res.reason) || "unknown";
+        am.text = "🌐 " + t("browserFailed") + " (" + why + ")";
+        am.warn = (why === "credits") ? t("chatWebCredits", { c: (C.credits && C.credits.browserRun) || 2 })
+          : why === "device_day" ? t("browserTrialLimit", { n: "" })
+            : why === "net" || why === "offline" ? t("browserOffline")
+              : t("browserBlockedHint");
+        am.meta = "";
+        if (job && JOBS) JOBS.update(job.id, { status: "failed", note: why });
+      }
+      paintChat();
+      setRunningUI();
+      creditsUI();
+      paintOps();
+    }).catch(function () {
+      state.running = false;
+      am.thinking = false;
+      am.text = "🌐 " + t("browserFailed");
+      am.warn = t("browserOffline");
+      paintChat();
+      setRunningUI();
+    });
+  }
+
   function send() {
     if (state.running) { toast(t("chatThinking"), "info"); return; }
     if (lockedNow()) { openLock(); return; }
@@ -592,6 +763,10 @@
     if (!text && !state.atts.length) { toast(t("toastEmpty"), "warn"); if (ta) ta.focus(); return; }
     if (text.length > (C.credits.maxInputChars || 8000)) { toast(t("toastTooLong"), "warn"); return; }
     if (!adminOn() && !CR.unlimited() && CR.leftRuns() <= 0) { openLock(); return; }
+
+    /* 외부 사이트 접속·수집 요청은 채팅 AI에게 물어보지 않고 실제 브라우저로 실행한다 */
+    var plan = state.atts.length ? null : webIntent(text);
+    if (plan && global.CPT_BROWSER && global.CPT_BROWSER.run) { sendBrowserPlan(plan, text); return; }
 
     var mode = (state.settings || DEFAULTS).mode || "fast";
     if (!CR.spend(C.credits.perRun)) {
@@ -635,6 +810,13 @@
       am.thinking = false;
       am.text = r.text;
       am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length });
+      /* 미완성 자리표시가 남으면 숨기지 않고 알린다 */
+      var ph = placeholders(r.text);
+      if (ph.length) am.warn = t("chatPlaceholderNote", { v: ph.join(", ") });
+      /* 접속 불가라고만 답했는데 주소가 있었다면 → 실제 브라우저 실행을 한 번에 제안 */
+      var refused = /(제공되지 않|접속할 수 없|접속이 불가|가져올 수 없|확인할 수 없|not available|cannot access|can't access|unable to (?:access|browse)|no (?:web )?access)/i.test(r.text);
+      var hadUrl = /https?:\/\/[^\s]+/i.test(text || "");
+      if (refused && hadUrl) am.offer = { url: (String(text).match(/https?:\/\/[^\s<>"')\]]+/i) || [""])[0], goal: text };
       paintChat();
       if (job && JOBS) JOBS.update(job.id, { status: "done", text: r.text, model: r.model || "", sec: sec });
       donePing();
@@ -912,6 +1094,7 @@
         var act = b.getAttribute("data-detailact");
         if (act === "copy") copyText(j.text || "");
         else if (act === "md") download(j.text || "", "md", "text/markdown;charset=utf-8");
+        else if (global.CPT_DELIVER) global.CPT_DELIVER.pdf(j.text || "", { title: global.CPT_DELIVER.docTitle(j.text || "") });
         else printText(j.text || "");
       });
     });

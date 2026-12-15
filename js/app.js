@@ -1277,6 +1277,9 @@
     if ($("saveMd")) $("saveMd").addEventListener("click", function () { download("md", "text/markdown;charset=utf-8"); });
     if ($("saveTxt")) $("saveTxt").addEventListener("click", function () { download("txt", "text/plain;charset=utf-8"); });
     if ($("printBtn")) $("printBtn").addEventListener("click", function () {
+      /* 실제 .pdf 파일로 내려받는다(서버가 한글 폰트·표 서식을 살려 만든다). 못 되면 서식 있는 인쇄 화면. */
+      var txt = (state.current && state.current.text) || "";
+      if (window.CPT_DELIVER && txt) { window.CPT_DELIVER.pdf(txt, { title: window.CPT_DELIVER.docTitle(txt) }); return; }
       toast(t("toastPrint"), "info");
       setTimeout(function () { window.print(); }, 260);
     });

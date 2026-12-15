@@ -104,7 +104,9 @@
     "1) Start with goto to the starting URL (or a deeper URL you can infer from it).",
     "2) YOU CANNOT SEE THE PAGE, so never invent CSS selectors such as '#mw-content-text > div > p'.",
     "   Use visible text for clicking/filling ({\"action\":\"click\",\"text\":\"Search\"}, {\"action\":\"fill\",\"label\":\"Search\",\"value\":\"...\"}) and leave selector out of extract steps.",
-    "3) For data collection use extract without a selector (the whole visible text is captured) or extract_table when a table is likely.",
+    "3) For data collection use extract without a selector (the whole visible text is captured), extract_table when a table or a list is likely, and extract_links when the user asks for links.",
+    "3b) If the user asks for a number of items (for example 5 or 10), you MUST pass the number in the step: {\"action\":\"extract_table\",\"limit\":10} and/or {\"action\":\"extract_links\",\"limit\":10}. Never return more items than asked.",
+    "3c) When the goal mentions 제목·링크 (title and link) or prices/dates, finish with extract_table AND extract_links so every item keeps its real href.",
     "4) Include one screenshot step in the middle. Do not use wait_for with short generic words like a country name.",
     "5) If the goal needs the user's own account, put {\"action\":\"login\"} once right after the first goto. Never invent credentials.",
     "6) Never plan payment, card entry, money transfer, captcha solving, or sign-up for other people.",
@@ -167,6 +169,173 @@
     }).join("");
   }
 
+  /* ── 수집 결과 → 표·링크 (브라우저 탭과 채팅이 같은 모양으로 쓴다) ─────
+   * 서버(engine.py)가 보내는 표는 {"rows":[[칸…]], "hrefs":[[링크…]], "mode":"table|list"} 이다.
+   * 예전 기록(문자열 행)도 그대로 읽는다.
+   */
+  function fmtCell(v) {
+    var s = String(v == null ? "" : v);
+    var m = s.match(/^D-(\d{1,3})$/);
+    if (m) {                                  /* 위비티처럼 D-day 만 주는 곳은 실제 날짜를 옆에 붙인다 */
+      var d = new Date(Date.now() + Number(m[1]) * 86400000);
+      var p = function (n) { return ("0" + n).slice(-2); };
+      return s + " (" + (d.getFullYear()) + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ")";
+    }
+    return s;
+  }
+
+  function looksHeader(row) {
+    if (!row || row.length < 2) return false;
+    var filled = 0;
+    for (var i = 0; i < row.length; i += 1) {
+      var c = String(row[i] == null ? "" : row[i]);
+      if (!c) return false;
+      if (c.length > 40) return false;
+      filled += 1;
+    }
+    return filled >= 2 && !/^\d{1,3}[.)]?$/.test(String(row[0] || ""));
+  }
+
+  function rowLink(row, hrefs) {
+    if (!hrefs || !hrefs.length) return "";
+    var best = "", len = -1;
+    for (var i = 0; i < row.length; i += 1) {
+      var h = hrefs[i];
+      if (!h) continue;
+      var l = String(row[i] || "").length;
+      if (l > len) { len = l; best = h; }
+    }
+    if (!best) { for (var k = 0; k < hrefs.length; k += 1) if (hrefs[k]) return hrefs[k]; }
+    return best;
+  }
+
+  function tableHtml(tb) {
+    if (!tb) return "";
+    var rows = tb.rows || tb;
+    var hrefs = tb.hrefs || null;
+    var legacy = rows.length && typeof rows[0] === "string";
+    if (legacy) rows = rows.map(function (r) { return String(r).split(" | "); });
+    if (!rows.length) return "";
+    var head = (!legacy && looksHeader(rows[0])) ? rows[0] : null;
+    var body = head ? rows.slice(1) : rows;
+    var width = 0;
+    rows.forEach(function (r) { width = Math.max(width, r.length); });
+    var withLink = !!(hrefs && hrefs.length) && body.some(function (r, i) { return rowLink(r, (hrefs || [])[head ? i + 1 : i] || []); });
+
+    var html = '<div class="tablewrap bt-tablewrap"><table class="bt-table">';
+    if (head) {
+      html += "<thead><tr>";
+      head.forEach(function (c) { html += "<th>" + esc(fmtCell(c)) + "</th>"; });
+      if (withLink) html += '<th class="bt-th-link">' + esc(t("browserColLink")) + "</th>";
+      html += "</tr></thead>";
+    }
+    html += "<tbody>";
+    body.forEach(function (r, i) {
+      html += "<tr>";
+      for (var k = 0; k < width; k += 1) {
+        html += "<td>" + esc(fmtCell(r[k] === undefined ? "" : r[k])) + "</td>";
+      }
+      if (withLink) {
+        var h = rowLink(r, (hrefs || [])[head ? i + 1 : i] || []);
+        html += '<td class="bt-td-link">' + (h
+          ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(t("browserColLink")) + " ↗</a>"
+          : "") + "</td>";
+      }
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    var n = body.length, total = tb.total || rows.length;
+    if (tb.truncated || total > n) {
+      html += '<p class="bt-sub">' + esc(t("browserRowsMore", { n: n, t: total })) + "</p>";
+    }
+    return html;
+  }
+
+  function dataHtml(task) {
+    if (!task) return "";
+    var d = task.data || {}, html = "";
+    if (task.final_url) {
+      html += '<p class="bt-sub">' + esc(t("browserFinalUrl")) + ": " +
+        '<a href="' + esc(task.final_url) + '" target="_blank" rel="noopener">' + esc(task.final_url.slice(0, 120)) + "</a></p>";
+    }
+    if (d.title) html += "<h4>" + esc(d.title) + "</h4>";
+    var items = d.items || {};
+    Object.keys(items).forEach(function (k) {
+      var v = String(items[k] == null ? "" : items[k]);
+      html += '<div class="bt-item"><b>' + esc(k) + "</b><span class=\"bt-val\">" + esc(v) + "</span></div>";
+    });
+    (d.tables || []).forEach(function (tb) { html += tableHtml(tb); });
+    if (d.links && d.links.length) {
+      html += '<p class="bt-sub"><b>' + esc(t("browserLinksFull", { n: d.links.length })) + "</b></p><ul class=\"bt-links\">";
+      d.links.forEach(function (l) {
+        html += '<li><a href="' + esc(l.h) + '" target="_blank" rel="noopener">' +
+          esc((l.t || l.h).slice(0, 120)) + "</a> <small>" + esc(String(l.h).slice(0, 90)) + "</small></li>";
+      });
+      html += "</ul>";
+    }
+    if (d.text && !Object.keys(items).length && !(d.tables || []).length) {
+      html += '<details class="bt-details"><summary>' + esc(t("browserShowAll")) + "</summary>" +
+        '<p class="bt-text">' + esc(String(d.text)) + "</p></details>";
+    } else if (d.text) {
+      html += '<details class="bt-details"><summary>' + esc(t("browserShowAll")) + " (" + String(d.text).length + "자)</summary>" +
+        '<p class="bt-text">' + esc(String(d.text)) + "</p></details>";
+    }
+    return html;
+  }
+
+  /* 기록(관제·내보내기)용 전문 — 잘리지 않게 표·링크를 모두 담는다 */
+  function toText(task) {
+    if (!task) return "";
+    var d = task.data || {}, out = [];
+    var title = (d.title || "").trim();
+    out.push("### " + (title || "브라우저 작업 결과"));
+    out.push("- 주소: " + (task.final_url || task.url || ""));
+    out.push("- 상태: " + (task.status || "") + (task.elapsed_ms ? " · " + (task.elapsed_ms / 1000).toFixed(1) + "초" : ""));
+    var items = d.items || {};
+    Object.keys(items).forEach(function (k) { out.push("- " + k + ": " + String(items[k] == null ? "" : items[k])); });
+    (d.tables || []).forEach(function (tb) {
+      var rows = tb.rows || tb;
+      if (!rows.length) return;
+      if (typeof rows[0] === "string") rows = rows.map(function (r) { return String(r).split(" | "); });
+      var hrefs = tb.hrefs || [];
+      var head = looksHeader(rows[0]) ? rows[0] : null;
+      var body = head ? rows.slice(1) : rows;
+      var width = 0;
+      rows.forEach(function (r) { width = Math.max(width, r.length); });
+      out.push("");
+      if (head) {
+        var hd = head.slice();
+        hd.push("링크");
+        out.push("| " + hd.join(" | ") + " |");
+        out.push("| " + hd.map(function () { return "---"; }).join(" | ") + " |");
+      }
+      body.forEach(function (r, i) {
+        var cells = [];
+        for (var k = 0; k < width; k += 1) cells.push(fmtCell(r[k] === undefined ? "" : r[k]).replace(/\|/g, "/"));
+        cells.push(rowLink(r, (hrefs || [])[head ? i + 1 : i] || []));
+        out.push("| " + cells.join(" | ") + " |");
+      });
+      if (tb.total && tb.total > body.length) out.push("\n(전체 " + tb.total + "건 중 " + body.length + "건)");
+    });
+    if (d.links && d.links.length) {
+      out.push("");
+      d.links.forEach(function (l) { out.push("- [" + String(l.t || l.h).replace(/\]/g, ")") + "](" + l.h + ")"); });
+    }
+    if (d.text && !Object.keys(items).length && !(d.tables || []).length) {
+      out.push("");
+      out.push(String(d.text));
+    }
+    if (task.notes && task.notes.length) {
+      out.push("");
+      task.notes.forEach(function (n) { out.push("> " + n); });
+    }
+    if (task.screenshots && task.screenshots.length) {
+      out.push("");
+      task.screenshots.forEach(function (s) { out.push("- 스샷: " + BASE + s.url); });
+    }
+    return out.join("\n");
+  }
+
   function renderResult(task) {
     var empty = $("browserEmpty"), body = $("browserBody");
     if (empty) empty.hidden = !!task;
@@ -196,37 +365,8 @@
     }
 
     var dataBox = $("browserData");
-    if (dataBox) {
-      var d = task.data || {}, html = "";
-      if (task.final_url) html += '<p class="bt-sub">' + esc(t("browserFinalUrl")) + ": " +
-        '<a href="' + esc(task.final_url) + '" target="_blank" rel="noopener">' + esc(task.final_url.slice(0, 90)) + "</a></p>";
-      if (d.title) html += "<h4>" + esc(d.title) + "</h4>";
-      var items = d.items || {};
-      Object.keys(items).forEach(function (k) {
-        html += '<div class="bt-item"><b>' + esc(k) + "</b><span>" + esc(String(items[k]).slice(0, 1200)) + "</span></div>";
-      });
-      if (d.headings && d.headings.length) {
-        html += "<p class=\"bt-sub\">" + d.headings.slice(0, 8).map(esc).join(" · ") + "</p>";
-      }
-      if (d.tables && d.tables.length) {
-        d.tables.forEach(function (rows) {
-          if (!rows || !rows.length) return;
-          html += '<div class="tablewrap"><table><tbody>' + rows.slice(0, 15).map(function (r) {
-            return "<tr>" + String(r).split(" | ").map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
-          }).join("") + "</tbody></table></div>";
-        });
-      }
-      if (d.links && d.links.length) {
-        html += '<p class="bt-sub">' + esc(t("browserLinks")) + ": " + d.links.slice(0, 8).map(function (l) {
-          return '<a href="' + esc(l.h) + '" target="_blank" rel="noopener">' + esc((l.t || l.h).slice(0, 40)) + "</a>";
-        }).join(" · ") + "</p>";
-      }
-      if (d.text && !items.length) html += '<p class="bt-text">' + esc(String(d.text).slice(0, 1500)) + "</p>";
-      if (task.notes && task.notes.length) {
-        html += '<p class="bt-sub">' + task.notes.map(esc).join("<br>") + "</p>";
-      }
-      dataBox.innerHTML = html;
-    }
+    if (dataBox) dataBox.innerHTML = dataHtml(task) + (task.notes && task.notes.length
+      ? '<p class="bt-sub">' + task.notes.map(esc).join("<br>") + "</p>" : "");
 
     var shots = $("browserShots");
     if (shots) {
@@ -319,7 +459,7 @@
       global.CPT_JOBS.update(state.jobId, {
         status: doneOk ? "done" : "failed",
         note: task ? String(task.status || "") : "unknown",
-        text: task && task.data ? JSON.stringify(task.data).slice(0, 4000) : "",
+        text: toText(task),
         sec: task && task.elapsed_ms ? task.elapsed_ms / 1000 : 0
       });
       state.jobId = null;
@@ -419,6 +559,122 @@
     });
   }
 
+  /* ── 채팅에서 바로 부르는 실행 ────────────────────────────
+   *  채팅창에서 "이 사이트 가서 최신 5건 가져와" 같은 요청이 오면
+   *  "그 기능은 없다"고 끊지 않고 실제 실행기(captain-browser)로 그대로 돌린다.
+   *  opts = {url, goal, limit, onStep(task), onDone(task), openTab}
+   *  → Promise<{ok, task?, reason?}>
+   */
+  function withLimit(steps, limit) {
+    if (!steps || !limit) return steps;
+    var has = false;
+    steps.forEach(function (s) {
+      if (s.action === "extract_table" || s.action === "extract_links") {
+        has = true;
+        if (!s.limit) s.limit = limit;
+      }
+    });
+    if (!has && steps.length < 10) steps.push({ action: "extract_table", limit: limit });
+    return steps;
+  }
+
+  function run(opts) {
+    opts = opts || {};
+    var url = String(opts.url || "").trim();
+    var goal = String(opts.goal || "").trim();
+    var limit = Math.max(0, Math.min(50, Number(opts.limit) || 0));
+    if (!url) return Promise.resolve({ ok: false, reason: "url" });
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+    /* 화면의 입력칸도 같이 채운다 — 사용자가 이어서 고쳐 다시 돌릴 수 있게 */
+    var uEl = $("browserUrl"), gEl = $("browserGoal");
+    if (uEl) uEl.value = url;
+    if (gEl) { gEl.value = goal; var n = $("browserChar"); if (n) n.textContent = String(goal.length); }
+    wake();
+
+    if (!global.CPT_CREDITS.unlimited() && global.CPT_CREDITS.leftRuns() <= 0) {
+      return Promise.resolve({ ok: false, reason: "credits" });
+    }
+    if (!global.CPT_CREDITS.spend(COST)) return Promise.resolve({ ok: false, reason: "credits" });
+    paintCreditsUi();
+
+    var jobId = null;
+    if (global.CPT_JOBS) {
+      var bj = global.CPT_JOBS.add({ kind: "browser", status: "running", instruction: url + " · " + goal });
+      jobId = bj && bj.id;
+    }
+    setLine(t("browserPlanning"), "");
+    renderResult(null);
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      function done(res) {
+        if (settled) return;
+        settled = true;
+        resolve(res);
+      }
+
+      function pollTask(taskId) {
+        get("/api/browser/task/" + encodeURIComponent(taskId)).then(function (j) {
+          if (!j.ok) {
+            if (j.error === "not_found") { if (opts.onStep) opts.onStep(null); return done({ ok: false, reason: "not_found" }); }
+            setTimeout(function () { pollTask(taskId); }, 3000);
+            return;
+          }
+          var task = j.task;
+          renderResult(task);
+          if (opts.onStep) opts.onStep(task);
+          if (["done", "failed", "blocked", "cancelled"].indexOf(task.status) >= 0) {
+            var ok = task.status === "done";
+            if (global.CPT_JOBS && jobId) {
+              global.CPT_JOBS.update(jobId, {
+                status: ok ? "done" : "failed",
+                note: String(task.status || ""),
+                text: toText(task),
+                sec: task.elapsed_ms ? task.elapsed_ms / 1000 : 0
+              });
+            }
+            if (!ok) { global.CPT_CREDITS.refund(COST, "browser failed"); paintCreditsUi(); }
+            setLine(ok ? t("browserDoneLine", { s: ((task.elapsed_ms || 0) / 1000).toFixed(1) }) : t("browserFailed"), ok ? "ok" : "bad");
+            if (opts.onDone) opts.onDone(task);
+            return done({ ok: ok, task: task, reason: task.status });
+          }
+          setTimeout(function () { pollTask(taskId); }, POLL_MS);
+        }).catch(function () {
+          setTimeout(function () { pollTask(taskId); }, POLL_MS * 2);
+        });
+      }
+
+      makePlan(url, goal, false, function (steps) {
+        var payload = {
+          url: url, goal: goal, steps: withLimit(steps || [], limit) || [],
+          device_id: deviceId(), locale: (document.documentElement.lang || "ko"),
+          plan: paid() ? "paid" : "trial", license: licenseCode()
+        };
+        post("/api/browser/task", payload).then(function (r) {
+          if (r.status !== 200 || !r.body.ok) {
+            var why = (r.body && r.body.error) || ("HTTP " + r.status);
+            global.CPT_CREDITS.refund(COST, "browser queue failed");
+            paintCreditsUi();
+            setLine(t("browserQueueFail") + " — " + why, "bad");
+            return done({ ok: false, reason: why });
+          }
+          if (!paid()) bumpTrial();
+          paintTrialRule();
+          state.taskId = r.body.task_id;
+          state.started = Date.now();
+          setLine(t("browserQueuedLine", { p: r.body.queue_position || 1 }), "");
+          pollTask(r.body.task_id);
+        }).catch(function () {
+          global.CPT_CREDITS.refund(COST, "browser net");
+          paintCreditsUi();
+          toast(t("browserOffline"), "warn");
+          done({ ok: false, reason: "net" });
+        });
+      });
+    });
+  }
+
   function setupLogin() {
     var on = $("browserLoginOn"), box = $("browserLoginBox");
     if (!on || !box) return;
@@ -465,7 +721,10 @@
     if (link) link.addEventListener("click", wake);
   }
 
-  global.CPT_BROWSER = { init: init, start: start, wake: wake, render: renderResult, base: BASE };
+  global.CPT_BROWSER = {
+    init: init, start: start, run: run, stop: stop, wake: wake, render: renderResult,
+    dataHtml: dataHtml, toText: toText, tableHtml: tableHtml, base: BASE
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })(window);

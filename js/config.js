@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.7.0",
+  version: "1.8.0",
   build: "2026-12-15",
 
   brand: {
@@ -38,6 +38,11 @@ window.CPT_CONFIG = {
     retry: 2,
     /* 기기당 실행 빈도 제한 — 오작동·스크립트 남용으로 크레딧·엔진을 낭비하는 것을 막는다 */
     maxRunsPerMinute: 12
+  },
+
+  /* 문서 출력 — 채팅 산출물을 진짜 .pdf 파일로 만드는 경로(한글 폰트·표 서식 유지) */
+  report: {
+    url: "https://donjul-api.onrender.com/api/report/pdf"
   },
 
   /* 운영 API — 익명 접속 집계 · 연령대(선택) · 7개 언어 공지 (js/captain-live.js, js/admin.js) */
