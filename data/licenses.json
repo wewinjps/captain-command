@@ -2,14 +2,5 @@
   "version": 1,
   "note": "활성키 원장 — 코드 원문은 저장하지 않고 SHA-256 해시만 둔다. tools/issue_key.py 로 발급.",
   "updated": "2026-12-15",
-  "codes": [
-    {
-      "h": "a9d48796dd1e31a5b702078a19e6706bf1b09180f5a008d31b83ae69b8c15276",
-      "c": 300,
-      "p": "starter",
-      "exp": null,
-      "note": "live e2e temp verification (2026-12-15)",
-      "at": "2026-12-15"
-    }
-  ]
+  "codes": []
 }
