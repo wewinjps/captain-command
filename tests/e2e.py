@@ -122,6 +122,28 @@ def main():
             rule_ok = page.get_attribute("html", "lang") == code
             check(f"i18n.{code}", needle.lower() in hero.lower() and rule_ok, hero[:36])
 
+        # ── 2-1) 정식 명칭 + 부제 언어별 자동 표기 ─────────────
+        brands = {
+            "ko": ("캡틴 AI", "에이전트 커맨드센터"),
+            "en": ("Captain AI", "Agent Command Center"),
+            "ja": ("キャプテンAI", "エージェントコマンドセンター"),
+            "zh": ("队长AI", "智能体指挥中心"),
+            "es": ("Captain AI", "Agent Command Center"),
+            "fr": ("Captain AI", "Agent Command Center"),
+            "de": ("Captain AI", "Agent Command Center"),
+        }
+        for code, (main, sub) in brands.items():
+            page.select_option("#langSelect", code)
+            page.wait_for_timeout(250)
+            h_main = page.inner_text("header .logo .name-main").strip()
+            h_sub = page.inner_text("header .logo .name-sub").strip()
+            lock = page.inner_text(".brand-lock")
+            foot = page.inner_text(".foot-bottom")
+            ttl = page.title()
+            ok = (h_main == main and h_sub == sub and main in ttl
+                  and sub in lock and main in foot and sub in foot)
+            check(f"brand.{code}", ok, f"{h_main} / {h_sub} | {ttl[:52]}")
+
         page.select_option("#langSelect", "ko")
         page.wait_for_timeout(250)
 

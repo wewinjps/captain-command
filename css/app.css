@@ -64,9 +64,9 @@ p { margin: 0 0 1em; }
   color: #22160a; display: grid; place-items: center;
   font-size: 16px; font-weight: 900; box-shadow: 0 4px 14px rgba(243, 192, 92, .35);
 }
-.logo .name { font-size: 15px; }
-.logo .name-short { display: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-.logo .name small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.logo .name { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+.logo .name-main { font-size: 16px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+.logo .name-sub { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--gold); white-space: nowrap; }
 
 .topnav { display: flex; gap: 4px; margin-left: auto; }
 .topnav a {
@@ -121,6 +121,9 @@ p { margin: 0 0 1em; }
   color: var(--gold); margin-bottom: 14px;
 }
 .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--gold); }
+.brand-lock { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 16px; }
+.brand-lock b { font-size: clamp(20px, 2.8vw, 28px); font-weight: 900; letter-spacing: -.03em; line-height: 1.1; color: var(--text); }
+.brand-lock span { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--gold); }
 h1.hero-title {
   font-size: clamp(32px, 5.2vw, 54px);
   font-weight: 900; letter-spacing: -.035em; line-height: 1.08;
@@ -477,14 +480,12 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 28px); }
-  .logo .name { display: none; }
-  .logo .name-short { display: inline; }
+  .logo .name-main { font-size: 14px; }
+  .logo .name-sub { font-size: 8px; letter-spacing: .04em; }
   .tools .trial-chip { display: none; }          /* 배지는 작업실 크레딧 줄에서 계속 보인다 */
   .topbar-inner .tools { margin-left: auto; }
   .hero-art { opacity: .28; -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 55%, transparent 88%); mask-image: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 55%, transparent 88%); }
   .topbar-inner { height: 56px; gap: 8px; }
-  .logo .name { font-size: 13.5px; }
-  .logo .name small { display: none; }
   .topnav { display: none; }
   .hero { padding: 34px 0 22px; }
   .section { padding: 10px 0 4px; }
@@ -500,7 +501,7 @@ body.is-locked textarea#instruction { opacity: .55; cursor: not-allowed; }
 }
 @media (max-width: 380px) {
   .tpl-grid { grid-template-columns: minmax(0, 1fr); }
-  .logo .name { font-size: 12.5px; }
+  .logo .name-main { font-size: 12.5px; }
 }
 
 /* ── 인쇄 / PDF ──────────────────────────────────────── */

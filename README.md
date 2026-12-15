@@ -1,6 +1,6 @@
-# Captain AI Command Center
+# Captain AI — Agent Command Center
 
-**캡틴 AI 커맨드센터** — 지시 한 줄로 문서형 결과물을 끝까지 만들어 주는 글로벌 상용 AI 커맨드센터 (PWA).
+**캡틴 AI · 에이전트 커맨드센터** — 지시 한 줄로 문서형 결과물을 끝까지 만들어 주는 글로벌 상용 AI 에이전트 커맨드센터 (PWA).
 운영: **MoneyArchiveLab** · 라이브: https://wewinjps.github.io/captain-command/
 
 > ⚠️ 이 저장소는 **공개**입니다. 실제 API 키, 계좌번호, 개인정보, 내부 시스템 정보를 여기에 넣지 마세요.

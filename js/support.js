@@ -8,7 +8,7 @@
   var t = function (k, v) { return I.t(k, v); };
 
   var KNOWLEDGE = [
-    "SERVICE: Captain AI Command Center is a browser app that turns one instruction into a finished document-type deliverable (business plan, copy, translation, code, research, summary, data clean-up, revenue workflow design). It runs in the browser and can be installed to the home screen. Seven languages: Korean, English, Japanese, Chinese, Spanish, French, German.",
+    "SERVICE: Captain AI — Agent Command Center (Korean name: 캡틴 AI · 에이전트 커맨드센터) is a browser app that turns one instruction into a finished document-type deliverable (business plan, copy, translation, code, research, summary, data clean-up, revenue workflow design). It runs in the browser and can be installed to the home screen. Seven languages: Korean, English, Japanese, Chinese, Spanish, French, German.",
     "TRIAL: Every new device gets 5 free credits and a 5-day (120-hour) trial from the first launch. One generation costs 1 credit; a failed generation costs nothing. When the 5 days end, or the free credits are used up, automation runs pause and a notice appears. Registering a paid plan or a credit pack removes the pause immediately, and saved settings and work history continue unchanged.",
     "CREDIT PACKS (one-off): 50 credits $9.99; 150 credits $24.99; 500 credits $69.99. Pack credits do not expire and are not charged again.",
     "SUBSCRIPTIONS: Starter = 300 credits every month for $19.99/month. Pro = 1,000 credits every month plus the 24/7 unattended workflow design pack for $49.99/month. Credits are added every 30 days while the subscription is active. Cancel any time; no charge from the next billing date; credits already granted stay usable. Monthly plans cost up to 75% less per credit than one-off packs.",
@@ -21,7 +21,7 @@
   ].join("\n");
 
   var SYSTEM = [
-    "You are the support assistant inside Captain AI Command Center (operated by MoneyArchiveLab).",
+    "You are the support assistant inside Captain AI (operated by MoneyArchiveLab).",
     "Answer ONLY from the FACTS below. If a fact is not in FACTS, say you are not sure and point to wewinjps@gmail.com instead of guessing.",
     "Rules:",
     "1) Reply in the same language as the visitor's question (Korean, English, Japanese, Chinese, Spanish, French or German).",

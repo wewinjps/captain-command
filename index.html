@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Captain AI Command Center — give it any instruction</title>
-<meta name="description" content="Captain AI Command Center turns one instruction into a finished deliverable: business plans, marketing copy, translation, code, research and revenue workflows. 7 languages, installable app, free trial.">
+<title>Captain AI — give it any instruction</title>
+<meta name="description" content="Captain AI · Agent Command Center turns one instruction into a finished deliverable: business plans, marketing copy, translation, code, research and revenue workflows. 7 languages, installable app, free trial.">
 <meta name="theme-color" content="#070c1c">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index,follow">
 <meta name="author" content="MoneyArchiveLab">
 <link rel="canonical" href="https://wewinjps.github.io/captain-command/">
+<meta name="application-name" content="Captain AI">
+<meta name="apple-mobile-web-app-title" content="Captain AI">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://captain-browser.onrender.com; connect-src 'self' https://donjul-api.onrender.com https://captain-browser.onrender.com https://api.gumroad.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Captain AI Command Center">
+<meta property="og:title" content="Captain AI · Agent Command Center">
 <meta property="og:description" content="Give it any instruction — business plans, copy, translation, code, research and revenue workflows, finished in one run.">
 <meta property="og:url" content="https://wewinjps.github.io/captain-command/">
 <meta property="og:image" content="https://wewinjps.github.io/captain-command/icons/og-1200.png">
@@ -27,10 +29,12 @@
 <!-- ── 상단 바 ─────────────────────────────────────────── -->
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="logo" href="#top" aria-label="Captain AI Command Center">
+    <a class="logo" href="#top" aria-label="Captain AI · Agent Command Center">
       <span class="mark" aria-hidden="true">C</span>
-      <span class="name"><span data-i18n="brand">Captain AI Command Center</span><small>MoneyArchiveLab</small></span>
-      <span class="name-short">Captain AI</span>
+      <span class="name">
+        <span class="name-main" data-i18n="brand">Captain AI</span>
+        <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
+      </span>
     </a>
     <nav class="topnav" aria-label="main">
       <a href="#work" data-i18n="navWork">Workspace</a>
@@ -57,7 +61,10 @@
   <section class="hero">
     <div class="hero-art" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <p class="eyebrow">Captain AI · Command Center</p>
+      <p class="brand-lock">
+        <b data-i18n="brand">Captain AI</b>
+        <span data-i18n="brandSub">Agent Command Center</span>
+      </p>
       <h1 class="hero-title"><span data-i18n="heroTitle">Give it any instruction</span></h1>
       <p class="hero-sub" data-i18n="heroSub">From business plans to translation, code and research — one line of instruction and the AI carries it through.</p>
       <div class="hero-actions">
@@ -349,7 +356,13 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <div class="logo"><span class="mark" aria-hidden="true">C</span><span class="name"><span data-i18n="brand">Captain AI Command Center</span><small>MoneyArchiveLab</small></span></div>
+        <div class="logo">
+          <span class="mark" aria-hidden="true">C</span>
+          <span class="name">
+            <span class="name-main" data-i18n="brand">Captain AI</span>
+            <span class="name-sub" data-i18n="brandSub">Agent Command Center</span>
+          </span>
+        </div>
         <p data-i18n="footerDisclaimer">Results are AI-generated drafts. Verify facts before relying on them.</p>
         <p><span data-i18n="footerOperator">Operated by MoneyArchiveLab</span> · <span id="planBadge" hidden></span></p>
       </div>
@@ -363,7 +376,7 @@
     </div>
     <div class="foot-bottom">
       <span data-i18n="footerRights">© 2026 MoneyArchiveLab. All rights reserved.</span>
-      <span>Captain AI Command Center · v1.2.0</span>
+      <span><span data-i18n="brand">Captain AI</span> · <span data-i18n="brandSub">Agent Command Center</span> · v1.2.1</span>
     </div>
   </div>
 </footer>

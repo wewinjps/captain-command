@@ -6,6 +6,34 @@
 
 ---
 
+## 0. 정식 명칭 — 언어별 표기 (2026-12-15 최종 확정)
+
+**공식 명칭은 `캡틴 AI` / `Captain AI`**, 그 아래 작은 부제로 `에이전트 커맨드센터` / `Agent Command Center`를 붙인다.
+앱은 접속 언어에 따라 자동으로 바뀐다(`js/i18n.js`의 `brand`(크게) · `brandSub`(작게)). 스토어·상품 등록도 같은 표기를 쓴다.
+
+| 언어 | 공식 명칭(크게) | 부제(작게) |
+|---|---|---|
+| 한국어 `ko` | **캡틴 AI** | 에이전트 커맨드센터 |
+| 영어 `en` · 스페인어 `es` · 프랑스어 `fr` · 독일어 `de` | **Captain AI** | Agent Command Center |
+| 일본어 `ja` | **キャプテンAI** | エージェントコマンドセンター |
+| 중국어 `zh` | **队长AI** | 智能体指挥中心 |
+
+### 스토어별 등록 명칭
+
+| 스토어 | 앱/상품 이름 | 부제·설명 첫 줄 | 비고 |
+|---|---|---|---|
+| 구글 플레이 (해외) | `Captain AI` (10자) | `Agent Command Center` | 앱 이름 30자 제한 여유 있음. 짧은 이름 필드도 `Captain AI` |
+| itch.io (해외) | `Captain AI` | `Agent Command Center` | 프로젝트 제목 필드 |
+| Gumroad · Payhip (해외) | `Captain AI` | `Agent Command Center` | 스토어명은 MoneyArchiveLab, 상품명은 `Captain AI — 50 credits` 형태 |
+| 원스토어 · 갤럭시스토어 (한국) | `캡틴 AI` (6자) | `에이전트 커맨드센터` | 국내 스토어는 한국어 정식 명칭 |
+| 크티(ctee.kr) (한국) | `캡틴 AI` | `에이전트 커맨드센터` | 상품명은 `캡틴 AI 50크레딧 이용권` 형태 |
+
+- 66번 같은 애칭·약칭은 화면·스토어·상품명 어디에도 쓰지 않는다.
+- `manifest` `name`·`short_name`, iOS 홈 화면 이름은 모두 `Captain AI`.
+- `<title>`·약관·개인정보처리방침의 서비스명은 `캡틴 AI` / `Captain AI` (부제는 문서 첫 문단에만 병기).
+
+---
+
 ## 1. 상품 5종 (세 플랫폼 동일)
 
 | 상품명 | 가격 | 크레딧 | config 키 | 결제 방식 |
@@ -20,7 +48,7 @@
 
 ## 2. 상품 설명 (영문 · 그대로 붙여넣기)
 
-> **Captain AI Command Center — give it any instruction.**
+> **Captain AI · Agent Command Center — give it any instruction.**
 >
 > One line of instruction and the AI finishes the job: business plans, marketing copy, translation, code, research summaries, data clean-up and revenue-workflow designs — with tables, checklists and schedules included.
 >
@@ -40,7 +68,7 @@
 
 ## 3. 상품 설명 (국문 · 크티용)
 
-> **캡틴 AI 커맨드센터 — 무엇이든 지시하세요.**
+> **캡틴 AI · 에이전트 커맨드센터 — 무엇이든 지시하세요.**
 >
 > 지시 한 줄이면 AI가 끝까지 처리합니다. 사업계획서·마케팅 카피·번역·코드·리서치 요약·데이터 정리·수익 워크플로 설계까지, 표와 체크리스트·일정을 갖춘 결과물로 돌려드립니다.
 >

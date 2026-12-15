@@ -11,7 +11,7 @@
 ```bash
 cd build/captain-command
 git init -b main
-git add -A && git commit -m "feat: Captain AI Command Center v1.1.0 (7 lang, credits, trial lock, AI support)"
+git add -A && git commit -m "feat: Captain AI v1.1.0 (7 lang, credits, trial lock, AI support)"
 gh repo create wewinjps/captain-command --public --source=. --remote=origin --push
 gh api -X POST repos/wewinjps/captain-command/pages \
   -f 'source[branch]=main' -f 'source[path]=/' -H "Accept: application/vnd.github+json"

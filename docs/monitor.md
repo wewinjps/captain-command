@@ -7,7 +7,7 @@
 | # | URL | 기대 |
 |---|---|---|
 | 1 | `https://wewinjps.github.io/captain-command/` | HTTP **200** · 본문에 `id="runBtn"` 포함 · 본문 길이 > 4,000바이트 |
-| 2 | `https://wewinjps.github.io/captain-command/manifest.webmanifest` | 200 · 본문에 `"Captain AI Command Center"` |
+| 2 | `https://wewinjps.github.io/captain-command/manifest.webmanifest` | 200 · 본문에 `"Captain AI"` |
 | 3 | `https://wewinjps.github.io/captain-command/sw.js` | 200 · 본문에 `captain-ai-v` |
 | 4 | `https://wewinjps.github.io/captain-command/legal/terms.html` | 200 · `data-lang="ko"` 포함 |
 | 5 | `https://wewinjps.github.io/captain-command/data/licenses.json` | 200 · JSON `codes` 배열 존재 |

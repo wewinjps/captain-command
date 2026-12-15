@@ -1,4 +1,4 @@
-/* Captain AI Command Center — 다국어 문자열 (UI)
+/* Captain AI — 다국어 문자열 (UI)
  * 언어: ko · en · ja · zh · es · fr · de
  * 감지 순서: ?lang= → 저장된 선택 → navigator.languages → en
  */
@@ -10,8 +10,9 @@
   var T = {
     ko: {
       langName: "한국어",
-      brand: "캡틴 AI 커맨드센터",
-      brandLatin: "Captain AI Command Center",
+      brand: "캡틴 AI",
+      brandLatin: "Captain AI",
+      brandSub: "에이전트 커맨드센터",
       navWork: "작업실",
       navBrowser: "🖥 브라우저 작업",
       browserTitle: "🖥 브라우저 작업",
@@ -175,8 +176,9 @@
 
     en: {
       langName: "English",
-      brand: "Captain AI Command Center",
-      brandLatin: "Captain AI Command Center",
+      brand: "Captain AI",
+      brandLatin: "Captain AI",
+      brandSub: "Agent Command Center",
       navWork: "Workspace",
       navBrowser: "🖥 Browser tasks",
       browserTitle: "🖥 Browser tasks",
@@ -340,8 +342,9 @@
 
     ja: {
       langName: "日本語",
-      brand: "キャプテンAIコマンドセンター",
-      brandLatin: "Captain AI Command Center",
+      brand: "キャプテンAI",
+      brandLatin: "Captain AI",
+      brandSub: "エージェントコマンドセンター",
       navWork: "ワークスペース",
       navTemplates: "テンプレート",
       navPricing: "料金",
@@ -450,8 +453,9 @@
 
     zh: {
       langName: "中文",
-      brand: "队长AI指挥中心",
-      brandLatin: "Captain AI Command Center",
+      brand: "队长AI",
+      brandLatin: "Captain AI",
+      brandSub: "智能体指挥中心",
       navWork: "工作台",
       navTemplates: "模板",
       navPricing: "价格",
@@ -560,8 +564,9 @@
 
     es: {
       langName: "Español",
-      brand: "Capitán AI Command Center",
-      brandLatin: "Captain AI Command Center",
+      brand: "Captain AI",
+      brandLatin: "Captain AI",
+      brandSub: "Agent Command Center",
       navWork: "Espacio de trabajo",
       navTemplates: "Plantillas",
       navPricing: "Precios",
@@ -670,8 +675,9 @@
 
     fr: {
       langName: "Français",
-      brand: "Capitaine AI Command Center",
-      brandLatin: "Captain AI Command Center",
+      brand: "Captain AI",
+      brandLatin: "Captain AI",
+      brandSub: "Agent Command Center",
       navWork: "Espace de travail",
       navTemplates: "Modèles",
       navPricing: "Tarifs",
@@ -780,8 +786,9 @@
 
     de: {
       langName: "Deutsch",
-      brand: "Captain AI Command Center",
-      brandLatin: "Captain AI Command Center",
+      brand: "Captain AI",
+      brandLatin: "Captain AI",
+      brandSub: "Agent Command Center",
       navWork: "Arbeitsbereich",
       navTemplates: "Vorlagen",
       navPricing: "Preise",

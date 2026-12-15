@@ -1,10 +1,10 @@
-/* Captain AI Command Center — 서비스 워커
+/* Captain AI — 서비스 워커
  * 정책
  *  · 앱 껍데기(HTML·CSS·JS·아이콘)는 캐시 먼저 → 오프라인에서도 화면이 열린다.
  *  · AI 호출(POST)과 외부 도메인은 절대 캐시하지 않는다(항상 네트워크).
  *  · 새 버전은 CACHE 이름을 올려서 배포한다.
  */
-var CACHE = "captain-ai-v14";
+var CACHE = "captain-ai-v15";
 var SHELL = [
   "./",
   "index.html",

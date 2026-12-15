@@ -1,4 +1,4 @@
-/* Captain AI Command Center — 화면 동작 */
+/* Captain AI — 화면 동작 */
 (function () {
   "use strict";
   var C = window.CPT_CONFIG, I = window.CPT_I18N, CR = window.CPT_CREDITS, API = window.CPT_API, MD = window.CPT_MD;

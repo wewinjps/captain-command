@@ -1,4 +1,4 @@
-/* Captain AI Command Center — 설정 한 곳
+/* Captain AI — 설정 한 곳
  * 결제·가격·AI 게이트웨이 주소는 전부 이 파일에서만 바꾼다. (나머지 코드 수정 불필요)
  *
  * 결제 공급자 2곳을 동시에 넣을 수 있다.
@@ -7,14 +7,19 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.1.0",
+  version: "1.2.1",
   build: "2026-12-15",
 
   brand: {
-    name: "Captain AI Command Center",
+    name: "Captain AI",
+    sub: "Agent Command Center",
     nameLocal: {
-      ko: "캡틴 AI 커맨드센터", ja: "キャプテンAIコマンドセンター", zh: "队长AI指挥中心",
-      es: "Capitán AI Command Center", fr: "Capitaine AI Command Center", de: "Captain AI Command Center", en: "Captain AI Command Center"
+      ko: "캡틴 AI", ja: "キャプテンAI", zh: "队长AI",
+      es: "Captain AI", fr: "Captain AI", de: "Captain AI", en: "Captain AI"
+    },
+    subLocal: {
+      ko: "에이전트 커맨드센터", ja: "エージェントコマンドセンター", zh: "智能体指挥中心",
+      es: "Agent Command Center", fr: "Agent Command Center", de: "Agent Command Center", en: "Agent Command Center"
     },
     operator: "MoneyArchiveLab",
     contact: "wewinjps@gmail.com",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 — 2026-12-15
+- 정식 명칭 최종 확정: **`캡틴 AI` (ko) / `Captain AI` (en · ja · zh · es · fr · de)**
+  - 부제(작게 표기): 한국어 `에이전트 커맨드센터` · 영어/스페인어/프랑스어/독일어 `Agent Command Center` · 일본어 `エージェントコマンドセンター` · 중국어 `智能体指挥中心`
+  - 상단 브랜드·히어로: `캡틴 AI` / `Captain AI`를 크게, 부제를 바로 아래 작은 자간 넓은 글자로 표시 (`i18n.js` `brand` · `brandSub`)
+  - `<title>`·`og:title`·`application-name`·`apple-mobile-web-app-title`·`manifest` `name`/`short_name`·약관·개인정보·환불·AI 고지 본문까지 일괄 반영
+  - SW 캐시 `captain-ai-v15` (기존 설치 사용자도 새 명칭 즉시 반영)
+  - 스토어별 표기는 `docs/listing-package.md` 0번 항목
+
 ## 1.2.0 — 2026-12-15
 - 「🖥 브라우저 작업」 신설: 실제 크로미움 실행기가 사이트로 들어가 클릭·입력·로그인·다단계 진행·데이터 수집·스크린샷까지 수행
   - 실행 서버: `captain-browser` (Render 무료 · Docker · 0원), `https://captain-browser.onrender.com`

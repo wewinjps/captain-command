@@ -1,8 +1,8 @@
 {
   "id": "/captain-command/",
-  "name": "Captain AI Command Center",
+  "name": "Captain AI",
   "short_name": "Captain AI",
-  "description": "Give it any instruction: business plans, copy, translation, code, research and revenue workflows, finished in one run. 7 languages.",
+  "description": "Captain AI · Agent Command Center — give it any instruction: business plans, copy, translation, code, research and revenue workflows, finished in one run. 7 languages.",
   "start_url": "./?src=pwa",
   "scope": "./",
   "display": "standalone",
