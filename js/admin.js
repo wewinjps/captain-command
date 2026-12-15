@@ -865,8 +865,9 @@
       }
       head.textContent = "집계 시작 " + (j.since || "?") + " · 최근 갱신 " + (j.updated || "?") +
         " · 방문 " + Number(j.visits || 0).toLocaleString() + "회 · 고유 기기 " + Number(j.unique || 0).toLocaleString() + "대";
+      var ageSum = (j.ages || []).reduce(function (s, a) { return s + Number(a.n || 0); }, 0);
       var ageRows = (j.ages || []).map(function (a) {
-        return "<tr><td>" + esc(a.key) + '</td><td class="n">' + Number(a.n || 0).toLocaleString() + "</td></tr>";
+        return "<tr><td>" + esc(a.key) + '</td><td class="n">' + (ageSum ? Number(a.n || 0).toLocaleString() : "—") + "</td></tr>";
       }).join("");
       var pay = j.pay || {};
       body.innerHTML =
@@ -875,6 +876,7 @@
         '<div class="adm-h">언어</div>' +
         '<table class="adm-table"><tbody>' + rows(j.langs) + "</tbody></table>" +
         '<div class="adm-h">연령대 (선택·익명)</div>' +
+        (ageSum ? "" : '<p class="adm-note">아직 연령대를 고른 사용자가 없습니다 — 미수집 / 0명(추정으로 채우지 않습니다)</p>') +
         '<table class="adm-table"><tbody>' + ageRows + "</tbody></table>" +
         '<div class="adm-h">결제 진행</div>' +
         '<table class="adm-table"><tbody>' +
