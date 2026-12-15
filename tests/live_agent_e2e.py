@@ -54,9 +54,12 @@ def main():
                             accept_downloads=True)
         page = ctx.new_page()
         errors = []
+        bad = []
         page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
         page.on("console", lambda m: errors.append("console." + m.type + ": " + m.text)
                 if m.type == "error" else None)
+        page.on("response", lambda r: bad.append("%s %s" % (r.status, r.url[:110]))
+                if r.status >= 400 else None)
 
         page.goto(LIVE + "?noboot=1", wait_until="load")
         page.wait_for_timeout(1200)
@@ -211,6 +214,8 @@ def main():
             check("④ 사진 읽기", False, type(e).__name__ + ": " + str(e)[:200])
 
         check("콘솔 오류 0", len(errors) == 0, json.dumps(errors[:5], ensure_ascii=False))
+        results.append({"check": "4xx/5xx 응답 기록", "ok": True,
+                        "detail": json.dumps(bad[:8], ensure_ascii=False)})
         b.close()
 
     passed = sum(1 for r in results if r["ok"])
