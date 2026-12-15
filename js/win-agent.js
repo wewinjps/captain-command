@@ -273,12 +273,14 @@
   }
 
   /* ── AI 호출(취소 가능) ───────────────────────────────── */
-  function ask(msgs, atts, timeoutMs) {
+  function ask(msgs, atts, timeoutMs, ensemble) {
     var ctrl = new AbortController();
     state.ctrl = ctrl;
     return API.chat({
       mode: "deep",
-      ensemble: API.isHard ? API.isHard(msgs[msgs.length - 1].content, atts) : false,
+      /* 교차검수 여부는 '사용자가 쓴 지시문'으로 판단한다 — msgs 의 content 는 첨부·수집자료가
+       * 섞인 parts 배열이라 길이 판단이 틀어진다(2026-12-16 라이브에서 확인된 버그). */
+      ensemble: !!ensemble,
       maxTokens: 4096,
       temperature: 0.55,
       timeoutMs: timeoutMs,
@@ -397,9 +399,10 @@
       var media = CORE.hasMedia(atts);
       var msgs = [{ role: "system", content: AGENT_SYS }].concat(history(8)).concat([{ role: "user", content: content }]);
 
+      var wantEns = API.isHard ? API.isHard(text, atts) : false;
       var first;
       try {
-        first = await ask(msgs, atts, media ? 110000 : 95000);
+        first = await ask(msgs, atts, media ? 110000 : 95000, wantEns);
       } catch (e) {
         setStep(2, "done");
         return fail((e && e.code) || "net");
@@ -422,7 +425,7 @@
           { role: "user", content: VF.repairBrief(best.v, ctx) }
         ]);
         try {
-          var second = await ask(repairMsgs, [], media ? 110000 : 85000);
+          var second = await ask(repairMsgs, [], media ? 110000 : 85000, wantEns);
           if (aborted()) return fail("abort");
           var v2 = VF.verify(second.text, ctx);
           if (v2.score >= best.v.score) best = { r: second, v: v2, trial: 2 };
