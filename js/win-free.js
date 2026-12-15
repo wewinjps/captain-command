@@ -267,7 +267,8 @@
       var sec = (r.elapsed || (Date.now() - t0)) / 1000;
       am.thinking = false;
       am.text = r.text;
-      am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length });
+      am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length }) +
+        (r.degraded ? " · " + t("aiDegraded") : "");
       var ext = requestedExt(text);
       if (ext) {
         am.file = { ext: ext };

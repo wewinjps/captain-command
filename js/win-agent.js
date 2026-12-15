@@ -425,7 +425,7 @@
       am.text = best.r.text;
       am.meta = (best.r.model || "ai") + (best.r.tier ? " · " + best.r.tier : "") + " · " + sec.toFixed(1) + "s · " +
         t("chars", { n: best.r.text.length }) + " · " + t("wAgentCost", { c: CORE.agentCreditText() }) +
-        (taskData ? " · " + t("wAgentWithWeb") : "");
+        (taskData ? " · " + t("wAgentWithWeb") : "") + (best.r.degraded ? " · " + t("aiDegraded") : "");
       if (VF && best.v && best.v.issues.length) {
         var vs = VF.summary(best.v);
         am.warn = (best.v.high > 0 ? "⚠ " : "") + vs + (best.trial > 1 ? " · " + t("wAgentRepaired") : "");
