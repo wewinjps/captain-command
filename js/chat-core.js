@@ -792,6 +792,8 @@
       ["md", "txt", "html", "csv", "json", "pdf"].forEach(function (ext) {
         b.push('<button type="button" data-act="file" data-ext="' + ext + '">.' + ext + "</button>");
       });
+      /* 🔗 내 계정 연동 — Google 문서/시트로 바로 (js/accounts.js) */
+      if (global.CPT_ACCOUNTS && global.CPT_ACCOUNTS.actsHtml) b.push(global.CPT_ACCOUNTS.actsHtml());
     }
     return '<div class="bubble-acts">' + b.join("") + "</div>";
   }
@@ -859,6 +861,7 @@
         if (!m) return;
         var act = btn.getAttribute("data-act");
         var out = m.doc || m.text || "";
+        if (global.CPT_ACCOUNTS && global.CPT_ACCOUNTS.handleAct && global.CPT_ACCOUNTS.handleAct(act, out)) return;
         if (act === "copy") copyText(out);
         else if (act === "select") {
           var target = box.querySelector(".bubble-md") || box.querySelector(".bubble");

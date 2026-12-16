@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.11.0",
+  version: "1.12.0",
   build: "2026-12-16",
 
   brand: {
@@ -43,6 +43,15 @@ window.CPT_CONFIG = {
   /* 문서 출력 — 채팅 산출물을 진짜 .pdf 파일로 만드는 경로(한글 폰트·표 서식 유지) */
   report: {
     url: "https://donjul-api.onrender.com/api/report/pdf"
+  },
+
+  /* 🔗 내 계정 연동 (js/accounts.js) — GitHub · Google
+   *   토큰은 앱(브라우저 localStorage)에만 있고, 서버(/api/link/*)는 헤더로 받아 그 요청에만 쓴다.
+   *   googleClientId 는 OAuth 2.0 웹 클라이언트 ID(공개 값). 비밀키는 쓰지 않는다(앰시적 흐름).
+   */
+  link: {
+    base: "https://donjul-api.onrender.com",
+    googleClientId: ""
   },
 
   /* 운영 API — 익명 접속 집계 · 연령대(선택) · 7개 언어 공지 (js/captain-live.js, js/admin.js) */
