@@ -653,7 +653,19 @@
     render();
     paintWho();
     if (got) testGoogle();
-    /* 루프 백업 — 앱을 열 때 복구 확인 → 2분마다 백업 */
+    /* 루프 백업 — 앱을 열 때 복구 확인 → 2분마다 백업
+     *  · 커맨드센터를 처음 열면 기기 열쇠가 **나중에** 생기기 때문에, 열쇠가 생기는 순간(cpt:loopkey)
+     *    과 첫 90초(5초 간경)에도 백업을 시도한다 — 처음 업무가 백업 없이 날아가지 않게. */
+    document.addEventListener("cpt:loopkey", function () {
+      setTimeout(function () { loopRestore(false); }, 1500);
+      setTimeout(function () { loopBackup(true); }, 4000);
+    });
+    var early = 0;
+    var earlyTimer = setInterval(function () {
+      early++;
+      if (loopKey()) { loopBackup(true); clearInterval(earlyTimer); }
+      else if (early > 24) clearInterval(earlyTimer);
+    }, 5000);
     setTimeout(function () { loopRestore(false); }, 4000);
     setTimeout(function () { loopBackup(true); }, 12000);
     setInterval(function () { loopBackup(true); }, 120000);

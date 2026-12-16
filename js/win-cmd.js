@@ -559,6 +559,8 @@
   /* ── 초기화 ───────────────────────────────────────────── */
   function bind() {
     state.key = loopKey();
+    /* 🔗 내 계정 연동(js/accounts.js) — 기기 열쇠가 생긴 순간을 알려 24시간 업무를 바로 기기에 백업한다 */
+    try { document.dispatchEvent(new CustomEvent("cpt:loopkey", { detail: { key: state.key } })); } catch (e) {}
     var form = $("cmdForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); registerJob(); });
     var p = $("cmdPlan");
