@@ -51,7 +51,7 @@ window.CPT_CONFIG = {
    */
   link: {
     base: "https://donjul-api.onrender.com",
-    googleClientId: ""
+    googleClientId: "621484276433-q4gk4b9858hejk0cpugh29arcq1udje9.apps.googleusercontent.com"
   },
 
   /* 운영 API — 익명 접속 집계 · 연령대(선택) · 7개 언어 공지 (js/captain-live.js, js/admin.js) */
