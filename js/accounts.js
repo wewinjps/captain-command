@@ -450,7 +450,7 @@
         "최근 커밋:\n" + c.map(function (x) { return "- " + x.sha + " " + x.msg; }).join("\n") +
         "\n열린 이슈:\n" + (s.map(function (x) { return "- #" + x.n + " " + x.title; }).join("\n") || "- 없음") +
         "\n\n위 저장소를 근거로 다음을 해 줘: ";
-      var ta = $("freeInput") || $("cmdInput");
+      var ta = $("chatInput") || $("cmdInput");
       if (ta) {
         ta.value = text;
         try { ta.focus(); ta.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
