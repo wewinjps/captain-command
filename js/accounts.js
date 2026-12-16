@@ -178,7 +178,7 @@
       "&client_id=" + encodeURIComponent(cid) +
       "&redirect_uri=" + encodeURIComponent(redirect) +
       "&scope=" + encodeURIComponent(scope) +
-      "&include_granted_scopes=true&prompt=consent";
+      "&prompt=consent";
     try { global.location.href = url; } catch (e) { toast("로그인 창을 열지 못했습니다.", "warn"); }
   }
 
