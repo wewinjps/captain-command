@@ -498,27 +498,28 @@
 
   /* ── 드라이브 저장 테스트 — 서버 응답을 그대로 보여 준다(안 되면 왜인지 화면에서 바로 확인) ── */
   function saveTest() {
-    var box = $("linkGgData");
+    var box = $('linkGgData');
     if (!box) return;
     if (!gtToken()) { box.innerHTML = '<div class="lk-bad">Google 연결이 없습니다. 먼저 로그인해 주세요.</div>'; return; }
     box.innerHTML = '<div class="lk-dim">드라이브에 테스트 문서를 만드는 중…</div>';
-    var name = "캡틴 AI 연결 테스트 " + stamp();
-    call("/api/link/google/save", { kind: "doc", name: name, text: "캡틴 AI 연결 테스트 — 이 문서가 보이면 저장이 정상입니다." },
-      { "X-Google-Token": gtToken() }).then(function (r) {
+    var name = '캡틴 AI 연결 테스트 ' + stamp();
+    call('/api/link/google/save', { kind: 'doc', name: name, text: '캡틴 AI 연결 테스트 — 이 문서가 보이면 저장이 정상입니다.' },
+      { 'X-Google-Token': gtToken() }).then(function (r) {
       var b = r.body || {};
       if (b.ok && b.file) {
         box.innerHTML = '<div class="lk-card"><b class="lk-on">● 저장 성공</b><ul><li><a href="' +
-          esc(b.file.link || "#") + '" target="_blank" rel="noopener">' + esc(b.file.name || name) + "</a></li></ul></div>";
+          esc(b.file.link || '#') + '" target="_blank" rel="noopener">' + esc(b.file.name || name) + '</a></li></ul></div>';
         return;
       }
-      box.innerHTML = '<div class="lk-card"><b class="lk-bad">저장 실패 (HTTP ' + esc(r.status) + ")</b><div class="lk-dim">" +
-        esc(b.error || "") + (b.detail ? " · " + esc(b.detail) : "") + "</div></div>";
+      box.innerHTML = '<div class="lk-card"><b class="lk-bad">저장 실패 (HTTP ' + esc(r.status) + ')</b>' +
+        '<div class="lk-dim">' + esc(b.error || '') + (b.detail ? ' · ' + esc(b.detail) : '') + '</div></div>';
     }).catch(function (e) {
-      box.innerHTML = '<div class="lk-bad">요청 실패 · ' + esc(type(e).name) + "</div>";
+      box.innerHTML = '<div class="lk-bad">요청 실패 · ' + esc(String(e && e.name)) + '</div>';
     });
   }
 
-  function ggDisconnect() {    lsSet(K.gt, ""); lsSet(K.gtExp, "");
+  function ggDisconnect() {
+    lsSet(K.gt, ""); lsSet(K.gtExp, "");
     saveWho({ gg: "" });
     var box = $("linkGgData"); if (box) box.innerHTML = "";
     toast("Google 연결을 해제했습니다(이 기기에서 토큰 삭제).", "ok");
