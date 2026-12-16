@@ -25,6 +25,10 @@
   var CORE = global.CPT_CORE;
   var JOBS = global.CPT_JOBS;
   var VF = global.CPT_VERIFY;
+  var MEM = global.CPT_MEMORY;
+
+  var K_MSGS = "cpt.agent.msgs.v1";   /* 에이전트 대화도 기기에 저장 — 재접속해도 '이어서' */
+  var MAX_MSGS = 24;
 
   var t = function (k, v) { return I && I.t ? I.t(k, v) : k; };
   var $ = function (id) { return document.getElementById(id); };
@@ -95,6 +99,24 @@
     ];
   }
 
+  /* ── 저장/복원 (기기에만) ───────────────────────────── */
+  function loadMsgs() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(K_MSGS) || "[]");
+      if (Array.isArray(raw)) {
+        state.msgs = raw.filter(function (m) { return m && m.role && m.text && !m.thinking; }).slice(-MAX_MSGS);
+      }
+    } catch (e) { state.msgs = []; }
+  }
+  function saveMsgs() {
+    try {
+      var slim = state.msgs.filter(function (m) { return !m.thinking && m.text; }).slice(-MAX_MSGS).map(function (m) {
+        return { id: m.id, role: m.role, text: m.text, meta: m.meta || "", at: m.at || Date.now() };
+      });
+      localStorage.setItem(K_MSGS, JSON.stringify(slim));
+    } catch (e) {}
+  }
+
   /* ── 화면 ─────────────────────────────────────────────── */
   function emptyBlock() {
     return '<div class="chat-empty">' +
@@ -155,7 +177,9 @@
     "### 실행 결과 — the deliverable itself (text, table, document, code, plan, summary, creative piece).",
     "### 다음 단계 — one line: what you need from the user or what to run next.",
     "Rules:",
-    "- Continue the conversation with memory of previous turns; keep earlier decisions.",
+    "- Work like a Pickle-grade operator: before answering, silently (1) restate the real goal, (2) decompose it into the 3–6 steps that decide the outcome, (3) decide which evidence each step needs — BROWSER RESULT, LIVE WEB SEARCH RESULTS, attachments, LONG-TERM MEMORY or earlier turns — and actually use it, (4) self-check: recompute numbers, copy names/dates/amounts from the source, ensure every requested item is covered and every code block is closed, (5) deliver the finished file, table, link or document. Never guess what you can check.",
+    "- Continue the conversation with memory of previous turns and of the [LONG-TERM MEMORY] block; keep earlier decisions. When the user says 이어서/계속/아까/어제, continue from the saved context instead of starting over.",
+    "- When a [LIVE WEB SEARCH RESULTS] block is attached, it is your evidence for time-sensitive claims. Cite the exact source URL next to the claim as [제목](URL) and put the used URLs under **출처**. Never cite a URL that is not in the block and never invent facts beyond it.",
     "- If the user gives a site address and asks to visit/collect/check, the app opens a real browser; its collected result is attached to the message under 'BROWSER RESULT'. Write the report from it: put the real rows into a markdown table and keep the real links. Never claim access you do not have.",
     "- When 'BROWSER RESULT' is attached, cite what was actually collected and say plainly if it was fewer rows than asked, blocked, or empty.",
     "- Copy every link from 'BROWSER RESULT' character for character. A domain shown as the link label is fine, but the address in the parentheses must be the FULL collected URL — never shorten it, never swap it for the site home page.",
@@ -426,7 +450,11 @@
 
       var content = CORE.contentFor((text || t("wAttachOnly")) + taskData, atts);
       var media = CORE.hasMedia(atts);
-      var msgs = [{ role: "system", content: AGENT_SYS }].concat(history(8)).concat([{ role: "user", content: content }]);
+      /* 장기기억 — 이 기기에 쌓인 지난 세션 요약을 system 에 자동 주입 */
+      var memBlock = "";
+      try { if (MEM) memBlock = MEM.promptBlock("agent", text, MEM.sessionId("agent")); } catch (e) { memBlock = ""; }
+      var msgs = [{ role: "system", content: AGENT_SYS + (memBlock ? "\n\n" + memBlock : "") }]
+        .concat(history(8)).concat([{ role: "user", content: content }]);
 
       var wantEns = API.isHard ? API.isHard(text, atts) : false;
       var first;
@@ -473,7 +501,12 @@
       am.meta = (best.r.model || "ai") + (best.r.tier ? " · " + best.r.tier : "") + " · " + sec.toFixed(1) + "s · " +
         t("chars", { n: best.r.text.length }) + " · " + t("wAgentCost", { c: CORE.agentCreditText() }) +
         (taskData ? " · " + t("wAgentWithWeb") : "") + (best.r.degraded ? " · " + t("aiDegraded") : "") +
-        (best.r.ensemble && best.r.ensemble.used ? " · " + t("aiEnsemble", { n: (best.r.ensemble.members || []).length }) : "");
+        (best.r.ensemble && best.r.ensemble.used ? " · " + t("aiEnsemble", { n: (best.r.ensemble.members || []).length }) : "") +
+        (best.r.search && best.r.search.used ? " · 🔎 " + (best.r.search.count || 0) : "");
+      if (best.r.sources && best.r.sources.length) am.sources = best.r.sources;
+      /* 장기기억에 이번 주고받기 기록 */
+      try { if (MEM) MEM.record("agent", MEM.sessionId("agent"), text || t("wAttachOnly"), best.r.text); } catch (e) {}
+      saveMsgs();
       if (VF && best.v && best.v.issues.length) {
         var vs = VF.summary(best.v);
         am.warn = (best.v.high > 0 ? "⚠ " : "") + vs + (best.trial > 1 ? " · " + t("wAgentRepaired") : "");
@@ -584,6 +617,8 @@
       state.atts = [];
       paintTray();
       paintRail();
+      saveMsgs();
+      try { if (MEM) MEM.newSession("agent"); } catch (e) {}
       paint();
     });
 
@@ -595,6 +630,7 @@
 
   function init() {
     if (!$("panelAgent")) return;
+    loadMsgs();
     bind();
     paintHead();
     paint();

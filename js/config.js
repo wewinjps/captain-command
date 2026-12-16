@@ -7,7 +7,7 @@
  * active 를 바꾸면 화면의 결제 버튼이 그쪽으로 붙는다. 비어 있는 쪽은 자동으로 다른 쪽을 쓴다.
  */
 window.CPT_CONFIG = {
-  version: "1.10.0",
+  version: "1.11.0",
   build: "2026-12-16",
 
   brand: {
@@ -68,11 +68,13 @@ window.CPT_CONFIG = {
   },
 
   /* ── 채팅 첨부 ──────────────────────────────────────────
-   * 파일은 기기에 남고, 내용(텍스트)과 기기에서 계산한 이미지·동영상 특성만 AI 로 보낸다.
-   * vision: 게이트웨이가 이미지 픽셀을 전달할 수 있게 되면 true 로 바꾼다(현재 엔진은 전달하지 않는다).
+   * 파일은 기기에 남고, 게이트웨이로 실제 내용이 전달된다(사진 픽셀·PDF·문서 텍스트·동영상).
+   * vision: 게이트웨이가 사진·PDF 를 엔진에 넣을 수 있게 됐다(2026-12-16 — Gemini + Pollinations 대형 비전).
+   * webSearch: 최신 정보 질문이면 서버가 무료 웹검색을 해 출처 URL 과 함께 답한다.
    */
   chat: {
-    vision: false,
+    vision: true,
+    webSearch: true,
     maxFiles: 5,
     maxFileMB: 25,
     maxTextChars: 12000,
@@ -237,6 +239,7 @@ window.CPT_CONFIG = {
     unlocked: "cpt.unlocked.v1",
     plan: "cpt.plan.v1",
     mode: "cpt.mode",
-    installDismissed: "cpt.install.dismissed"
+    installDismissed: "cpt.install.dismissed",
+    memory: "cpt.memory.v1"
   }
 };

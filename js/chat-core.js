@@ -253,12 +253,14 @@
   }
 
   /* OpenAI 형식 content 배열(텍스트 + 사진/PDF/동영상) 만들기 */
+  function visionOn() { return !(C.chat && C.chat.vision === false); }
+
   function contentFor(text, atts) {
     var parts = [];
     var head = attachSummary(atts);
     var body = (head ? head + "\n\n" : "") + t("wUserInstruction") + "\n" + String(text || "");
     parts.push({ type: "text", text: body });
-    (atts || []).forEach(function (a) {
+    if (visionOn()) (atts || []).forEach(function (a) {
       if (!a.media) return;
       if (a.kind === "image") {
         parts.push({ type: "image_url", image_url: { url: "data:" + a.media.mime + ";base64," + a.media.b64 } });
@@ -278,6 +280,7 @@
   }
 
   function hasMedia(atts) {
+    if (!visionOn()) return false;
     return (atts || []).some(function (a) { return !!a.media; });
   }
 
@@ -818,6 +821,17 @@
       if (m.task && global.CPT_BROWSER) body += '<div class="bt-data chat-bt">' + global.CPT_BROWSER.dataHtml(m.task) + "</div>";
       if (m.warn) body += '<p class="bubble-warn">' + esc(m.warn).replace(/\n/g, "<br>") + "</p>";
       if (m.meta) body += '<p class="bubble-meta">' + esc(m.meta) + "</p>";
+      /* 검색 출처 — 답 본문에 빠진 출처가 있으면 클릭되는 링크로 함께 보여 준다 */
+      if (m.sources && m.sources.length) {
+        var srcBody = String(m.text || "");
+        var missing = m.sources.filter(function (s) { return s && s.url && srcBody.indexOf(s.url) < 0; });
+        if (missing.length) {
+          body += '<div class="bubble-src"><b>출처</b>' + missing.slice(0, 5).map(function (s) {
+            return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+              esc(String(s.title || s.url).slice(0, 80)) + "</a>";
+          }).join("") + "</div>";
+        }
+      }
       if (global.CPT_DELIVER && m.text) body += global.CPT_DELIVER.artifactBar(m);
       if (m.offer) {
         body += '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' + esc(t("chatWebOfferBtn")) +

@@ -23,6 +23,9 @@
     "13) When a request asks you to give a real working product (a tool, a page, an ebook), finish the whole thing in one answer: the deliverable first, then only the short notes the user needs to use or sell it.",
     "14) NEVER invent facts about the user or the user's business: no made-up name, address, career history, credentials, awards, customer reviews, testimonials or sales figures. When a deliverable needs them (an author bio, a shop address, a price), write a clearly marked line asking for it, such as '저자 소개: (대표님 소개 1~2문장을 넣어 주세요)', and list it under '확인이 필요한 값' at the end.",
     "15) A calculator must let the user enter every value that decides the answer and must compute it in the open: for tax, that means income type, expense rate or 단순경비율, deductions and the progressive brackets, with the formula shown on screen. A single flat percentage is allowed only when the page itself says 간이(추정) and lists the inputs it leaves out.",
+    "16) Think like a chief of staff before you write: restate the real goal, pick the 2–4 facts that decide the answer, check each against the attached material, the live search results, the browser result or earlier turns, then deliver the finished product. Do not guess what can be checked; say plainly what you could not verify.",
+    "17) When a [LIVE WEB SEARCH RESULTS] block is attached, it is your evidence for time-sensitive claims. Cite the exact source URL next to the claim as [제목](URL) and end with a short **출처** list of the URLs you actually used. Never cite a URL that is not in the block and never invent facts beyond it.",
+    "18) When [LONG-TERM MEMORY] is attached, continue the earlier work instead of restarting and keep earlier decisions. Never invent memories that are not listed there."
   ].join("\n");
 
   function modeSystem(mode) {
@@ -101,6 +104,9 @@
     };
     /* 교차검수 앙상블("200% 모드") — 서로 다른 모델 2~3개의 답을 합성한다(중요·복잡 요청에만) */
     if (opts.ensemble) body.ensemble = true;
+    /* 최신 정보 자동 웹검색 — server-side auto (default). false 로 끌 수도 있다. */
+    if (opts.webSearch === false) body.web_search = false;
+    else if (opts.webSearch === true) body.web_search = true;
 
     var started = Date.now();
     var urls = [C.api.url].concat(C.api.fallbackUrls || []);
@@ -124,6 +130,9 @@
           tier: r.body.tier || "",
           degraded: !!r.body.degraded,
           ensemble: r.body.ensemble || null,
+          /* 웹검색 출처 — 서버가 실제로 검색해 넘긴 결과의 URL 목록 */
+          sources: r.body.sources || [],
+          search: r.body.search || null,
           ms: r.body.ms || (Date.now() - started),
           elapsed: Date.now() - started
         };
@@ -175,5 +184,17 @@
     return HARD.test(s) && s.length >= 60;
   }
 
-  global.CPT_API = { run: run, chat: chat, warm: warm, system: SYS_BASE, isHard: isHard };
+  /* 무료 실시간 웹검색 — 서버 /api/ai/search (출처 URL). 실패하면 빈 배열. */
+  function search(q, limit) {
+    var base = String((C.api && C.api.url) || "").replace(/\/api\/v1\/.*$/, "");
+    if (!base) return Promise.resolve([]);
+    var url = base + "/api/ai/search?q=" + encodeURIComponent(String(q || "").slice(0, 200)) +
+      (limit ? "&limit=" + encodeURIComponent(limit) : "");
+    return fetch(url, { cache: "no-store", headers: { "X-Proxy-Token": (C.api && C.api.token) || "" } })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) { return (j && j.sources) || []; })
+      .catch(function () { return []; });
+  }
+
+  global.CPT_API = { run: run, chat: chat, warm: warm, search: search, system: SYS_BASE, isHard: isHard };
 })(window);

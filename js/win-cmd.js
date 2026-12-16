@@ -33,7 +33,9 @@
     lastRepair: 0,
     failStreak: 0,
     escalated: {},
-    planText: ""
+    planText: "",
+    seeding: false,
+    lastSeedTry: 0
   };
 
   function base() { return (C.live && C.live.base) || ""; }
@@ -246,12 +248,31 @@
     el.textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
   }
 
+  /* ── 기본 리서치·점검 루프 — 24시간 루프가 빈손(jobs:0)이면 서버에 기본 루프를 등록한다 ── */
+  function seedDefaults() {
+    var now = Date.now();
+    if (state.seeding || now - state.lastSeedTry < 30000) return;
+    state.seeding = true;
+    state.lastSeedTry = now;
+    fetchJson(api("/api/captain/loop/seed"), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: state.key })
+    }).then(function (r) {
+      state.seeding = false;
+      if (r.ok && r.body && r.body.ok && r.body.seeded) {
+        pushLog("기본 리서치·점검 루프 " + r.body.seeded + "개 등록", "ok");
+        refresh(true);
+      }
+    }).catch(function () { state.seeding = false; });
+  }
+
   function refresh(loud) {
     if (!state.key) return Promise.resolve();
     return fetchJson(api("/api/captain/loop/jobs?key=" + encodeURIComponent(state.key))).then(function (r) {
       if (!r.ok || !r.body || !r.body.ok) return;
       var prev = state.jobs.map(function (j) { return j.id + ":" + j.rounds + ":" + j.fail; }).join("|");
       state.jobs = r.body.jobs || [];
+      if (!state.jobs.length) seedDefaults();
       state.kpi = r.body.kpi || state.kpi;
       paintKpi();
       paintJobs();

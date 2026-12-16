@@ -17,6 +17,7 @@
   var API = global.CPT_API;
   var CORE = global.CPT_CORE;
   var JOBS = global.CPT_JOBS;
+  var MEM = global.CPT_MEMORY;
 
   var t = function (k, v) { return I && I.t ? I.t(k, v) : k; };
   var $ = function (id) { return document.getElementById(id); };
@@ -196,6 +197,13 @@
   }
 
   function runOne(text, atts) {
+    /* 이전 주고받기(같은 세션 + 복원된 지난 대화)를 함께 보낸다 — '이어서'가 되게 */
+    var prev = state.msgs.filter(function (m) {
+      return !m.thinking && (m.role === "user" || m.role === "ai") && m.text && String(m.text).trim();
+    }).slice(-8);
+    var historyMsgs = prev.map(function (m) {
+      return { role: m.role === "user" ? "user" : "assistant", content: String(m.text).slice(0, 2000) };
+    });
     var um = { id: CORE.uid("u"), role: "user", text: text, atts: atts, at: Date.now() };
     var am = { id: CORE.uid("a"), role: "ai", thinking: true, stage: t("wThinking"), text: "" };
     state.msgs.push(um, am);
@@ -278,24 +286,35 @@
     var media = CORE.hasMedia(atts);
     state.ctrl = new AbortController();
 
+    /* 장기기억 — 이 기기에 쌓인 지난 세션 요약(및 '이어서'면 직전 대화)을 system 에 자동 주입 */
+    var memBlock = "";
+    try { if (MEM) memBlock = MEM.promptBlock("free", text, MEM.sessionId("free")); } catch (e) { memBlock = ""; }
+    var sysNow = (API.system || "") + "\n\n" + sysExtra(text) + (memBlock ? "\n\n" + memBlock : "");
+
     API.chat({
       mode: "smart",
       ensemble: API.isHard ? API.isHard(text, atts) : false,
+      webSearch: (typeof (C.chat || {}).webSearch === "boolean") ? C.chat.webSearch : undefined,
       maxTokens: media ? 4096 : 3200,
       temperature: 0.55,
       timeoutMs: media ? 100000 : 70000,
       signal: state.ctrl.signal,
       messages: [
-        { role: "system", content: (API.system || "") + "\n\n" + sysExtra(text) },
+        { role: "system", content: sysNow }
+      ].concat(historyMsgs).concat([
         { role: "user", content: content }
-      ]
+      ])
     }).then(function (r) {
       var sec = (r.elapsed || (Date.now() - t0)) / 1000;
       am.thinking = false;
       am.text = r.text;
       am.meta = (r.model || "ai") + " · " + sec.toFixed(1) + "s · " + t("chars", { n: r.text.length }) +
         (r.degraded ? " · " + t("aiDegraded") : "") +
-        (r.ensemble && r.ensemble.used ? " · " + t("aiEnsemble", { n: (r.ensemble.members || []).length }) : "");
+        (r.ensemble && r.ensemble.used ? " · " + t("aiEnsemble", { n: (r.ensemble.members || []).length }) : "") +
+        (r.search && r.search.used ? " · 🔎 " + (r.search.count || 0) : "");
+      if (r.sources && r.sources.length) am.sources = r.sources;
+      /* 장기기억에 이번 주고받기를 기록 */
+      try { if (MEM) MEM.record("free", MEM.sessionId("free"), text || t("wAttachOnly"), r.text); } catch (e) {}
       var ext = requestedExt(text);
       if (ext) {
         am.file = { ext: ext };
@@ -451,6 +470,8 @@
       state.atts = [];
       paintTray();
       saveMsgs();
+      /* 새 대화 — 장기기억에는 지난 세션이 남아 '어제 하던 거 이어서'가 계속 된다 */
+      try { if (MEM) MEM.newSession("free"); } catch (e) {}
       paint();
     });
 
