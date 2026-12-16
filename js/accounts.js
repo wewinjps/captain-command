@@ -279,21 +279,43 @@
     return "";
   }
 
+  /* 무중단 복구 훅 (2026-12-16) — 재배포 직후 502·빈 응답이 와도 몇 초 뒤 스스로 다시 맞춘다. */
+  var loopRetry = 0, loopRetryTimer = 0;
+  function loopRetryLater(fn) {
+    if (loopRetry >= 6) return;
+    loopRetry++;
+    if (loopRetryTimer) return;
+    var wait = Math.min(120000, 8000 * Math.pow(2, loopRetry - 1));
+    loopRetryTimer = setTimeout(function () { loopRetryTimer = 0; if (loopKey()) fn(); }, wait);
+  }
+  function loopSyncCheck() {
+    /* 서버 재직후 점검: 서버 건수가 기기 백업보다 적으면 /import 로 되살리고 결과를 다시 읽어 확인한다. */
+    return loopRestore(false);
+  }
+
   function loopBackup(silent) {
     var key = loopKey();
     if (!key) return Promise.resolve(false);
     return fetch(base() + "/api/captain/loop/export?key=" + encodeURIComponent(key), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) return false;
         var jobs = j.jobs || [];
-        if (!jobs.length && lsJson(K.loop)) return false;    /* 빈 응답으로 좋은 백업을 덮어쓰지 않는다 */
+        if (!jobs.length && lsJson(K.loop)) {
+          /* 재배포로 서버가 비었는데 이 기기에 백업이 있으면 — 다음 2분을 기다리지 않고 바로 되살린다 */
+          setTimeout(function () { loopRestore(false); }, 1200);
+          return false;
+        }
+        loopRetry = 0;
         lsSet(K.loop, JSON.stringify({ at: j.at || new Date().toISOString(), jobs: jobs }));
         lsSet(K.loopAt, j.at || new Date().toISOString());
         paintLoop();
         if (!silent) toast("24시간 업무 " + jobs.length + "건을 이 기기에 백업했습니다.", "ok");
         return true;
-      }).catch(function () { return false; });
+      }).catch(function () {
+        loopRetryLater(function () { loopBackup(true); });   /* 재배포 중 502·네트워크 끊김 → 잠시 뒤 자동 재시도 */
+        return false;
+      });
   }
 
   function loopRestore(force) {
@@ -305,20 +327,36 @@
       return Promise.resolve(false);
     }
     return fetch(base() + "/api/captain/loop/jobs?key=" + encodeURIComponent(key), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
         var have = (j && j.jobs) ? j.jobs.length : 0;
-        if (have >= bak.jobs.length && !force) return false;   /* 서버가 더 최신이면 건드리지 않는다 */
+        if (have >= bak.jobs.length && !force) { loopRetry = 0; return false; }   /* 서버가 더 최신이면 건드리지 않는다 */
         return call("/api/captain/loop/import", { key: key, jobs: bak.jobs, mode: "merge" })
           .then(function (r2) {
             var b = r2.body || {};
             if (b.ok && b.restored > 0) {
-              toast("백업에서 24시간 업무 " + b.restored + "건을 되살렸습니다.", "ok");
-              return true;
+              /* 무결성 확인 — 되살린 뒤 서버를 다시 읽어 건수가 백업과 맞는지 본다. 모자라면 다음 차수에 이어 복구. */
+              return fetch(base() + "/api/captain/loop/jobs?key=" + encodeURIComponent(key), { cache: "no-store" })
+                .then(function (rr) { return rr.json(); })
+                .then(function (vj) {
+                  var nowN = (vj && vj.jobs) ? vj.jobs.length : 0;
+                  var okAll = nowN >= bak.jobs.length;
+                  loopRetry = 0;
+                  toast("백업에서 24시간 업무 " + b.restored + "건을 되살렸습니다." +
+                        (okAll ? " · 무결성 확인" : " · " + nowN + "/" + bak.jobs.length + "건 확인"), okAll ? "ok" : "warn");
+                  if (!okAll) loopRetryLater(function () { loopRestore(false); });
+                  return true;
+                })
+                .catch(function () { loopRetry = 0; toast("백업에서 24시간 업무 " + b.restored + "건을 되살렸습니다.", "ok"); return true; });
             }
+            if (b.ok && b.restored === 0) { loopRetry = 0; return false; }
+            loopRetryLater(function () { loopRestore(false); });
             return false;
           });
-      }).catch(function () { return false; });
+      }).catch(function () {
+        loopRetryLater(function () { loopRestore(false); });   /* 재배포 중 502 → 잠시 뒤 자동 재시도 */
+        return false;
+      });
   }
 
   function paintLoop() {
@@ -694,7 +732,13 @@
     setInterval(function () { loopBackup(true); }, 120000);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) loopBackup(true);
+      else { loopRestore(false); }             /* 화면으로 돌아오면 서버 재배포 여부를 바로 확인·복구 */
     });
+    window.addEventListener("online", function () {   /* 재연결(재배포 직후 포함) → 즉시 동기화 */
+      setTimeout(function () { loopRestore(false); }, 1200);
+      setTimeout(function () { loopBackup(true); }, 4000);
+    });
+    setTimeout(function () { loopSyncCheck(); }, 15000);   /* 부팅 15초 뒤 한 번 더 — 서버가 막 깨어난 직후를 잡는다 */
   }
 
   global.CPT_ACCOUNTS = {
