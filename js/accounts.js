@@ -485,7 +485,9 @@
             var link = f.link ? '<a href="' + esc(f.link) + '" target="_blank" rel="noopener">열기</a>' : "";
             return "<li>" + esc(f.name) + ' <span class="lk-dim">' + esc(String(f.modified || "").slice(0, 10)) + "</span> " + link + "</li>";
           }).join("") + "</ul>";
-        } else html += '<div class="lk-bad">' + esc(c.error || "드라이브 파일을 읽지 못았습니다") + "</div>";
+        } else if (c.ok) {
+          html += '<div class="lk-dim">앱으로 만든 파일이 아직 없습니다. 답변의 <b>📄 Docs · 📊 Sheets</b> 를 누르면 이 드라이브에 바로 저장됩니다.</div>';
+        } else html += '<div class="lk-bad">' + esc(c.error || "드라이브 파일을 읽지 못했습니다") + "</div>";
         html += '<div class="lk-acts"><button type="button" data-ggtest="1">다시 확인</button>' +
           '<button type="button" data-ggoff="1">연결 해제</button></div></div>';
         if (box) box.innerHTML = html;
