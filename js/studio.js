@@ -159,13 +159,13 @@
   }
 
   function emptyBlock() {
-    var sug = [
-      { icon: "📊", key: 0 },
-      { icon: "✍️", key: 1 },
-      { icon: "🌐", key: 2 },
-      { icon: "📑", key: 5 }
-    ];
     var tpl = (I && I.templates) || [];
+    // 🏆 공모전 출품이 이번 시즌 기본 추천(2026-12-16 #43238·#43281) — 없으면 예전 4개 그대로.
+    var cIdx = -1;
+    for (var i = 0; i < tpl.length; i++) { if (tpl[i] && tpl[i].id === "contest") { cIdx = i; break; } }
+    var sug = cIdx >= 0
+      ? [{ icon: "🏆", key: cIdx }, { icon: "📊", key: 0 }, { icon: "✍️", key: 1 }, { icon: "📑", key: 5 }]
+      : [{ icon: "📊", key: 0 }, { icon: "✍️", key: 1 }, { icon: "🌐", key: 2 }, { icon: "📑", key: 5 }];
     var u = user();
     var title = (u && u.nick) ? greetText() : t("chatEmptyTitle");
     var html = '<div class="chat-empty">' +

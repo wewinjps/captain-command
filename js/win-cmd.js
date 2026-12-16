@@ -540,6 +540,47 @@
     setInterval(function () { if (state.watch) watchTick(); }, 60000);
   }
 
+  /* 🏆 공모전 집중 모드 (2026-12-16 #43238·#43256·#43281·#43292)
+     data/focus-mode.json 의 contest_only=true 이면 AI 커맨드센터(24시간 루프)의 기본 일감을
+     '공모전 출품 패키지'로 세팅하고, 지휘실 위에 배너를 띄운다. 파일이 없거나 꺼져 있으면 아무것도 안 한다. */
+  var FOCUS_TEXT = {
+    ko: "공모전 출품 패키지를 매 회차 1건씩 만들어 대표 확인 목록에 올려줘. ① 새 국내·전세계 공모전 후보 3건 발굴(참가비 0원·저작권 비양도·생성형 AI 허용·개인 참여 가능) ② 통과한 1건은 요강 대조 → 배점 대응 본문 → 0원 예산 → 마감 역산 일정까지 완성 ③ 제출은 절대 하지 말고 '승인 대기'로만 남겨. 확인 못 한 마감·상금은 '확인 필요'로 표시.",
+    en: "Produce one contest entry package each round and leave it in the owner approval list. (1) find 3 new domestic/global contests (free entry, no rights transfer, generative AI allowed, individuals eligible) (2) take one that passes and finish it: brief check, scoring-mapped text, zero-cost budget, deadline-back schedule (3) never submit — stop at 'awaiting approval'. Mark unverified deadlines and prizes as 'needs checking'.",
+    ja: "毎回1件、コンテスト出品パッケージを作り代表確認リストに入れてください。①新しい国内・世界の公募候補を3件発掘(参加費0円・著作権非譲渡・生成AI可・個人参加可) ②通過した1件は要項照合→配点対応本文→0円予算→締切逆算日程まで完成 ③提出は絶対にせず「承認待ち」で止める。未確認の締切・賞金は「要確認」。",
+    zh: "每轮做出1份参赛作品包并放入代表确认清单。①发掘3个新的国内/全球征稿(免费、版权不转让、允许生成式AI、个人可参加) ②通过的一件完成:要项对照→按评分写的正文→零预算→按截止日倒排 ③绝不提交,停在「等待批准」。未确认的截止日与奖金标「需确认」。",
+    es: "Prepara un paquete de concurso por ronda y déjalo en la lista de aprobación. (1) busca 3 concursos nuevos (entrada gratis, sin cesión de derechos, IA generativa permitida, personas individuales) (2) elige uno que pase y complétalo: bases, texto según criterios, presupuesto cero, calendario inverso (3) nunca envíes: termina en «pendiente de aprobación». Marca lo no verificado como «por comprobar».",
+    fr: "Préparez un dossier de candidature par cycle et laissez-le dans la liste de validation. (1) trouvez 3 concours nouveaux (gratuit, sans cession de droits, IA générative autorisée, candidats individuels) (2) retenez-en un et terminez-le : règlement, texte aligné sur les critères, budget zéro, rétroplanning (3) n'envoyez jamais : arrêtez à « en attente de validation ». Marquez « à vérifier » ce qui n'est pas confirmé.",
+    de: "Erstelle pro Runde ein Wettbewerbs-Paket und lege es in die Freigabeliste. (1) finde 3 neue Wettbewerbe (kostenlos, keine Rechteabtretung, generative KI erlaubt, Einzelpersonen) (2) wähle einen und stelle ihn fertig: Ausschreibung, kriteriengenauer Text, Null-Budget, rückwärts gerechneter Zeitplan (3) niemals einreichen — bei „wartet auf Freigabe“ stoppen. Ungeprüftes als „zu prüfen“ markieren."
+  };
+
+  function focusLang() {
+    var l = (global.CPT_CONFIG && global.CPT_CONFIG.lang) || (global.CPT_I18N && global.CPT_I18N.lang) || "ko";
+    return FOCUS_TEXT[l] ? l : "ko";
+  }
+
+  function applyFocusMode() {
+    var url = "data/focus-mode.json?t=" + Date.now();
+    fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
+      if (!f || f.contest_only !== true) return;
+      var panel = $("panelOps");
+      if (panel && !$("cmdFocus")) {
+        var box = document.createElement("div");
+        box.id = "cmdFocus";
+        box.className = "cmd-focus";
+        box.style.cssText = "margin:12px 0;padding:10px 14px;border-radius:12px;" +
+          "background:linear-gradient(90deg,rgba(255,190,80,.18),rgba(255,92,114,.10));" +
+          "border:1px solid rgba(255,190,80,.42);font-size:12.5px;line-height:1.5;color:#FFE0B0";
+        box.innerHTML = "🏆 <b>공모전 집중 모드 가동 중</b> — 24시간 루프의 기본 일감이 공모전 출품 패키지입니다. " +
+          "제출·발송·게시는 대표 승인 뒤에만 합니다(자동 0건).";
+        var form = $("cmdForm");
+        if (form && form.parentNode) form.parentNode.insertBefore(box, form);
+        else panel.insertBefore(box, panel.firstChild);
+      }
+      var ta = $("cmdInput");
+      if (ta && !ta.value.trim()) ta.value = FOCUS_TEXT[focusLang()]();
+    }).catch(function () { /* 파일이 없으면 평소 화면 그대로 */ });
+  }
+
   function paintEvery() {
     var sel = $("cmdEvery");
     if (!sel) return;
@@ -572,6 +613,7 @@
     var sr = $("selfRepair");
     if (sr) sr.addEventListener("click", selfRepair);
     paintEvery();
+    applyFocusMode();
     bindWatch();
     setInterval(paintClock, 1000);
     paintClock();
