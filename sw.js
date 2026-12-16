@@ -4,7 +4,7 @@
  *  · AI 호출(POST)과 외부 도메인은 절대 캐시하지 않는다(항상 네트워크).
  *  · 새 버전은 CACHE 이름을 올려서 배포한다.
  */
-var CACHE = "captain-ai-v50";
+var CACHE = "captain-ai-v51";
 var SHELL = [
   "./",
   "index.html",
@@ -12,6 +12,7 @@ var SHELL = [
   "css/app.css",
   "css/captain3.css",
   "version.json",
+  "pwa-update.js",
   "js/config.js",
   "js/i18n.js",
   "js/i18n-app.js",
