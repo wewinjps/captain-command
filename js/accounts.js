@@ -213,7 +213,7 @@
           try { global.open(b.file.link, "_blank", "noopener"); } catch (e) {}
           return true;
         }
-        toast((b.error || "저장하지 못했습니다") + " — 대신 파일로 내려받고 붙여넣기 안내를 띄웁니다.", "warn");
+        toast((b.error || "저장하지 못했습니다") + (b.detail ? " · " + String(b.detail).slice(0, 80) : "") + " — 대신 파일로 내려받고 붙여넣기 안내를 띄웁니다.", "warn");
         return docFallback(text, name);
       });
   }
@@ -243,7 +243,7 @@
           try { global.open(b.file.link, "_blank", "noopener"); } catch (e) {}
           return true;
         }
-        toast((b.error || "저장하지 못했습니다") + " — CSV 로 내려받습니다.", "warn");
+        toast((b.error || "저장하지 못했습니다") + (b.detail ? " · " + String(b.detail).slice(0, 80) : "") + " — CSV 로 내려받습니다.", "warn");
         return sheetFallback(csv, name);
       });
   }
@@ -496,8 +496,29 @@
     });
   }
 
-  function ggDisconnect() {
-    lsSet(K.gt, ""); lsSet(K.gtExp, "");
+  /* ── 드라이브 저장 테스트 — 서버 응답을 그대로 보여 준다(안 되면 왜인지 화면에서 바로 확인) ── */
+  function saveTest() {
+    var box = $("linkGgData");
+    if (!box) return;
+    if (!gtToken()) { box.innerHTML = '<div class="lk-bad">Google 연결이 없습니다. 먼저 로그인해 주세요.</div>'; return; }
+    box.innerHTML = '<div class="lk-dim">드라이브에 테스트 문서를 만드는 중…</div>';
+    var name = "캡틴 AI 연결 테스트 " + stamp();
+    call("/api/link/google/save", { kind: "doc", name: name, text: "캡틴 AI 연결 테스트 — 이 문서가 보이면 저장이 정상입니다." },
+      { "X-Google-Token": gtToken() }).then(function (r) {
+      var b = r.body || {};
+      if (b.ok && b.file) {
+        box.innerHTML = '<div class="lk-card"><b class="lk-on">● 저장 성공</b><ul><li><a href="' +
+          esc(b.file.link || "#") + '" target="_blank" rel="noopener">' + esc(b.file.name || name) + "</a></li></ul></div>";
+        return;
+      }
+      box.innerHTML = '<div class="lk-card"><b class="lk-bad">저장 실패 (HTTP ' + esc(r.status) + ")</b><div class="lk-dim">" +
+        esc(b.error || "") + (b.detail ? " · " + esc(b.detail) : "") + "</div></div>";
+    }).catch(function (e) {
+      box.innerHTML = '<div class="lk-bad">요청 실패 · ' + esc(type(e).name) + "</div>";
+    });
+  }
+
+  function ggDisconnect() {    lsSet(K.gt, ""); lsSet(K.gtExp, "");
     saveWho({ gg: "" });
     var box = $("linkGgData"); if (box) box.innerHTML = "";
     toast("Google 연결을 해제했습니다(이 기기에서 토큰 삭제).", "ok");
@@ -575,7 +596,8 @@
       "연결하면 <b>내 드라이브에 문서·시트로 직접 저장</b>합니다.</p>" +
       '<div id="linkGgData" class="lk-data"></div>' +
       '<div class="lk-acts"><button type="button" class="btn btn-ghost btn-sm" id="linkScriptCopy">Apps Script 코드 복사</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" id="linkScriptOpen">script.new 열기</button></div>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="linkScriptOpen">script.new 열기</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="linkGgSaveTest">드라이브 저장 테스트</button></div>' +
       '<p class="lk-dim">Apps Script 는 0원 — 매일 자동 기록·문서 생성·메일 발송을 구글 안에서 돌립니다.</p></div>' +
 
       '<div class="lk-sec"><div class="card-head"><h3>♾ 24시간 업무 영구 보존</h3></div>' +
@@ -607,6 +629,7 @@
     on("linkGgOff", "click", ggDisconnect);
     on("linkScriptCopy", "click", copyScript);
     on("linkScriptOpen", "click", openScript);
+    on("linkGgSaveTest", "click", saveTest);
     on("linkLoopBak", "click", function () { loopBackup(false); });
     on("linkLoopRes", "click", function () { loopRestore(true); });
     on("linkGClient", "change", function () {
