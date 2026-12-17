@@ -286,6 +286,9 @@
   }
 
   function refresh(loud) {
+    /* 계정 로그인 뒤 서버가 준 24시간 업무 열쇠로 바뀌었으면 그 열쇠를 쓴다 */
+    var _k = loopKey();
+    if (_k && _k !== state.key) state.key = _k;
     if (!state.key) return Promise.resolve();
     return fetchJson(api("/api/captain/loop/jobs?key=" + encodeURIComponent(state.key))).then(function (r) {
       if (!r.ok || !r.body || !r.body.ok) return;
@@ -626,6 +629,11 @@
     try { document.dispatchEvent(new CustomEvent("cpt:loopkey", { detail: { key: state.key } })); } catch (e) {}
     global.addEventListener("cpt:vip", function () { try { refresh(true); } catch (e) {} });
     document.addEventListener("cpt:auth", function () { try { refresh(true); } catch (e) {} });
+    /* 계정의 24시간 업무 열쇠가 도착하면(로그인·/me) 그 열쇠로 현황판을 즉시 다시 그린다 (#46243 실측에서 발견) */
+    document.addEventListener("cpt:loopkey", function (e) {
+      var k = (e.detail && e.detail.key) || "";
+      if (k && k !== state.key) { state.key = k; try { refresh(true); } catch (e2) {} }
+    });
     var form = $("cmdForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); registerJob(); });
     var p = $("cmdPlan");

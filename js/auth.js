@@ -187,7 +187,12 @@
       a.nick = acc.nick || a.nick;
       a.username = acc.username || a.username;
       a.id = acc.id || a.id;
-      if (acc.loop_key) { a.loop_key = acc.loop_key; try { localStorage.setItem(LOOP_KEY, String(acc.loop_key)); } catch (e) {} }
+      if (acc.loop_key) {
+        var _lk = String(acc.loop_key);
+        a.loop_key = _lk;
+        try { localStorage.setItem(LOOP_KEY, _lk); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent("cpt:loopkey", { detail: { key: _lk } })); } catch (e) {}
+      }
       saveAuth(a);
       if (CR && CR.setVip) CR.setVip(!!acc.vip);
       return acc;
