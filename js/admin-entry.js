@@ -34,10 +34,12 @@
       .then(function (j) { return !!(j && j.ok); }).catch(function () { return false; });
   }
 
-  function enter(opts, tok) {
+  function enter(opts, tok, ttl) {
     opts = opts || {};
+    var exp = Date.now() + (Number(ttl) || 7200) * 1000;
     try { localStorage.setItem(KEYS.token, tok); } catch (e) {}
-    try { sessionStorage.setItem(KEYS.sess, tok); } catch (e) {}
+    /* 캡틴 계열 관리자 패널은 {token, exp} JSON 을 읽는다 — 형식을 맞춰 준다 */
+    try { sessionStorage.setItem(KEYS.sess, JSON.stringify({ token: tok, exp: exp })); } catch (e) {}
     try { document.body.classList.add("adm-ok", "admin"); } catch (e) {}
     var called = false;
     var hooks = [opts.onAdmin, "CPT_ADMIN_OPEN", "openAdmin", "enterAdmin", "ADMIN_OPEN"];
@@ -90,7 +92,7 @@
     var msg = opts.errorEl ? document.querySelector(opts.errorEl) : form.querySelector(".gate-err, .err, .bubble-err");
     if (msg) { msg.hidden = true; msg.textContent = ""; }
     verify(p, app).then(function (r) {
-      if (r.status === 200 && r.body && r.body.ok) { enter(opts, r.body.token); return; }
+      if (r.status === 200 && r.body && r.body.ok) { enter(opts, r.body.token, r.body.expires_in); return; }
       if (msg) { msg.hidden = false; msg.textContent = (r.body && r.body.error) || "관리자 비밀번호가 맞지 않습니다."; }
       if (opts.onFail) { try { opts.onFail(r); } catch (e) {} }
     });
@@ -125,7 +127,7 @@
       if (msg) { msg.hidden = true; msg.textContent = ""; }
       verify(p, app).then(function (r) {
         if (r.status === 200 && r.body && r.body.ok) {
-          enter(opts, r.body.token);
+          enter(opts, r.body.token, r.body.expires_in);
           return;
         }
         if (msg) {
