@@ -480,6 +480,14 @@ html:lang(ko) .gate-wrap, html:lang(ko) .gate-card { word-break: keep-all; overf
 .agx-login label{display:block;margin:8px 0 0;font-size:13px}
 .agx-in{width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:inherit;font-size:15px}
 .agx-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* 🔑 상황판단 레이어 — 후보 사이트 칩·무엇부터 할까요 카드 (#47251·#47271) */
+.agx-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.agx-chip{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+  color:inherit;font-size:12.5px;cursor:pointer;line-height:1.2}
+.agx-chip.on{border-color:rgba(240,180,41,.9);background:rgba(240,180,41,.18);color:#ffe3a6;font-weight:700}
+.agx-choose .agx-acts{margin-top:8px}
+.agx-choose .agx-btn{margin-top:0}
+
 .agx-btn.ghost{background:transparent;border:1px solid rgba(255,200,80,.6);color:#f5cf74}
 .agx-hint{display:block;margin-top:8px;font-size:11.5px;opacity:.7;line-height:1.5}
 .agx-err{display:block;margin-top:8px;color:#ffb3b3;font-size:12.5px}
