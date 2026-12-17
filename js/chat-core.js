@@ -817,7 +817,11 @@
       body = '<div class="thinking"><i></i><i></i><i></i><span>' + esc(m.stage || t("chatThinking")) + "</span></div>";
     } else {
       if (m.error) body += '<p class="bubble-err">' + esc(m.error) + "</p>";
+      /* ⚡ Action-First 실행 기록 — 실제로 돈 단계(검색·원문·번역·파일·금고·브라우저)를 답보다 먼저 보여 준다 */
+      var AX = global.CPT_AGENT_EXEC;
+      if (AX && m.steps && m.steps.length) body += AX.stepsHtml(m);
       if (m.text) body += '<div class="bubble-md">' + (MD ? MD.render(m.text) : esc(m.text)) + "</div>";
+      if (AX && (m.artifacts && m.artifacts.length || m.screenshots && m.screenshots.length)) body += AX.filesHtml(m);
       body += imageCard(m);
       body += videoCard(m);
       if (m.task && global.CPT_BROWSER) body += '<div class="bt-data chat-bt">' + global.CPT_BROWSER.dataHtml(m.task) + "</div>";
@@ -834,6 +838,7 @@
           }).join("") + "</div>";
         }
       }
+      if (AX && m.nextAction) body += AX.nextHtml(m);
       if (global.CPT_DELIVER && m.text) body += global.CPT_DELIVER.artifactBar(m);
       if (m.offer) {
         body += '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' + esc(t("chatWebOfferBtn")) +
@@ -937,6 +942,8 @@
         }
       });
     });
+    /* 🔐 실행 결과의 '금고에 계정 넣기' — 바로 금고 시트를 열고 칸을 채워 준다 */
+    if (global.CPT_AGENT_EXEC && global.CPT_AGENT_EXEC.bind) global.CPT_AGENT_EXEC.bind(root, getMsg);
     Array.prototype.forEach.call(root.querySelectorAll("[data-webrun]"), function (btn) {
       btn.addEventListener("click", function () {
         var m = getMsg(btn.getAttribute("data-webrun"));
