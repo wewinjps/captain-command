@@ -390,6 +390,22 @@ def main():
         mpage.screenshot(path=os.path.join(SHOTS, "mobile-home.png"), full_page=False)
         check("mobile.bottom-tabs", mpage.evaluate("""() => { const t = document.getElementById('appTabs').getBoundingClientRect();
             return t.height > 30 && window.innerHeight - t.bottom < 30; }"""), "")
+        check("mobile.support-no-cover", mpage.evaluate("""() => {
+            const fab = document.getElementById('supportFab');
+            const top = document.getElementById('supportTop');
+            if (!fab || !top) return false;
+            if (getComputedStyle(fab).display !== 'none') return false;   // 떠 있는 💬 는 모바일에서 숨긴다
+            if (getComputedStyle(top).display === 'none') return false;   // 대신 상단 🎧 진입점을 둔다
+            for (const el of document.querySelectorAll('.chat-send, .chat-plus')) {
+              const r = el.getBoundingClientRect();
+              if (!r.width || !r.height) continue;
+              const f = fab.getBoundingClientRect();
+              const ox = Math.max(0, Math.min(r.right, f.right) - Math.max(r.left, f.left));
+              const oy = Math.max(0, Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top));
+              if (ox * oy > 0) return false;                            // 입력창 컨트롤과 겹치면 실패
+            }
+            return true;
+        }"""), "")
         mpage.tap("#tabBtnOps")
         mpage.wait_for_timeout(500)
         mpage.screenshot(path=os.path.join(SHOTS, "mobile-work.png"), full_page=False)
