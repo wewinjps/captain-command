@@ -34,13 +34,18 @@
   };
 
   function registered() {
+    try { if (global.CPT_AUTH && global.CPT_AUTH.loggedIn && global.CPT_AUTH.loggedIn()) return true; } catch (e) {}
     try {
       var u = JSON.parse(localStorage.getItem((C.storage && C.storage.user) || "cpt.user.v1") || "null");
       return !!(u && u.nick);
     } catch (e) { return false; }
   }
 
-  function freeUnlimited() { return registered() || CORE.adminOn() || CR.unlimited(); }
+  /* ① 일반 AI = 평생 무료 (#46188·#46224) — 로그인 계정이면 체험 만료·미결제와 무관하게 항상 무제한 */
+  function freeUnlimited() {
+    if (CR && CR.generalAiFree && CR.generalAiFree()) return true;
+    return registered() || CORE.adminOn() || CR.unlimited();
+  }
 
   /* ── 저장/복원 ─────────────────────────────────────────── */
   function loadMsgs() {

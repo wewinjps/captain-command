@@ -420,3 +420,24 @@ html:lang(ko) .gate-wrap, html:lang(ko) .gate-card { word-break: keep-all; overf
 .acc-vip-row input { flex: 1; min-width: 0; border: 1px solid var(--line-2); background: rgba(255,255,255,.06);
   color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 .acc-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* 🔐 내 금고 (Secret Vault) — 2026-12-17 #46243 */
+.vault-form{display:grid;gap:8px;margin:10px 0}
+.vault-form label{display:grid;gap:4px;font-size:13px;opacity:.9}
+.vault-form input,.vault-form select{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px}
+.vault-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.vault-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px}
+.vault-main{min-width:0}
+.vault-kind{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.vault-site{font-size:12px;opacity:.7;margin-left:4px}
+.vault-mask{font-family:ui-monospace,monospace;font-size:13px;opacity:.85;margin-top:3px}
+
+/* ②→③ 커맨드센터 가동 유저 승인 카드 ([실행]/[취소]) — 2026-12-17 #46257 */
+.bubble-confirm{margin-top:10px;padding:12px 14px;border:1px solid rgba(255,200,80,.45);border-radius:14px;background:rgba(30,24,10,.55)}
+.bubble-confirm b{display:block;font-size:15px}
+.bubble-confirm-sub{margin-top:4px;font-size:13px;opacity:.9;word-break:break-word}
+.bubble-confirm-hint{margin-top:3px;font-size:12px;opacity:.65}
+.bubble-confirm-acts{margin-top:10px;display:flex;gap:8px}
+.bubble-confirm-acts .au-run{padding:8px 18px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.bubble-confirm-acts .au-cancel{padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;cursor:pointer}
+.bubble-offer.bubble-auto.canceled{opacity:.7}

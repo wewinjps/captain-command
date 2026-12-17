@@ -35,12 +35,17 @@
   }
 
   function mapError(status, payload) {
-    var code = payload && payload.error && payload.error.code;
-    if (code === "no_vision") return { code: "vision", status: status };
-    if (status === 403 || code === "gate") return { code: "gate", status: status };
-    if (status === 429 || code === "rate") return { code: "rate", status: status };
-    if (code === "no_engine" || status === 502 || status === 503) return { code: "engine", status: status };
-    return { code: "http", status: status };
+    var er = (payload && payload.error) || {};
+    var code = typeof er === "object" ? er.code : "";
+    var msg = typeof er === "object" ? (er.message || er.error || "") : String(er || "");
+    if (code === "no_vision") return { code: "vision", status: status, message: msg };
+    /* 2026-12-17 (#46188·#46224): ② AI 에이전트 5일 체험 만료 → 402 agent_paywall(요금 플랜 안내) */
+    if (status === 402 || code === "agent_paywall") return { code: "paywall", status: status, message: msg };
+    if (code === "login_required" || status === 401) return { code: "login", status: status, message: msg };
+    if (status === 403 || code === "gate") return { code: "gate", status: status, message: msg };
+    if (status === 429 || code === "rate") return { code: "rate", status: status, message: msg };
+    if (code === "no_engine" || status === 502 || status === 503) return { code: "engine", status: status, message: msg };
+    return { code: "http", status: status, message: msg };
   }
 
   function once(url, body, signal, timeoutMs) {
@@ -53,10 +58,12 @@
     return fetch(url, {
       method: "POST",
       cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Proxy-Token": C.api.token
-      },
+      headers: (function () {
+        var h = { "Content-Type": "application/json", "X-Proxy-Token": C.api.token };
+        /* 로그인 계정 토큰 — 서버가 3탭 정책(에이전트 5일 체험 등)을 계정에 묶어 판정한다 */
+        try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) h["Authorization"] = "Bearer " + tk; } catch (e) {}
+        return h;
+      })(),
       body: JSON.stringify(body),
       signal: ctrl.signal
     }).then(function (res) {
@@ -104,6 +111,9 @@
     };
     /* 교차검수 앙상블("200% 모드") — 서로 다른 모델 2~3개의 답을 합성한다(중요·복잡 요청에만) */
     if (opts.ensemble) body.ensemble = true;
+    /* 2026-12-17 (#46188): surface=agent → 서버가 ② AI 에이전트 자격(5일 체험/유료·VIP)을 검사한다.
+     * 일반 AI(1번 탭)는 surface 를 보내지 않으므로 평생 무료 게이트를 타지 않는다. */
+    if (opts.surface) body.surface = String(opts.surface);
     /* 최신 정보 자동 웹검색 — server-side auto (default). false 로 끌 수도 있다. */
     if (opts.webSearch === false) body.web_search = false;
     else if (opts.webSearch === true) body.web_search = true;
@@ -138,7 +148,7 @@
         };
       }
       var err = mapError(r.status, r.body);
-      var e = new Error(err.code); e.code = err.code; e.status = err.status; throw e;
+      var e = new Error(err.code); e.code = err.code; e.status = err.status; e.detail = err.message || ""; throw e;
     }
 
     function step() {
@@ -146,7 +156,7 @@
       var url = urls[idx];
       return once(url, body, opts.signal, timeoutMs).then(handle).catch(function (e) {
         if (e && e.code === "abort") throw e;
-        if (e && (e.code === "rate" || e.code === "gate")) throw e;   // 재시도 무의미·과금 손해
+        if (e && (e.code === "rate" || e.code === "gate" || e.code === "paywall" || e.code === "login")) throw e;   // 재시도 무의미
         if (e && e.name === "AbortError") { e = new Error("timeout"); e.code = "timeout"; }
         if (!e.code) e.code = "net";
 

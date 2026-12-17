@@ -478,9 +478,12 @@
         '<pre id="admOut" hidden></pre>';
     }
     if (name === "stats") {
-      return '<div class="adm-h">📊 나라별 유저 · 연령대 · 결제</div>' +
-        '<p class="adm-note" id="stHead">통계를 불러오는 중…</p>' +
+      return '<div class="adm-h">🏢 상용화 총괄 컨트롤박스 — 가입자 통계</div>' +
+        '<p class="adm-note" id="stAdmHead">가입자 집계를 불러오는 중…</p>' +
         '<div class="adm-acts"><button class="adm-btn ghost" type="button" id="admStRefresh">통계 새로고침</button></div>' +
+        '<div id="stAnalytics"></div>' +
+        '<div class="adm-h">📊 나라별 유저 · 연령대 · 결제</div>' +
+        '<p class="adm-note" id="stHead">통계를 불러오는 중…</p>' +
         '<div id="stBody"></div>';
     }
     if (name === "notice") {
@@ -510,6 +513,13 @@
         '<button class="adm-btn ghost" type="button" id="admEngine">⚙️ 엔진 상태</button>' +
         '<button class="adm-btn ghost" type="button" id="admWorker">🖥️ 브라우저 서버</button>' +
       '</div>' +
+      '<div class="adm-h">🛰 실시간 가동 점검 · 자동 복구 (Self-Healing)</div>' +
+      '<p class="adm-note">DB · 모델 리그 · 회로차단 · 브라우저 워커 · 큐/RAM · 24시간 루프 · 게이트웨이를 진단해 이상 항목을 원인과 함께 짚고, 자동 복구를 실행합니다.</p>' +
+      '<div class="adm-acts">' +
+        '<button class="adm-btn go" type="button" id="admDiag">🛰 실시간 가동 점검</button>' +
+        '<button class="adm-btn ghost" type="button" id="admHeal">🛠 자동 복구 실행</button>' +
+      '</div>' +
+      '<div id="admDiagBox"></div>' +
       '<pre id="admOut" hidden></pre>';
   }
 
@@ -519,6 +529,8 @@
       on("admHealth", health);
       on("admEngine", engine);
       on("admWorker", worker);
+      on("admDiag", diagLoad);
+      on("admHeal", healRun);
     }
     if (name === "repair") on("admRepairAll", repairAll);
     if (name === "upgrade") {
@@ -533,7 +545,8 @@
       on("admPkList", pickleList);
     }
     if (name === "stats") {
-      on("admStRefresh", statsLoad);
+      on("admStRefresh", function () { analyticsLoad(); statsLoad(); });
+      analyticsLoad();
       statsLoad();
     }
     if (name === "notice") {
@@ -891,6 +904,91 @@
         '<div class="adm-h">일별 방문</div>' +
         '<table class="adm-table"><tbody>' + rows(j.days) + "</tbody></table>";
     });
+  }
+
+  /* ── 🏢 상용화 총괄 컨트롤박스 (#46224) — 가입자 통계(집계 숫자만) ────── */
+  function countRows(obj, labelOf) {
+    var keys = Object.keys(obj || {});
+    keys.sort(function (a, b) { return Number((obj[b]) || 0) - Number((obj[a]) || 0); });
+    if (!keys.length) return '<tr><td>—</td><td class="n">0</td></tr>';
+    return keys.map(function (k) {
+      return "<tr><td>" + esc(labelOf ? labelOf(k) : k) + '</td><td class="n">' + Number(obj[k] || 0).toLocaleString() + "</td></tr>";
+    }).join("");
+  }
+
+  function analyticsLoad() {
+    var head = $("stAdmHead"), box = $("stAnalytics");
+    if (!head || !box) return;
+    head.textContent = "가입자 집계를 불러오는 중…";
+    api("/account/admin/analytics").then(function (j) {
+      if (!j.ok) {
+        head.textContent = j.__status === 429 ? (j.error || "관리자 PIN 잠금 중입니다.")
+          : j.__status === 401 ? "관리자 인증이 만료됐습니다 — 관리자 모드를 다시 열어 PIN 을 넣어 주세요."
+          : "가입자 통계를 불러오지 못했습니다 — " + (j.error || ("HTTP " + j.__status));
+        box.innerHTML = "";
+        return;
+      }
+      var plans = j.plans || {}, pay = j.payment || {}, ages = j.ages || {};
+      var planNames = { trial: "5일 무료체험", friend: "지인 VIP(무제한)", paid: "유료 결제", free: "체험 종료(일반 AI만)", admin: "관리자" };
+      head.textContent = "총 가입자 " + Number(j.total || 0).toLocaleString() + "명 · 오늘 가입 " +
+        Number(j.new_today || 0).toLocaleString() + "명 · 최근 24시간 " + Number(j.new_24h || 0).toLocaleString() +
+        "명 · 갱신 " + (j.at || "?");
+      box.innerHTML =
+        '<div class="adm-h">플랜 분포 (3탭 정책)</div>' +
+        '<table class="adm-table"><tbody>' + countRows(plans, function (k) { return planNames[k] || k; }) + "</tbody></table>" +
+        '<div class="adm-h">결제·자격 현황</div>' +
+        '<table class="adm-table"><tbody>' +
+          '<tr><td>지인 VIP (무제한)</td><td class="n">' + Number(pay.vip || 0).toLocaleString() + "</td></tr>" +
+          '<tr><td>유료 결제</td><td class="n">' + Number(pay.paid || 0).toLocaleString() + "</td></tr>" +
+          '<tr><td>5일 체험 진행 중</td><td class="n">' + Number(pay.trial_active || 0).toLocaleString() + "</td></tr>" +
+          '<tr><td>체험 종료 (일반 AI만)</td><td class="n">' + Number(pay.trial_expired || 0).toLocaleString() + "</td></tr>" +
+        "</tbody></table>" +
+        '<div class="adm-h">국가별 가입자</div>' +
+        '<table class="adm-table"><tbody>' + countRows(j.countries) + "</tbody></table>" +
+        '<div class="adm-h">연령대별 가입자 (선택·익명)</div>' +
+        '<table class="adm-table"><tbody>' + countRows(ages) + "</tbody></table>" +
+        '<div class="adm-h">언어별 가입자</div>' +
+        '<table class="adm-table"><tbody>' + countRows(j.langs) + "</tbody></table>" +
+        '<p class="adm-note">' + esc(j.note || "") + "</p>";
+    });
+  }
+
+  /* ── 🛰 실시간 가동 점검 · 자동 복구 (Self-Healing) ──────────────────── */
+  function diagRender(j, mode) {
+    var box = $("admDiagBox");
+    if (!box) return;
+    if (!j || j.ok === false && !j.items) { box.innerHTML = '<p class="adm-note">' + esc((j && j.error) || "점검하지 못했습니다.") + "</p>"; return; }
+    var items = j.items || [];
+    var mark = { ok: "🟢", warn: "🟡", bad: "🔴" };
+    var html = '<p class="adm-note">' + (mode === "heal" ? "자동 복구 결과 · " : "진단 ") + esc(j.at || "") +
+      ' · 정상 ' + Number((j.summary && j.summary.ok) || 0) + " / 경고 " + Number((j.summary && j.summary.warn) || 0) +
+      " / 이상 " + Number((j.summary && j.summary.bad) || 0) + "</p>";
+    if (mode === "heal" && j.fixed) {
+      html += '<div class="adm-h">복구 조치</div><table class="adm-table"><tbody>' +
+        (j.fixed.length ? j.fixed.map(function (f) {
+          return "<tr><td>" + esc(f.id) + " · " + esc(f.action) + '</td><td class="n">' + (f.ok ? "✅" : "⚠") + "</td></tr>";
+        }).join("") : '<tr><td>조치한 항목이 없습니다(이미 정상)</td><td class="n">—</td></tr>') + "</tbody></table>";
+    }
+    html += '<div class="adm-h">점검 항목</div><table class="adm-table"><tbody>' +
+      items.map(function (it) {
+        return "<tr><td>" + (mark[it.status] || "⚪") + " <b>" + esc(it.name) + "</b>" +
+          (it.cause ? '<br><span class="adm-dim">원인: ' + esc(it.cause) + "</span>" : "") +
+          (it.fix ? '<br><span class="adm-dim">복구: ' + esc(it.fix) + "</span>" : "") + "</td>" +
+          '<td class="n">' + esc(String(it.status || "").toUpperCase()) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    box.innerHTML = html;
+  }
+
+  function diagLoad() {
+    var box = $("admDiagBox");
+    if (box) box.innerHTML = '<p class="adm-note">실시간 가동 점검 중…</p>';
+    api("/omega/admin/diag").then(function (j) { diagRender(j, "diag"); });
+  }
+
+  function healRun() {
+    var box = $("admDiagBox");
+    if (box) box.innerHTML = '<p class="adm-note">자동 복구를 실행하는 중…</p>';
+    api("/omega/admin/selfheal", { method: "POST", body: {} }).then(function (j) { diagRender(j, "heal"); });
   }
 
   /* ── 📢 공지 ─────────────────────────────────────────────────── */

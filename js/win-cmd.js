@@ -45,6 +45,11 @@
     try {
       var k = localStorage.getItem(K_KEY);
       if (k && k.length >= 20) return k;
+      /* 계정의 24시간 업무 열쇠 — 로그인한 계정이면 서버가 그 계정에 묶은 열쇠를 그대로 쓴다 */
+      try {
+        var a = global.CPT_AUTH && global.CPT_AUTH.current ? global.CPT_AUTH.current() : null;
+        if (a && a.loop_key && String(a.loop_key).length >= 20) { localStorage.setItem(K_KEY, String(a.loop_key)); return String(a.loop_key); }
+      } catch (e) {}
       var bytes = new Uint8Array(24);
       (global.crypto || {}).getRandomValues ? global.crypto.getRandomValues(bytes) : null;
       var s = Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
@@ -54,8 +59,17 @@
     } catch (e) { return "fallback" + Date.now(); }
   }
 
+  function authHeaders(h) {
+    h = Object.assign({}, h || {});
+    /* 2026-12-17 (#46188·#46224): 로그인 계정 토큰 — 서버가 커맨드센터 자격(5일 체험/유료·VIP)을 검사한다 */
+    try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) h["Authorization"] = "Bearer " + tk; } catch (e) {}
+    return h;
+  }
+
   function fetchJson(url, opts) {
-    return fetch(url, Object.assign({ cache: "no-store" }, opts || {})).then(function (r) {
+    var o = Object.assign({ cache: "no-store" }, opts || {});
+    o.headers = authHeaders(Object.assign({ "Content-Type": "application/json" }, (opts && opts.headers) || {}));
+    return fetch(url, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
     });
   }
@@ -133,8 +147,13 @@
     }).then(function (r) {
       if (btn) btn.disabled = false;
       if (!r.ok || !r.body || !r.body.ok) {
-        CORE.toast((r.body && r.body.error) || t("wCmdRegisterFail"), "warn");
-        pushLog((r.body && r.body.error) || t("wCmdRegisterFail"), "bad");
+        var em = (r.body && r.body.error) || t("wCmdRegisterFail");
+        CORE.toast(em, "warn");
+        pushLog(em, "bad");
+        if (r.status === 401 || r.status === 403) {
+          /* 5일 체험 종료 등 자격 부족 — 요금 플랜/지인 코드 안내를 연다 */
+          try { if (global.CPT_SCREENS) global.CPT_SCREENS.openSheet("pricingSheet"); } catch (e) {}
+        }
         return;
       }
       CORE.toast(t("wCmdRegistered"), "ok");
@@ -605,6 +624,8 @@
     state.key = loopKey();
     /* 🔗 내 계정 연동(js/accounts.js) — 기기 열쇠가 생긴 순간을 알려 24시간 업무를 바로 기기에 백업한다 */
     try { document.dispatchEvent(new CustomEvent("cpt:loopkey", { detail: { key: state.key } })); } catch (e) {}
+    global.addEventListener("cpt:vip", function () { try { refresh(true); } catch (e) {} });
+    document.addEventListener("cpt:auth", function () { try { refresh(true); } catch (e) {} });
     var form = $("cmdForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); registerJob(); });
     var p = $("cmdPlan");

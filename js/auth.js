@@ -70,7 +70,8 @@
     var acc = (res && res.account) || {};
     var a = {
       id: acc.id, username: acc.username, nick: acc.nick || acc.username,
-      token: res.token, vip: !!res.vip, at: Date.now(), from: from || ""
+      token: res.token, vip: !!res.vip, at: Date.now(), from: from || "",
+      loop_key: acc.loop_key || ""
     };
     saveAuth(a);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ nick: a.nick, username: a.username, at: Date.now() })); } catch (e) {}
@@ -129,7 +130,9 @@
   }
 
   function register(p) {
-    return call("/register", { username: p.username, password: p.password, nick: p.nick || "" })
+    /* #46224 — 상용화 총괄 통계용 선택 항목(연령대·국가·언어). 대화 원문·비밀값은 보내지 않는다. */
+    return call("/register", { username: p.username, password: p.password, nick: p.nick || "",
+                               age_band: p.age_band || "", country: p.country || "", locale: p.locale || "" })
       .then(function (r) {
         if (!r.ok || !r.body || !r.body.ok) {
           return { ok: false, error: (r.body && r.body.error) || "가입하지 못했습니다.", status: r.status };
@@ -184,6 +187,7 @@
       a.nick = acc.nick || a.nick;
       a.username = acc.username || a.username;
       a.id = acc.id || a.id;
+      if (acc.loop_key) { a.loop_key = acc.loop_key; try { localStorage.setItem(LOOP_KEY, String(acc.loop_key)); } catch (e) {} }
       saveAuth(a);
       if (CR && CR.setVip) CR.setVip(!!acc.vip);
       return acc;

@@ -839,6 +839,27 @@
         body += '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' + esc(t("chatWebOfferBtn")) +
           "</button><span>" + esc(t("chatWebOffer")) + "</span></div>";
       }
+      /* ② AI 에이전트 → ③ 커맨드센터 24시간 가동 — 반드시 유저 승인(실행/취소) 카드 (#46188·#46224·#46257) */
+      if (m.automate) {
+        var au = m.automate;
+        if (au.done) {
+          body += '<div class="bubble-offer bubble-auto done"><span>🛰 ' + esc(t("wAgentAutoOn", { t: au.title || "" })) + "</span></div>";
+        } else if (au.canceled) {
+          body += '<div class="bubble-offer bubble-auto canceled"><span>✋ ' + esc(t("wAgentAutoCanceled")) + "</span></div>";
+        } else {
+          body += '<div class="bubble-confirm" data-auid="' + m.id + '">' +
+            '<b>🛰 ' + esc(t("wAgentConfirmQ")) + "</b>" +
+            '<div class="bubble-confirm-sub">' + esc(String(au.instruction || "").slice(0, 160)) + "</div>" +
+            '<div class="bubble-confirm-hint">' + esc(t("wAgentConfirmHint", { n: au.every_min || 60 })) + "</div>" +
+            (au.error ? '<div class="bubble-err">' + esc(au.error) + "</div>" : "") +
+            '<div class="bubble-confirm-acts">' +
+              '<button type="button" class="au-run" data-auconfirm="' + m.id + '"' + (au.busy ? " disabled" : "") + ">" +
+                esc(au.busy ? t("wAgentAutoBusy") : t("wAgentConfirmRun")) + "</button>" +
+              '<button type="button" class="au-cancel" data-aucancel="' + m.id + '"' + (au.busy ? " disabled" : "") + ">" +
+                esc(t("wAgentConfirmCancel")) + "</button>" +
+            "</div></div>";
+        }
+      }
     }
     if (isUser) {
       return '<div class="msg me" data-id="' + m.id + '"><div class="bubble">' +
@@ -923,6 +944,20 @@
         var o = m.offer;
         m.offer = null;
         opts.onWebRun(o, m);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-auconfirm]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var m = getMsg(btn.getAttribute("data-auconfirm"));
+        if (!m || !m.automate || !opts.onAutomateConfirm) return;
+        opts.onAutomateConfirm(m);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-aucancel]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var m = getMsg(btn.getAttribute("data-aucancel"));
+        if (!m || !m.automate || !opts.onAutomateCancel) return;
+        opts.onAutomateCancel(m);
       });
     });
     if (global.CPT_DELIVER) global.CPT_DELIVER.bindArtifactBar(root, getMsg);

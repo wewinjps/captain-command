@@ -146,7 +146,9 @@
     log.innerHTML = state.msgs.map(function (m) { return CORE.bubbleHtml(m, { label: t("wAgentLabel") }); }).join("");
     CORE.bindBubble(log, byId, {
       onWebRun: function (offer) { fill(offer.goal || offer.url); },
-      onStop: function () { stop(); }
+      onStop: function () { stop(); },
+      onAutomateConfirm: function (m) { confirmAutomate(m, true); },
+      onAutomateCancel: function (m) { confirmAutomate(m, false); }
     });
     if (bottom) log.scrollTop = log.scrollHeight;
   }
@@ -302,6 +304,8 @@
     state.ctrl = ctrl;
     return API.chat({
       mode: "deep",
+      /* 2026-12-17 (#46188·#46224): ② AI 에이전트 — 서버가 5일 무료 체험/유료·VIP 자격을 검사한다 */
+      surface: "agent",
       /* 교차검수 여부는 '사용자가 쓴 지시문'으로 판단한다 — msgs 의 content 는 첨부·수집자료가
        * 섞인 parts 배열이라 길이 판단이 틀어진다(2026-12-16 라이브에서 확인된 버그). */
       ensemble: !!ensemble,
@@ -310,6 +314,85 @@
       timeoutMs: timeoutMs,
       signal: ctrl.signal,
       messages: msgs
+    });
+  }
+
+  /* ── ② AI 에이전트 → ③ 커맨드센터 24시간 무인 루프 직결 (#46188·#46224) ──
+   * 지시에 '24시간 자동화로 계속 돌리기'·'매일 아침…'·'무인 자동화' 같은 말이 있으면
+   * 답변 아래에 [🛰 커맨드센터에서 24시간 가동] 버튼을 붙이고, 명시적 지시면 자동으로 등록한다.
+   * 등록은 로그인 계정의 24시간 루프(account_id+tenant_id+dev)에 격리 저장되고 automation 자격을 검사한다. */
+  function detectAutomate(text) {
+    var s = String(text || "");
+    if (!/(24\s*시간|24h|무인|계속\s*(돌|가동|진행|운영)|자동(으로|화)?\s*(돌|가동|진행|파이프|운영|반복)|매일|매주|매시간|매\s*\d+\s*(분|시간)|주기적|정기적|스케줄|알아서\s*돌|꺼지지\s*않)/i.test(s)) return null;
+    var every = 60;
+    var m = s.match(/(\d+)\s*분\s*(마다|간격|주기)/);
+    if (m) every = Math.max(15, Math.min(1440, parseInt(m[1], 10)));
+    else if (/(매일|하루\s*한\s*번|24\s*시간\s*마다)/.test(s)) every = 1440;
+    else if (/(매주|일주일)/.test(s)) every = 1440;
+    else if (/(매시간|한\s*시간\s*마다|1\s*시간\s*마다)/.test(s)) every = 60;
+    return { instruction: s.slice(0, 1500), title: s.replace(/\s+/g, " ").trim().slice(0, 48),
+             every_min: every, context: "" };
+  }
+
+  function loopKeyNow() {
+    try { var k = localStorage.getItem("cpt.loop.key.v1"); if (k && k.length >= 16) return k; } catch (e) {}
+    try { var a = global.CPT_AUTH && global.CPT_AUTH.current ? global.CPT_AUTH.current() : null; if (a && a.loop_key) return a.loop_key; } catch (e) {}
+    return "";
+  }
+
+  /* 유저 승인 카드([실행]/[취소]) — AI 가 임의로 3번 커맨드센터에 바로 가동하지 않는다 (#46257).
+   *  approve=true  : 유저가 [실행]을 누른 순간에만 from-agent 로 등록·가동
+   *  approve=false : [취소] — 등록하지 않고 취소 처리 */
+  function confirmAutomate(m, approve) {
+    if (!m || !m.automate) return Promise.resolve(null);
+    var a = m.automate;
+    if (a.busy || a.done || a.canceled) return Promise.resolve(null);
+    if (!approve) {
+      a.canceled = true;
+      a.error = "";
+      CORE.toast(t("wAgentAutoCanceled"), "info");
+      paint();
+      saveMsgs();
+      return Promise.resolve({ canceled: true });
+    }
+    a.busy = true;
+    a.error = "";
+    paint();
+    var headers = { "Content-Type": "application/json" };
+    try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) headers["Authorization"] = "Bearer " + tk; } catch (e) {}
+    var base = (C.live && C.live.base) || "https://donjul-api.onrender.com";
+    return fetch(base + "/api/captain/loop/from-agent", {
+      method: "POST", headers: headers, cache: "no-store",
+      body: JSON.stringify({ key: loopKeyNow(), instruction: a.instruction, title: a.title,
+                             every_min: a.every_min, context: (a.context || "").slice(0, 900) })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    }).then(function (res) {
+      a.busy = false;
+      if (res.status === 200 && res.body && res.body.ok) {
+        var job = res.body.job || {};
+        a.done = job.id || "done";
+        a.title = job.title || a.title;
+        CORE.toast(t("wAgentAutoOn", { t: a.title }), "ok");
+        paint();
+        saveMsgs();
+        try { if (global.CPT_SCREENS) global.CPT_SCREENS.go("ops"); } catch (e) {}
+        return res.body;
+      }
+      var msg = (res.body && res.body.error) || t("wAgentAutoFail");
+      a.error = msg;
+      CORE.toast(msg, "warn");
+      if (res.status === 403 || res.status === 401) {
+        try { if (global.CPT_SCREENS) global.CPT_SCREENS.openSheet("pricingSheet"); } catch (e) {}
+      }
+      paint();
+      return null;
+    }).catch(function () {
+      a.busy = false;
+      a.error = t("wAgentAutoFail");
+      CORE.toast(t("wAgentAutoFail"), "warn");
+      paint();
+      return null;
     });
   }
 
@@ -372,11 +455,17 @@
       }
     };
 
-    var fail = function (code) {
+    var fail = function (code, detail) {
       am.thinking = false;
       if (code === "abort") am.error = t("stop");
       else if (code === "vision") { am.error = t("wVisionFail"); am.warn = t("wVisionHint"); }
       else if (code === "rate") am.error = t("toastRate");
+      else if (code === "paywall") {
+        /* ② AI 에이전트 5일 무료 체험 종료 — 요금 플랜/지인 코드 안내를 띄운다 */
+        am.error = detail || t("wAgentTrialEnd");
+        try { if (global.CPT_SCREENS) global.CPT_SCREENS.openSheet("pricingSheet"); } catch (e) {}
+      }
+      else if (code === "login") { am.error = detail || "로그인이 필요합니다."; }
       else if (code === "engine") am.error = t("failedTitle") + " — " + t("toastEngine");
       else am.error = t("failedTitle") + " — " + t("toastNet");
       if (job && JOBS) JOBS.update(job.id, { status: code === "abort" ? "stopped" : "failed", note: code });
@@ -462,7 +551,7 @@
         first = await ask(msgs, atts, media ? 110000 : 95000, wantEns);
       } catch (e) {
         setStep(2, "done");
-        return fail((e && e.code) || "net");
+        return fail((e && e.code) || "net", e && e.detail);
       }
       if (aborted()) return fail("abort");
 
@@ -504,6 +593,13 @@
         (best.r.ensemble && best.r.ensemble.used ? " · " + t("aiEnsemble", { n: (best.r.ensemble.members || []).length }) : "") +
         (best.r.search && best.r.search.used ? " · 🔎 " + (best.r.search.count || 0) : "");
       if (best.r.sources && best.r.sources.length) am.sources = best.r.sources;
+      /* ②→③ 직결 — 자동화 의도가 있으면 커맨드센터 24시간 가동 버튼(또는 즉시 등록)을 붙인다 */
+      var _auto = detectAutomate(text);
+      if (_auto) {
+        /* #46257 — 자동 등록 금지. 답변 아래 승인 카드([실행]/[취소])만 띄운다. 유저가 [실행]을 눌러야 등록된다. */
+        _auto.context = String(best.r.text || "").slice(0, 900);
+        am.automate = _auto;
+      }
       /* 장기기억에 이번 주고받기 기록 */
       try { if (MEM) MEM.record("agent", MEM.sessionId("agent"), text || t("wAttachOnly"), best.r.text); } catch (e) {}
       saveMsgs();

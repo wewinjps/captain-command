@@ -278,11 +278,29 @@
     if (band) { try { localStorage.setItem(K_AGE, band); } catch (err) {} }
 
     busy(true);
-    A.register({ username: username, password: pw, nick: nick }).then(function (r) {
+    /* #46224 — 상용화 총괄 컨트롤박스 통계용 선택 항목(연령대·국가·언어). 익명 집계에만 쓴다. */
+    A.register({ username: username, password: pw, nick: nick, age_band: band,
+                 locale: (global.navigator && global.navigator.language) || "", country: guessCountry() }).then(function (r) {
       busy(false);
       if (!r.ok) { gateError(r.error || "가입하지 못했습니다."); return; }
       finishSignup(r.account);
     });
+  }
+
+  /* 브라우저 언어/시간대에서 국가 코드를 추정한다(선택 항목 — 정확하지 않으면 빈 값). */
+  function guessCountry() {
+    try {
+      var lang = (global.navigator && global.navigator.language) || "";
+      var m = /[-_]([A-Za-z]{2})$/.exec(lang);
+      if (m) return m[1].toUpperCase();
+      var tz = "";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e2) {}
+      var map = { "Asia/Seoul": "KR", "Asia/Tokyo": "JP", "Asia/Shanghai": "CN", "Asia/Taipei": "TW",
+                  "Asia/Hong_Kong": "HK", "Asia/Singapore": "SG", "America/New_York": "US",
+                  "America/Los_Angeles": "US", "America/Chicago": "US", "Europe/London": "GB",
+                  "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Madrid": "ES" };
+      return map[tz] || "";
+    } catch (e) { return ""; }
   }
 
   /* 서버가 계정을 잃었을 때(무료 디스크 초기화) 이 기기의 증표로 같은 계정을 되살린다. */

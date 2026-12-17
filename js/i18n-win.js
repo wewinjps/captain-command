@@ -455,6 +455,99 @@
     }
   };
 
+  /* 2026-12-17 (#46188·#46224) — 2번 에이전트 → 3번 커맨드센터 24시간 가동 직결 + 5일 체험 종료 안내 */
+  var K3 = {
+    ko: {
+      wAgentAutoBtn: "🛰 커맨드센터에서 24시간 가동",
+      wAgentAutoHint: "누르면 내 커맨드센터 24시간 루프에 등록되어 {n}분마다 자동으로 돕니다 (앱을 닫아도 계속)",
+      wAgentAutoOn: "커맨드센터 24시간 가동 시작 · {t}",
+      wAgentAutoFail: "커맨드센터 등록에 실패했습니다. 잠시 뒤 다시 시도해 주세요.",
+      wAgentAutoBusy: "커맨드센터에 등록하는 중…",
+      wAgentTrialEnd: "무료 체험 5일이 끝났습니다. 요금 플랜을 선택하거나 지인 VIP 코드를 넣으면 다시 열립니다. (1번 일반 AI 는 평생 무료)",
+      wAgentConfirmQ: "3번 AI 커맨드센터에서 가동 진행할까요?",
+      wAgentConfirmRun: "실행", wAgentConfirmCancel: "취소",
+      wAgentConfirmHint: "24시간 무인 가동 · {n}분마다 반복 · 내 계정 커맨드센터에 등록됩니다",
+      wAgentAutoCanceled: "취소했습니다 — 커맨드센터에 등록하지 않았습니다."
+    },
+    en: {
+      wAgentAutoBtn: "🛰 Run 24/7 in Command Center",
+      wAgentAutoHint: "Adds this to your 24-hour command-center loop — runs every {n} min, even with the app closed",
+      wAgentAutoOn: "24/7 command-center loop started · {t}",
+      wAgentAutoFail: "Could not register in the command center. Please try again.",
+      wAgentAutoBusy: "Registering in the command center…",
+      wAgentTrialEnd: "Your 5-day free trial has ended. Choose a plan or enter the friend VIP code to reopen. (Tab 1 General AI stays free forever.)",
+      wAgentConfirmQ: "Start this in the 3rd tab, AI Command Center?",
+      wAgentConfirmRun: "Run", wAgentConfirmCancel: "Cancel",
+      wAgentConfirmHint: "24/7 unattended · repeats every {n} min · registered to your account's Command Center",
+      wAgentAutoCanceled: "Canceled — nothing was registered in the Command Center."
+    },
+    ja: {
+      wAgentAutoBtn: "🛰 コマンドセンターで24時間稼働",
+      wAgentAutoHint: "押すと24時間ループに登録され、{n}分ごとに自動で実行します（アプリを閉じても継続）",
+      wAgentAutoOn: "24時間ループ開始 · {t}",
+      wAgentAutoFail: "コマンドセンターへの登録に失敗しました。",
+      wAgentAutoBusy: "コマンドセンターに登録中…",
+      wAgentTrialEnd: "5日間の無料体験が終了しました。プランを選ぶか友達VIPコードを入れると再開します。（タブ1の一般AIは永久無料）",
+      wAgentConfirmQ: "3番AIコマンドセンターで稼働を開始しますか？",
+      wAgentConfirmRun: "実行", wAgentConfirmCancel: "キャンセル",
+      wAgentConfirmHint: "24時間無人稼働 · {n}分ごとに繰り返し · あなたのコマンドセンターに登録",
+      wAgentAutoCanceled: "キャンセルしました — コマンドセンターには登録されていません。"
+    },
+    zh: {
+      wAgentAutoBtn: "🛰 在指挥中心24小时运行",
+      wAgentAutoHint: "点击后加入24小时循环，每{n}分钟自动运行（关闭应用也会继续）",
+      wAgentAutoOn: "24小时循环已开始 · {t}",
+      wAgentAutoFail: "登记到指挥中心失败，请稍后再试。",
+      wAgentAutoBusy: "正在登记到指挥中心…",
+      wAgentTrialEnd: "5天免费体验已结束。选择套餐或输入朋友VIP代码即可恢复。（标签1的通用AI永久免费）",
+      wAgentConfirmQ: "要在第3个标签 AI 指挥中心开始运行吗？",
+      wAgentConfirmRun: "执行", wAgentConfirmCancel: "取消",
+      wAgentConfirmHint: "24小时无人运行 · 每{n}分钟重复 · 登记到我的指挥中心",
+      wAgentAutoCanceled: "已取消 — 没有登记到指挥中心。"
+    },
+    es: {
+      wAgentAutoBtn: "🛰 Ejecutar 24 h en el Centro de mando",
+      wAgentAutoHint: "Lo añade a tu bucle de 24 h: se ejecuta cada {n} min aunque cierres la app",
+      wAgentAutoOn: "Bucle de 24 h iniciado · {t}",
+      wAgentAutoFail: "No se pudo registrar en el centro de mando.",
+      wAgentAutoBusy: "Registrando en el centro de mando…",
+      wAgentTrialEnd: "La prueba gratuita de 5 días terminó. Elige un plan o pon el código VIP de amigo. (La pestaña 1 de IA general es gratis para siempre.)",
+      wAgentConfirmQ: "¿Iniciar esto en la pestaña 3, Centro de mando?",
+      wAgentConfirmRun: "Ejecutar", wAgentConfirmCancel: "Cancelar",
+      wAgentConfirmHint: "24 h sin supervisión · cada {n} min · se registra en tu Centro de mando",
+      wAgentAutoCanceled: "Cancelado — no se registró nada en el Centro de mando."
+    },
+    fr: {
+      wAgentAutoBtn: "🛰 Lancer 24 h dans le Centre de commande",
+      wAgentAutoHint: "Ajoute à votre boucle 24 h — s'exécute toutes les {n} min même app fermée",
+      wAgentAutoOn: "Boucle 24 h démarrée · {t}",
+      wAgentAutoFail: "Échec de l'enregistrement dans le centre de commande.",
+      wAgentAutoBusy: "Enregistrement dans le centre de commande…",
+      wAgentTrialEnd: "L'essai gratuit de 5 jours est terminé. Choisissez une offre ou saisissez le code VIP ami. (L'onglet 1 IA générale reste gratuit à vie.)",
+      wAgentConfirmQ: "Lancer dans l'onglet 3, Centre de commande ?",
+      wAgentConfirmRun: "Exécuter", wAgentConfirmCancel: "Annuler",
+      wAgentConfirmHint: "24 h sans surveillance · toutes les {n} min · enregistré dans votre Centre de commande",
+      wAgentAutoCanceled: "Annulé — rien n'est enregistré dans le Centre de commande."
+    },
+    de: {
+      wAgentAutoBtn: "🛰 24/7 in der Kommandozentrale ausführen",
+      wAgentAutoHint: "Fügt dies zur 24-h-Schleife hinzu — läuft alle {n} Min, auch bei geschlossener App",
+      wAgentAutoOn: "24-h-Schleife gestartet · {t}",
+      wAgentAutoFail: "Registrierung in der Kommandozentrale fehlgeschlagen.",
+      wAgentAutoBusy: "Registrierung in der Kommandozentrale…",
+      wAgentTrialEnd: "Die 5-tägige Testphase ist beendet. Wähle einen Plan oder gib den Freund-VIP-Code ein. (Tab 1 Allgemeine KI bleibt dauerhaft kostenlos.)",
+      wAgentConfirmQ: "Im 3. Tab (Kommandozentrale) starten?",
+      wAgentConfirmRun: "Ausführen", wAgentConfirmCancel: "Abbrechen",
+      wAgentConfirmHint: "24/7 unbeaufsichtigt · alle {n} Min · in deiner Kommandozentrale registriert",
+      wAgentAutoCanceled: "Abgebrochen — nichts in der Kommandozentrale registriert."
+    }
+  };
+  Object.keys(K3.ko).forEach(function (k) {
+    ["ko", "en", "ja", "zh", "es", "fr", "de"].forEach(function (l) {
+      (K[l] = K[l] || {})[k] = (K3[l] && K3[l][k]) || K3.ko[k];
+    });
+  });
+
   var langs = I.LANGS || ["ko", "en", "ja", "zh", "es", "fr", "de"];
   langs.forEach(function (l) {
     var pack = I.dict[l] || (I.dict[l] = {});

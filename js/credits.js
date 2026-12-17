@@ -1,5 +1,10 @@
 /* 캡틴 AI — 사용량 원장 (이 기기 localStorage 에만 저장 · 서버 계정 없음)
  *
+ * 3탭 정책 (2026-12-17 #46188·#46224 최종)
+ *   ① 일반 AI      = 평생 무료 (로그인 계정은 체험 만료·미결제와 무관, generalAiFree())
+ *   ② 지능 에이전트 = 5일 무료 체험 후 유료 · 지인 코드 10047777 무제한
+ *   ③ 커맨드센터   = 5일 무료 체험 후 유료 · 지인 코드 10047777 무제한 (무인 자동화)
+ *
  * 정책 (2026-12-15 최종 확정)
  *   ① 신규 유저: 첫 실행부터 5일(120시간) 동안 무한 사용. 일일 한도 차감 없음.
  *      · 악용·서버 보호용 분당 안전 제한은 js/app.js 의 maxRunsPerMinute 하나만 남긴다.
@@ -151,6 +156,13 @@
 
   /* 이 기기에서 지금 '무한 사용'인가 (지인 VIP · 무료 5일 · 이용권 기간) */
   function unlimited() { return isVip() || trialActive() || passActive(); }
+
+  /* 2026-12-17 (#46188·#46224): ① 일반 AI 는 로그인한 모든 계정에 '평생 무료'.
+   * 체험 만료·결제 여부와 무관하게 계속 쓸 수 있다(크레딧·체험 게이트를 타지 않는다). */
+  function loggedIn() {
+    try { return !!(global.CPT_AUTH && global.CPT_AUTH.loggedIn && global.CPT_AUTH.loggedIn()); } catch (e) { return false; }
+  }
+  function generalAiFree() { return loggedIn() || isVip() || trialActive() || passActive(); }
 
   function isVip() { return !!get().vip; }
   function setVip(on) {
@@ -326,6 +338,7 @@
     expireTrialForTest: expireTrialForTest, useTodayForTest: useTodayForTest,
     integrityOk: integrityOk, quarantine: quarantine, saveSig: saveSig,
     claimSeen: claimSeen, markClaim: markClaim, setNoTrial: setNoTrial,
+    loggedIn: loggedIn, generalAiFree: generalAiFree,
     isVip: isVip, setVip: setVip,
     dailyLeft: function () { return leftRuns(); }, paidLeft: bonusRuns, dailyAmount: DAILY_RUNS,
     tickets: tickets, ticketCount: ticketCount, ticketRuns: ticketRuns, useTicket: useTicket,
