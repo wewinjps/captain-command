@@ -59,11 +59,21 @@
     return true;
   }
 
+  function visible(el) {
+    if (!el) return false;
+    if (el.closest("[hidden]")) return false;
+    try { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); } catch (e) { return true; }
+  }
+
   function findFields(form) {
-    var pw = form.querySelector('input[type="password"]');
+    /* 화면에 보이는 칸만 고른다 — 회원가입 칸(숨김)의 비밀번호를 집으면 관리자 진입이 안 된다 */
+    var pws = Array.prototype.slice.call(form.querySelectorAll('input[type="password"]'));
+    var pw = pws.filter(visible)[0] || pws[0];
     if (!pw) return null;
-    var user = form.querySelector('input[type="email"], input[autocomplete="username"], input[name*="user" i], ' +
-                                  'input[id*="user" i], input[name*="id" i], input[id*="id" i], input[type="text"]');
+    var cands = Array.prototype.slice.call(form.querySelectorAll(
+      'input[type="email"], input[autocomplete="username"], input[name*="user" i], ' +
+      'input[id*="user" i], input[name*="id" i], input[id*="id" i], input[type="text"]'));
+    var user = cands.filter(visible)[0] || cands[0] || null;
     return { pw: pw, user: user };
   }
 
