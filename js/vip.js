@@ -74,15 +74,20 @@
     var input = from === "lock" ? $("vipCodeLock") : $("vipCode");
     var raw = String(code == null ? (input && input.value) || "" : code).trim();
     if (!raw) { toast(t("vipWrong"), "warn"); return Promise.resolve(false); }
-    return sha256hex(raw).then(function (h) {
-      if (!h || h !== readHash()) { toast(t("vipWrong"), "warn"); return false; }
-      setPass(true);
-      if (CR && CR.setVip) CR.setVip(true);
-      paintVip();
+    /* 2026-12-17(#46045): 코드만 치고 들어오는 길은 없다 — 로그인한 계정에만 서버가 적용한다. */
+    var A = global.CPT_AUTH;
+    if (!A || !A.loggedIn()) {
+      toast("아이디·비밀번호로 가입·로그인한 뒤 코드를 넣을 수 있습니다.", "warn");
+      if (A && A.openGate) A.openGate("login");
+      return Promise.resolve(false);
+    }
+    return A.applyVip(raw).then(function (r) {
+      if (!r.ok) { toast(r.error || t("vipWrong"), "warn"); return false; }
+      if (from === "lock") { var m = $("lockModal"); if (m) { m.hidden = true; m.classList.remove("open"); } }
       if (input) input.value = "";
+      paintVip();
       toast(t("vipOk"), "ok");
       try { global.dispatchEvent(new Event("cpt:vip")); } catch (e) {}
-      // 다른 화면(관제·채팅)도 VIP 상태로 다시 그린다
       if (global.CPT_STUDIO && global.CPT_STUDIO.paint) global.CPT_STUDIO.paint();
       if (global.CPT_APP && global.CPT_APP.paintCredits) global.CPT_APP.paintCredits();
       if (global.CPT_APP && global.CPT_APP.paintTrial) global.CPT_APP.paintTrial();
@@ -117,11 +122,15 @@
   }
 
   function init() {
-    if (passOn() && CR && CR.setVip) CR.setVip(true);
+    /* 2026-12-17(#46045): 코드만으로 VIP 가 켜지는 길은 없다.
+     * VIP 는 ① 로그인한 계정(서버가 적용) 또는 ② 대표님 관리자 기기의 기존 설정으로만 켜진다.
+     * 기기에 남은 옛 VIP 패스(cpt.vip.v1)만으로는 켜지 않는다. */
     bind();
     paintVip();
     global.addEventListener("cpt:admin", paintVip);
     global.addEventListener("cpt:lang", paintVip);
+    global.addEventListener("cpt:vip", paintVip);
+    document.addEventListener("cpt:auth", paintVip);
   }
 
   global.CPT_VIP = { apply: apply, isOn: function () { return !!(CR && CR.isVip && CR.isVip()); }, paint: paintVip, hash: sha256hex };

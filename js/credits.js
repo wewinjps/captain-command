@@ -35,6 +35,11 @@
   function claimSeen() {
     try { return !!localStorage.getItem(K_CLAIM); } catch (e) { return false; }
   }
+  /* 로그인 전(손님) 공간인가 — 손님에게는 무료 5일을 주지 않고, 기기 1회 이력도 소모하지 않는다.
+   * (2026-12-17) 계정으로 가입한 첫 사람이 무료 5일을 제대로 받게 하기 위한 구분. */
+  function guestSpace() {
+    try { return !!(global.CPT_NS && global.CPT_NS.prefix && global.CPT_NS.prefix() === "cpt.g."); } catch (e) { return false; }
+  }
   function markClaim() {
     try { if (!localStorage.getItem(K_CLAIM)) localStorage.setItem(K_CLAIM, String(Date.now())); } catch (e) {}
     return claimSeen();
@@ -85,10 +90,11 @@
     var d = read();
     if (d) return d;
     var now = Date.now();
+    var guest = guestSpace();
     var used = claimSeen();                 // 이 기기는 이미 무료 5일을 받았다
     d = {
       v: 2,
-      noTrial: used,
+      noTrial: used || guest,
       trial: { startedAt: now, expiresAt: now + TRIAL_HOURS * 3600000 },
       pass: { until: 0, plan: "", days: 0 },
       today: { day: dayKey(now), used: 0 },
@@ -97,15 +103,15 @@
       granted: 0,
       spent: 0,
       createdAt: now,
-      log: [{ at: now, kind: "note", amount: 0, note: used ? "trial already used on this device" : "free 5 days started" }]
+      log: [{ at: now, kind: "note", amount: 0, note: guest ? "guest space (no trial)" : (used ? "trial already used on this device" : "free 5 days started") }]
     };
-    if (!used) markClaim();                 // 이 기기의 1회 권리를 여기서 쓴다
+    if (!used && !guest) markClaim();        // 이 기기의 1회 권리를 여기서 쓴다(계정 공간에서만)
     return write(d);
   }
 
   function get() {
     var d = read() || init();
-    if (!d.noTrial && !claimSeen()) markClaim();   // 이미 무료 5일을 쓴 기기는 이력을 남긴다
+    if (!guestSpace() && !d.noTrial && !claimSeen()) markClaim();   // 이미 무료 5일을 쓴 기기는 이력을 남긴다
     if (d.today && d.today.day !== dayKey()) { d.today = { day: dayKey(), used: 0 }; }
     return d;
   }

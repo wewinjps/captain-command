@@ -272,7 +272,9 @@
       if (!r.ok || !r.body || !r.body.ok) return;
       var prev = state.jobs.map(function (j) { return j.id + ":" + j.rounds + ":" + j.fail; }).join("|");
       state.jobs = r.body.jobs || [];
-      if (!state.jobs.length) seedDefaults();
+      /* 2026-12-17(#46020): 기본 루프 자동 등록은 대표님 관리자 모드에서만.
+       * 일반 가입자·지인 VIP 의 커맨드센터는 '본인이 직접 시킨 업무'만 있는 깨끗한 빈 공간으로 시작한다. */
+      if (!state.jobs.length && global.CPT_ADMIN && global.CPT_ADMIN.active && global.CPT_ADMIN.active()) seedDefaults();
       state.kpi = r.body.kpi || state.kpi;
       paintKpi();
       paintJobs();

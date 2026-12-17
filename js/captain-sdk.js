@@ -73,6 +73,11 @@
       headers: { "Accept": "application/json" },
       signal: ctrl ? ctrl.signal : undefined
     };
+    /* 로그인한 이용자의 요청은 그 계정으로 기록된다(계정별 작업 공간 분리 · 2026-12-17) */
+    try {
+      var _tok = (w.CPT_AUTH && w.CPT_AUTH.token) ? w.CPT_AUTH.token() : "";
+      if (_tok) opt.headers["Authorization"] = "Bearer " + _tok;
+    } catch (e) {}
     if (body !== undefined) {
       opt.headers["Content-Type"] = "application/json";
       opt.body = JSON.stringify(body || {});

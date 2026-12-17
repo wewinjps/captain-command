@@ -1856,5 +1856,90 @@
     Object.keys(VIP_PACK[lang]).forEach(function (k) { I.dict[lang][k] = VIP_PACK[lang][k]; });
   });
 
+  /* 👤 계정(아이디·비밀번호 가입/로그인 · 계정별 공간) — 2026-12-17 */
+  var ACCOUNT_PACK = {
+    ko: {
+      accSignup: "회원가입", accLogin: "로그인",
+      accIdLabel: "아이디 (영문·숫자 4~20자)", accPwLabel: "비밀번호 (8자 이상)", accPw2Label: "비밀번호 확인",
+      accGoSignup: "가입하고 시작", accGoLogin: "로그인",
+      accHint: "아이디마다 자기 공간이 열립니다 — 채팅·자동화·커맨드센터 기록이 다른 사람과 섞이지 않습니다.",
+      accVipHint: "지인 VIP 무제한 코드는 가입·로그인한 뒤 ⋯ → 👤 내 계정 에서 넣을 수 있습니다.",
+      accMenu: "내 계정 · 로그인", accSignupHead: "아이디로 가입 (내 공간 만들기)",
+      accNeedId: "아이디를 입력해 주세요.", accNeedPw: "비밀번호를 입력해 주세요.",
+      accIdRule: "아이디는 영문·숫자로 시작하는 4~20자(영문·숫자·_ . -)로 정해 주세요.",
+      accPwRule: "비밀번호는 8자 이상으로 정해 주세요.", accPwDiff: "비밀번호가 서로 다릅니다."
+    },
+    en: {
+      accSignup: "Sign up", accLogin: "Log in",
+      accIdLabel: "ID (4–20 letters or numbers)", accPwLabel: "Password (8+ characters)", accPw2Label: "Confirm password",
+      accGoSignup: "Create account and start", accGoLogin: "Log in",
+      accHint: "Each ID gets its own space — chat, automation and command-center history never mix with anyone else's.",
+      accVipHint: "The friends' VIP unlimited code can be entered after signing in: ⋯ → 👤 My account.",
+      accMenu: "My account · Log in", accSignupHead: "Create your account (your own space)",
+      accNeedId: "Please enter your ID.", accNeedPw: "Please enter your password.",
+      accIdRule: "ID must be 4–20 characters starting with a letter or number (letters, numbers, _ . -).",
+      accPwRule: "Password must be at least 8 characters.", accPwDiff: "The passwords do not match."
+    },
+    ja: {
+      accSignup: "会員登録", accLogin: "ログイン",
+      accIdLabel: "ID（英数字4〜20文字）", accPwLabel: "パスワード（8文字以上）", accPw2Label: "パスワード確認",
+      accGoSignup: "登録して始める", accGoLogin: "ログイン",
+      accHint: "IDごとに自分のスペースが開きます — チャット・自動化・コマンドセンターの記録は他人と混ざりません。",
+      accVipHint: "知人VIP無制限コードは登録・ログイン後に ⋯ → 👤 マイアカウント で入力できます。",
+      accMenu: "マイアカウント · ログイン", accSignupHead: "アカウント登録（自分のスペース）",
+      accNeedId: "IDを入力してください。", accNeedPw: "パスワードを入力してください。",
+      accIdRule: "IDは英数字で始まる4〜20文字（英数字・_ . -）で設定してください。",
+      accPwRule: "パスワードは8文字以上で設定してください。", accPwDiff: "パスワードが一致しません。"
+    },
+    zh: {
+      accSignup: "注册", accLogin: "登录",
+      accIdLabel: "账号ID（字母数字4~20位）", accPwLabel: "密码（8位以上）", accPw2Label: "确认密码",
+      accGoSignup: "注册并开始", accGoLogin: "登录",
+      accHint: "每个ID都有自己的空间 — 聊天、自动化、指挥中心的记录不会与别人混在一起。",
+      accVipHint: "好友VIP无限码需在注册·登录后，于 ⋯ → 👤 我的账户 输入。",
+      accMenu: "我的账户 · 登录", accSignupHead: "注册账号（创建我的空间）",
+      accNeedId: "请输入账号ID。", accNeedPw: "请输入密码。",
+      accIdRule: "ID须为以字母或数字开头的4~20位（字母、数字、_ . -）。",
+      accPwRule: "密码须至少8位。", accPwDiff: "两次密码不一致。"
+    },
+    es: {
+      accSignup: "Registrarse", accLogin: "Iniciar sesión",
+      accIdLabel: "ID (4–20 letras o números)", accPwLabel: "Contraseña (8+ caracteres)", accPw2Label: "Confirmar contraseña",
+      accGoSignup: "Crear cuenta y empezar", accGoLogin: "Iniciar sesión",
+      accHint: "Cada ID tiene su propio espacio: el historial de chat, automatización y centro de mando nunca se mezcla.",
+      accVipHint: "El código VIP ilimitado de amigos se introduce después de entrar: ⋯ → 👤 Mi cuenta.",
+      accMenu: "Mi cuenta · Iniciar sesión", accSignupHead: "Crea tu cuenta (tu propio espacio)",
+      accNeedId: "Introduce tu ID.", accNeedPw: "Introduce tu contraseña.",
+      accIdRule: "El ID debe tener 4–20 caracteres y empezar por letra o número (letras, números, _ . -).",
+      accPwRule: "La contraseña debe tener al menos 8 caracteres.", accPwDiff: "Las contraseñas no coinciden."
+    },
+    fr: {
+      accSignup: "Créer un compte", accLogin: "Se connecter",
+      accIdLabel: "Identifiant (4–20 lettres ou chiffres)", accPwLabel: "Mot de passe (8 caractères min.)", accPw2Label: "Confirmer le mot de passe",
+      accGoSignup: "Créer le compte et commencer", accGoLogin: "Se connecter",
+      accHint: "Chaque identifiant a son propre espace : l'historique du chat, des automatisations et du centre de commande ne se mélange jamais.",
+      accVipHint: "Le code VIP illimité des amis s'entre après connexion : ⋯ → 👤 Mon compte.",
+      accMenu: "Mon compte · Se connecter", accSignupHead: "Créez votre compte (votre espace)",
+      accNeedId: "Saisissez votre identifiant.", accNeedPw: "Saisissez votre mot de passe.",
+      accIdRule: "L'identifiant doit faire 4–20 caractères et commencer par une lettre ou un chiffre (lettres, chiffres, _ . -).",
+      accPwRule: "Le mot de passe doit faire au moins 8 caractères.", accPwDiff: "Les mots de passe ne correspondent pas."
+    },
+    de: {
+      accSignup: "Registrieren", accLogin: "Anmelden",
+      accIdLabel: "ID (4–20 Buchstaben oder Ziffern)", accPwLabel: "Passwort (8+ Zeichen)", accPw2Label: "Passwort bestätigen",
+      accGoSignup: "Konto erstellen und starten", accGoLogin: "Anmelden",
+      accHint: "Jede ID hat ihren eigenen Bereich — Verlauf von Chat, Automatisierung und Kommandozentrale wird nie vermischt.",
+      accVipHint: "Der VIP-unbegrenzt-Code für Freunde wird nach der Anmeldung eingegeben: ⋯ → 👤 Mein Konto.",
+      accMenu: "Mein Konto · Anmelden", accSignupHead: "Konto erstellen (eigener Bereich)",
+      accNeedId: "Bitte ID eingeben.", accNeedPw: "Bitte Passwort eingeben.",
+      accIdRule: "Die ID muss 4–20 Zeichen haben und mit Buchstabe oder Ziffer beginnen (Buchstaben, Ziffern, _ . -).",
+      accPwRule: "Das Passwort muss mindestens 8 Zeichen haben.", accPwDiff: "Die Passwörter stimmen nicht überein."
+    }
+  };
+  Object.keys(ACCOUNT_PACK).forEach(function (lang) {
+    if (!I.dict[lang]) return;
+    Object.keys(ACCOUNT_PACK[lang]).forEach(function (k) { I.dict[lang][k] = ACCOUNT_PACK[lang][k]; });
+  });
+
   global.CPT_PLAN_I18N = { keys: Object.keys(EXTRA.ko) };
 })(window);

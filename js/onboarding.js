@@ -47,6 +47,7 @@
     try { return !!CR.get().paid; } catch (e) { return false; }
   }
   function registered() {
+    if (global.CPT_AUTH && global.CPT_AUTH.loggedIn && global.CPT_AUTH.loggedIn()) return true;
     var u = readUser();
     return !!(u && u.nick);
   }
@@ -155,6 +156,8 @@
     var pnote = $("gatePayNote");
     if (pnote) pnote.hidden = !dealOn;
     var used = !!(d && d.noTrial);
+    /* 로그인 전(손님) 공간은 일부로 '무료 5일 이미 사용'으로 보이면 안 된다 — 가입하면 그 계정에 5일이 열린다. */
+    try { if (global.CPT_NS && global.CPT_NS.prefix && global.CPT_NS.prefix() === "cpt.g.") used = false; } catch (e) {}
     var free = $("gateFree");
     if (free) {
       var label = free.querySelector("span");
@@ -207,51 +210,84 @@
     el.textContent = msg || "";
   }
 
+  var USER_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{3,19}$/;
+  var state = { gateTab: "signup", busy: false };
+
+  function setTab(tab) {
+    state.gateTab = tab === "login" ? "login" : "signup";
+    var s = $("gateFieldsSignup"), l = $("gateFieldsLogin");
+    if (s) s.hidden = state.gateTab !== "signup";
+    if (l) l.hidden = state.gateTab !== "login";
+    var ts = $("gateTabSignup"), tl = $("gateTabLogin");
+    if (ts) { ts.classList.toggle("on", state.gateTab === "signup"); ts.setAttribute("aria-selected", state.gateTab === "signup" ? "true" : "false"); }
+    if (tl) { tl.classList.toggle("on", state.gateTab === "login"); tl.setAttribute("aria-selected", state.gateTab === "login" ? "true" : "false"); }
+    var head = $("gateSignupHead");
+    if (head) head.innerHTML = state.gateTab === "login" ? '<span>' + t("accLogin") + "</span>" : '<span>' + t("accSignupHead") + "</span>";
+    var go = $("gateGo");
+    if (go) go.innerHTML = '<span>' + (state.gateTab === "login" ? t("accGoLogin") : t("accGoSignup")) + "</span>";
+    gateError("");
+  }
+
+  /* 아이디·비밀번호로 가입/로그인한다 — 계정이 생기면 그 계정의 공간이 이 기기에 열린다.
+   * 지인 VIP 무제한 코드는 여기서 받지 않는다(로그인 뒤 ⋯ → 👤 내 계정 에서 넣는다). */
   function submitGate(e) {
     if (e) e.preventDefault();
-    var nick = ($("gateName") && $("gateName").value || "").trim();
-    var email = ($("gateEmail") && $("gateEmail").value || "").trim();
-    var band = ($("gateAge") && $("gateAge").value || "").trim();
-    if (nick.length < 2) { gateError(t("gateNameErr")); var n1 = $("gateName"); if (n1) n1.focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { gateError(t("gateEmailErr")); var e1 = $("gateEmail"); if (e1) e1.focus(); return; }
+    if (state.busy) return;
+    var A = global.CPT_AUTH;
+    if (!A) { gateError("계정 기능을 불러오지 못했습니다. 새로고침해 주세요."); return; }
     gateError("");
-
-    saveUser({ nick: nick, email: email, at: Date.now() });
-    if (band) {
-      try { localStorage.setItem(K_AGE, band); } catch (err) {}
-      /* 연령대는 '고른 경우에만' 익명 개수로 집계한다 — 이름·이메일은 보내지 않는다. */
-      if (global.CPT_LIVE && global.CPT_LIVE.track) {
-        try { global.CPT_LIVE.track("age", { band: band }); } catch (err) {}
-      }
-      if (global.CPT_LIVE && global.CPT_LIVE.track) {
-        try { global.CPT_LIVE.track("signup", { band: band }); } catch (err) {}
-      }
+    var go = $("gateGo");
+    var free = $("gateFree");
+    function busy(on) {
+      state.busy = on;
+      if (go) go.disabled = on;
+      if (free) { free.disabled = on; free.classList.toggle("busy", on); }
     }
-    var btn = $("gateFree");
-    if (btn) { btn.disabled = true; btn.classList.add("busy"); }
-    claimTrial(email).then(function (state) {
-      /* state: granted | already | offline — already = 이 이메일이 무료 체험을 이미 받았다 */
-      if (state === "already") {
-        if (CR.setNoTrial) CR.setNoTrial("email:already");
-        closeGate();
-        toast(t("trialClaimAlready"), "warn");
-        try { global.dispatchEvent(new CustomEvent("cpt:signup", { detail: { nick: nick, trial: false } })); } catch (err) {}
-        setTimeout(goPricing, 600);
-        return;
-      }
-      closeGate();
-      toast(state === "offline" ? t("trialClaimOffline") : t("trialClaimNew", { n: nick }), state === "offline" ? "info" : "ok");
-      try { global.dispatchEvent(new CustomEvent("cpt:signup", { detail: { nick: nick, trial: true } })); } catch (err) {}
-      /* 친구 추천 코드로 가입했으면 초대자에게 3일 적립(서버 원장) + 내 초대 코드 준비 */
-      var entered = ($("vipCode") && $("vipCode").value || "").trim();
-      sha256hex(email).then(function (h) {
-        if (entered && h) claimRef(entered, h);
-        return prepRef(h);
-      }).catch(function () {});
-    }).finally(function () {
-      if (btn) { btn.disabled = false; btn.classList.remove("busy"); }
-      paintGateClaim();
+
+    if (state.gateTab === "login") {
+      var u = String(($("gateUserL") && $("gateUserL").value) || "").trim();
+      var p = String(($("gatePwL") && $("gatePwL").value) || "");
+      if (!u || !p) { gateError(t("accNeedId") + " " + t("accNeedPw")); return; }
+      busy(true);
+      A.login({ username: u, password: p }).then(function (r) {
+        busy(false);
+        if (!r.ok) { gateError(r.error || "로그인하지 못했습니다."); return; }
+        finishSignup(r.account);
+      });
+      return;
+    }
+
+    var nick = String(($("gateName") && $("gateName").value) || "").trim();
+    var username = String(($("gateUser") && $("gateUser").value) || "").trim();
+    var pw = String(($("gatePw") && $("gatePw").value) || "");
+    var pw2 = String(($("gatePw2") && $("gatePw2").value) || "");
+    if (nick.length < 2) { gateError(t("gateNameErr")); var n1 = $("gateName"); if (n1) n1.focus(); return; }
+    if (!USER_RE.test(username)) {
+      gateError(t("accIdRule"));
+      var u1 = $("gateUser"); if (u1) u1.focus();
+      return;
+    }
+    if (pw.length < 8) { gateError(t("accPwRule")); var p1 = $("gatePw"); if (p1) p1.focus(); return; }
+    if (pw2 && pw !== pw2) { gateError(t("accPwDiff")); var p2 = $("gatePw2"); if (p2) p2.focus(); return; }
+    var band = String(($("gateAge") && $("gateAge").value) || "").trim();
+    if (band) { try { localStorage.setItem(K_AGE, band); } catch (err) {} }
+
+    busy(true);
+    A.register({ username: username, password: pw, nick: nick }).then(function (r) {
+      busy(false);
+      if (!r.ok) { gateError(r.error || "가입하지 못했습니다."); return; }
+      finishSignup(r.account);
     });
+  }
+
+  function finishSignup(acc) {
+    var nick = (acc && (acc.nick || acc.username)) || "";
+    saveUser({ nick: nick, username: acc && acc.username, at: Date.now() });
+    setSess(S_GATE, "1");
+    try { toast(t("trialClaimNew", { n: nick }) || "가입되었습니다.", "ok"); } catch (e) {}
+    try { global.dispatchEvent(new CustomEvent("cpt:signup", { detail: { nick: nick, account: acc && acc.id } })); } catch (err) {}
+    /* 저장 키 위치가 계정 공간으로 바뀐다 — 새로 그려서 그 계정만의 빈 공간을 연다 */
+    if (global.CPT_AUTH && global.CPT_AUTH.reloadForAccount) global.CPT_AUTH.reloadForAccount();
   }
 
   /* 이메일 원문은 보내지 않는다 — SHA-256 해시만 서버에 물어본다(원문 미저장). */
@@ -447,24 +483,34 @@
     setTimeout(function () { el.className = "toast"; }, 4600);
   }
 
-  /* 빈칸이면 그 칸으로 안내하고, 채워져 있으면 곧바로 가입·입장한다 — 버튼은 노란 것 하나뿐 */
+  /* 빈칸이면 그 칸으로 안내하고, 채워져 있으면 곧바로 가입·로그인한다 — 버튼은 노란 것 하나뿐 */
   function gateTryStart() {
-    var dd = CR && CR.get ? CR.get() : null;
-    if (dd && dd.noTrial) { goPricing(); return; }
     var form = $("gateForm");
     if (form) form.classList.add("hi");
-    var nick = ($("gateName") && $("gateName").value || "").trim();
-    var email = ($("gateEmail") && $("gateEmail").value || "").trim();
     var hint = $("gateGoHint");
     if (hint) hint.hidden = false;
+    if (state.gateTab === "login") {
+      var ul = $("gateUserL");
+      if (!ul || !String(ul.value || "").trim()) { gateError(t("accNeedId")); if (ul) ul.focus(); return; }
+      submitGate();
+      return;
+    }
+    var nick = ($("gateName") && $("gateName").value || "").trim();
     if (nick.length < 2) {
       gateError(t("gateNameErr"));
       var n1 = $("gateName"); if (n1) n1.focus();
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      gateError(t("gateEmailErr"));
-      var e1 = $("gateEmail"); if (e1) e1.focus();
+    var us = $("gateUser");
+    if (!us || !USER_RE.test(String(us.value || "").trim())) {
+      gateError(t("accIdRule"));
+      if (us) us.focus();
+      return;
+    }
+    var pw = $("gatePw");
+    if (!pw || String(pw.value || "").length < 8) {
+      gateError(t("accPwRule"));
+      if (pw) pw.focus();
       return;
     }
     submitGate();
@@ -480,15 +526,15 @@
     var form = $("gateForm");
     if (form) form.addEventListener("submit", submitGate);
 
+    /* 회원가입 ↔ 로그인 탭 */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gatetab]"), function (b) {
+      b.addEventListener("click", function () { setTab(b.getAttribute("data-gatetab")); });
+    });
+
     var skip = $("gateSkip");
     if (skip) skip.addEventListener("click", function () {
       setSess(S_GATE, "1");
       closeGate();
-    });
-
-    var email = $("gateEmail");
-    if (email) email.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); submitGate(e); }
     });
   }
 
@@ -526,11 +572,13 @@
     user: readUser,
     registered: registered,
     ref: function () { return refState(); },
+    setTab: setTab,
     gateOpen: function () {
       var g = $("introGate");
       return !!(g && !g.hidden);
     }
   };
+  global.CPT_ONBOARD = global.CPT_BOOT;
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

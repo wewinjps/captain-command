@@ -2,42 +2,17 @@
  "schema": 1,
  "contest_only": false,
  "since": "2026-12-16T22:18:52+09:00",
- "by": "피클 — 일반 작업 복귀",
- "banner": "일반 작업 모드 (공모전은 1순위로 계속 돌아감)",
+ "banner": "일반 작업 모드",
  "approval": {
   "required": true,
   "auto_submit": false,
   "auto_email": false,
   "auto_social": false,
-  "note": "공모전 산출물은 완성본+승인대기로만 쌓는다. 제출·발송·게시는 대표 승인 뒤 사람이 한다."
+  "note": "산출물은 완성본 + 승인대기로만 쌓고, 제출·발송·게시는 사용자가 직접 합니다."
  },
  "quality_standard": {
-  "rule": "목표는 무조건 1등 — 허접한 초안·일반론·추상적 미사여구·자리표시 금지. 주최 측 심사 배점표·요강·실제 근거에 맞춘 최상급 프리미엄 퀄리티만 통과.",
-  "en": "Target: 1st place only — premium quality only, zero generic filler. No sloppy drafts, vague praise or placeholders; match the host's scoring rubric, brief and real evidence 1:1.",
-  "gate": "공모전은 100점 미만·프리미엄 미달이면 '승인대기'로도 올리지 않고 재생성·보완한다 (quality100 · premium_gate · pending_publish).",
-  "applies_to": [
-   "daebbang",
-   "faith",
-   "nighthawk",
-   "dawn",
-   "world",
-   "captain"
-  ],
-  "since": "2026-12-16",
-  "source": "대표 지시 #43570·#43583 · scripts/premium_gate.py"
+  "rule": "허접한 초안·일반론·추상적 미사여구·자리표시 금지. 주최 측 요강·배점표·실제 근거에 맞춘 최상급 결과물만 통과.",
+  "gate": "100점 미만·프리미엄 미달이면 '승인대기'로도 올리지 않고 다시 만듭니다."
  },
- "paused_categories": [
-  "content",
-  "storefront",
-  "growth",
-  "youtube",
-  "coupang",
-  "affiliate"
- ],
- "active_categories": [
-  "contest",
-  "brief"
- ],
- "source": "nighthawk-command/data/focus-mode.json",
  "updated_at": "2026-12-17T13:38:22+09:00"
 }

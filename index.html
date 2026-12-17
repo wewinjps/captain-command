@@ -83,17 +83,31 @@
       </button>
 
       <form class="gate-form" id="gateForm" novalidate>
-        <h4 data-i18n="gateSignup">10-second sign-up</h4>
-        <div class="gate-fields">
+        <div class="gate-tabs" role="tablist" aria-label="account">
+          <button type="button" class="gate-tab on" id="gateTabSignup" data-gatetab="signup" role="tab" aria-selected="true"><span data-i18n="accSignup">회원가입</span></button>
+          <button type="button" class="gate-tab" id="gateTabLogin" data-gatetab="login" role="tab" aria-selected="false"><span data-i18n="accLogin">로그인</span></button>
+        </div>
+        <h4 id="gateSignupHead" data-i18n="accSignupHead">아이디로 가입 (내 공간 만들기)</h4>
+        <div class="gate-fields" id="gateFieldsSignup">
           <label>
             <span data-i18n="gateName">Nickname (or name)</span>
             <input id="gateName" type="text" maxlength="40" autocomplete="nickname"
                    data-i18n-attr="placeholder" data-i18n="gateNamePh" placeholder="e.g. Captain">
           </label>
           <label>
-            <span data-i18n="gateEmail">E-mail</span>
-            <input id="gateEmail" type="email" maxlength="120" autocomplete="email" spellcheck="false"
-                   data-i18n-attr="placeholder" data-i18n="gateEmailPh" placeholder="you@example.com">
+            <span data-i18n="accIdLabel">아이디 (영문·숫자 4~20자)</span>
+            <input id="gateUser" type="text" maxlength="20" autocomplete="username" spellcheck="false"
+                   placeholder="friend01" inputmode="latin">
+          </label>
+          <label>
+            <span data-i18n="accPwLabel">비밀번호 (8자 이상)</span>
+            <input id="gatePw" type="password" maxlength="128" autocomplete="new-password"
+                   placeholder="••••••••">
+          </label>
+          <label>
+            <span data-i18n="accPw2Label">비밀번호 확인</span>
+            <input id="gatePw2" type="password" maxlength="128" autocomplete="new-password"
+                   placeholder="••••••••">
           </label>
           <label>
             <span data-i18n="gateAge">Age band (optional)</span>
@@ -108,17 +122,20 @@
             </select>
           </label>
         </div>
-        <div class="gate-vip" id="gateRefRow">
+        <div class="gate-fields" id="gateFieldsLogin" hidden>
           <label>
-            <span data-i18n="refCodeLabel">친구 추천 코드 (선택) — 3일이 서로에게 적립됩니다</span>
-            <input id="vipCode" type="text" maxlength="32" autocomplete="off" spellcheck="false"
-                   data-i18n-attr="placeholder" data-i18n="vipCodePh" placeholder="Have a referral code?">
+            <span data-i18n="accIdLabel">아이디 (영문·숫자 4~20자)</span>
+            <input id="gateUserL" type="text" maxlength="20" autocomplete="username" spellcheck="false" placeholder="friend01" inputmode="latin">
           </label>
-          <button class="btn btn-soft btn-sm" type="button" id="vipApply" data-i18n="vipApply">Use code</button>
+          <label>
+            <span data-i18n="accPwLabel">비밀번호 (8자 이상)</span>
+            <input id="gatePwL" type="password" maxlength="128" autocomplete="current-password" placeholder="••••••••">
+          </label>
         </div>
+        <button class="btn btn-primary btn-sm gate-submit" type="submit" id="gateGo"><span data-i18n="accGoSignup">가입하고 시작</span></button>
         <p class="gate-err" id="gateErr" role="alert" hidden></p>
-        <p class="gate-hint" id="gateGoHint" hidden data-i18n="gateGoHint">위의 노란 버튼 하나로 시작됩니다 — 닉네임·이메일만 채워 주세요.</p>
-        <p class="gate-privacy" data-i18n="gatePrivacy">Your name and e-mail stay on this device…</p>
+        <p class="gate-hint" id="gateGoHint" data-i18n="accHint">아이디마다 자기 공간이 열립니다 — 채팅·자동화·커맨드센터 기록이 다른 사람과 섞이지 않습니다.</p>
+        <p class="gate-privacy" data-i18n="accVipHint">지인 VIP 무제한 코드는 가입·로그인한 뒤 ⋯ → 👤 내 계정 에서 넣을 수 있습니다.</p>
       </form>
 
       <button class="gate-pay" type="button" id="gatePay">
@@ -164,6 +181,7 @@
                   aria-label="More" data-i18n-title="moreMenu">⋯</button>
           <div class="more-menu" id="moreMenu" hidden>
             <button type="button" data-support-open><span aria-hidden="true">🎧</span> <span data-i18n="supportBtn">AI Support</span></button>
+            <button type="button" data-sheet="accountSheet" id="menuAccount"><span aria-hidden="true">👤</span> <span id="menuAccountLabel" data-i18n="accMenu">내 계정 · 로그인</span></button>
             <button type="button" data-sheet="pricingSheet"><span data-i18n="navPricing">Pricing</span></button>
             <button type="button" data-sheet="autoSheet"><span data-i18n="wSetTitle">자동화 설정 · 브라우저 작업</span></button>
             <button type="button" data-sheet="accountsSheet">🔗 내 계정 연동 · 24시간 백업</button>
@@ -420,6 +438,16 @@
 </div>
 
 <!-- ── 시트 · 🔗 내 계정 연동 (GitHub · Google · 24시간 루프 백업) ── -->
+<div class="sheet" id="accountSheet" hidden role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="sheet-box">
+    <header class="sheet-head">
+      <h3 id="accountTitle">👤 내 계정</h3>
+      <button class="btn btn-ghost btn-sm" type="button" data-sheet-close="accountSheet" data-i18n="close">Close</button>
+    </header>
+    <div class="sheet-body" id="accountBody"></div>
+  </div>
+</div>
+
 <div class="sheet" id="accountsSheet" hidden role="dialog" aria-modal="true" aria-labelledby="accountsTitle">
   <div class="sheet-box">
     <header class="sheet-head">
@@ -781,6 +809,7 @@
 
 <!-- 공통: 홈 화면 설치 + 🔄 아이콘 그대로 원클릭 업데이트(6종 공통 pwa-update.js) -->
 <script src="pwa-update.js?v=20261217h" data-app="captain" data-name="캡틴 AI" defer></script>
+<script src="js/store-ns.js?v=20261217a"></script>
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n-app.js"></script>
@@ -788,6 +817,7 @@
 <script src="js/i18n-artifact.js"></script>
 <script src="js/i18n-win.js"></script>
 <script src="js/credits.js"></script>
+<script src="js/auth.js?v=20261217a"></script>
 <script src="js/markdown.js"></script>
 <script src="js/deliver.js"></script>
 <script src="js/jobs.js"></script>
