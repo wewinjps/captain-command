@@ -146,18 +146,30 @@
     });
   }
 
+  /* 파일 주소 — 서버가 준 path(/api/...)는 API 주소로 붙인다.
+     * (앱 주소로 붙이면 github.io/api/... 로 가서 404 가 된다) */
+  function fileUrl(a) {
+    if (!a) return "";
+    var p = a.path ? String(a.path) : "";
+    if (p && p.charAt(0) === "/") return base() + p;
+    var u = String(a.url || "");
+    if (u && u.indexOf("/api/") === 0) return base() + u;
+    return u;
+  }
+
   function filesHtml(m) {
     var arts = m.artifacts || [];
     var shots = m.screenshots || [];
     if (!arts.length && !shots.length) return "";
     var h = '<div class="agx-files">';
     arts.forEach(function (a) {
-      h += '<a class="agx-file" href="' + esc(a.url) + '" target="_blank" rel="noopener" download>' +
+      h += '<a class="agx-file" href="' + esc(fileUrl(a)) + '" target="_blank" rel="noopener" download>' +
         '<b>📕 ' + esc(a.name) + "</b><span>" + esc(a.size || "") + " · 내려받기</span></a>";
     });
     shots.slice(0, 3).forEach(function (s) {
-      h += '<a class="agx-shot" href="' + esc(s.url) + '" target="_blank" rel="noopener">' +
-        '<img src="' + esc(s.url) + '" alt="' + esc(s.label || "화면") + '" loading="lazy"></a>';
+      var su = esc(fileUrl(s));
+      h += '<a class="agx-shot" href="' + su + '" target="_blank" rel="noopener">' +
+        '<img src="' + su + '" alt="' + esc(s.label || "화면") + '" loading="lazy"></a>';
     });
     return h + "</div>";
   }
@@ -275,6 +287,6 @@
 
   global.CPT_AGENT_EXEC = {
     support: support, run: run, dispatch: dispatch, vaultOpen: vaultOpen, saveLogin: saveLogin,
-    stepsHtml: stepsHtml, filesHtml: filesHtml, nextHtml: nextHtml, bind: bind, ICON: ICON
+    stepsHtml: stepsHtml, filesHtml: filesHtml, fileUrl: fileUrl, nextHtml: nextHtml, bind: bind, ICON: ICON
   };
 })(window);
