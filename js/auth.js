@@ -77,11 +77,44 @@
     if (acc.loop_key) {
       try { localStorage.setItem(LOOP_KEY, String(acc.loop_key)); } catch (e) {}
     }
+    remember(a, acc.loop_key);
     try {
       document.dispatchEvent(new CustomEvent("cpt:loopkey", { detail: { key: acc.loop_key || "" } }));
     } catch (e) {}
     if (CR && CR.setVip) CR.setVip(!!res.vip);
     return a;
+  }
+
+  /* 이 기기에 계정 증표를 남긴다 — 무료 서버 디스크가 초기화되어도 같은 계정으로 되살릴 수 있게.
+   * 비밀번호·해시는 저장하지 않는다(계정 ID 와 서버가 발급한 전용 열쇠만). */
+  var REC = "cpt.acct.rec.";
+  function remember(a, loopKey) {
+    if (!a || !a.id || !loopKey) return;
+    try {
+      var rec = { id: a.id, username: a.username, loop_key: loopKey, at: Date.now() };
+      if (global.CPT_NS && global.CPT_NS.rawSet) global.CPT_NS.rawSet(REC + String(a.username).toLowerCase(), JSON.stringify(rec));
+    } catch (e) {}
+  }
+  function memoryOf(username) {
+    try {
+      var raw = global.CPT_NS && global.CPT_NS.rawGet ? global.CPT_NS.rawGet(REC + String(username || "").toLowerCase()) : null;
+      var rec = raw ? JSON.parse(raw) : null;
+      return (rec && rec.id && rec.loop_key) ? rec : null;
+    } catch (e) { return null; }
+  }
+
+  /* 서버에 계정이 없을 때(초기화) 이 기기의 증표로 같은 계정을 되살린다. */
+  function restore(p) {
+    var rec = memoryOf(p.username);
+    if (!rec) return Promise.resolve({ ok: false, error: "이 기기에 계정 기록이 없습니다. 새로 가입해 주세요." });
+    return call("/restore", { username: p.username, password: p.password, nick: p.nick || "",
+                              account_id: rec.id, loop_key: rec.loop_key })
+      .then(function (r) {
+        if (!r.ok || !r.body || !r.body.ok) return { ok: false, error: (r.body && r.body.error) || "계정을 되살리지 못했습니다." };
+        adopt(r.body, "restore");
+        return { ok: true, account: r.body.account, restored: true };
+      })
+      .catch(function () { return { ok: false, error: "서버에 연결하지 못했습니다." }; });
   }
 
   /* 화면을 새로 그린다 — 저장 키 위치가 계정으로 바뀌므로 새로고침이 가장 확실하다. */
@@ -133,7 +166,17 @@
   function me() {
     if (!loggedIn()) return Promise.resolve(null);
     return call("/me").then(function (r) {
-      if (r.status === 401) { clearAuth(); return null; }
+      if (r.status === 401) {
+        clearAuth();
+        /* 서버가 이 세션을 모른다(만료·서버 초기화) → 로그인 화면으로 돌린다(한 번만) */
+        try {
+          if (!sessionStorage.getItem("cpt.auth.relogin")) {
+            sessionStorage.setItem("cpt.auth.relogin", "1");
+            reloadForAccount({ showGate: true });
+          }
+        } catch (e) {}
+        return null;
+      }
       if (!r.ok || !r.body || !r.body.ok) return null;
       var a = current() || {};
       var acc = r.body.account || {};
@@ -299,6 +342,7 @@
   }
 
   function init() {
+    try { sessionStorage.removeItem("cpt.auth.relogin"); } catch (e) {}
     paint();
     syncOnBoot();
     document.addEventListener("cpt:lang", paint);
@@ -309,6 +353,7 @@
     current: current, loggedIn: loggedIn, isVip: isVip,
     register: register, login: login, logout: logout, me: me, applyVip: applyVip,
     paint: paint, openGate: openGate, reloadForAccount: reloadForAccount,
+    restore: restore, memoryOf: memoryOf,
     token: function () { var a = current(); return a ? a.token : ""; }
   };
 

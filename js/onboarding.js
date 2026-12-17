@@ -251,7 +251,12 @@
       busy(true);
       A.login({ username: u, password: p }).then(function (r) {
         busy(false);
-        if (!r.ok) { gateError(r.error || "로그인하지 못했습니다."); return; }
+        if (!r.ok) {
+          /* 무료 서버 디스크가 초기화되어 계정이 사라졌는데 이 기기에 증표가 있으면 — 그 계정으로 되살린다. */
+          if (A.memoryOf && A.memoryOf(u)) { offerRestore(u, p); return; }
+          gateError(r.error || "로그인하지 못했습니다.");
+          return;
+        }
         finishSignup(r.account);
       });
       return;
@@ -276,6 +281,22 @@
     A.register({ username: username, password: pw, nick: nick }).then(function (r) {
       busy(false);
       if (!r.ok) { gateError(r.error || "가입하지 못했습니다."); return; }
+      finishSignup(r.account);
+    });
+  }
+
+  /* 서버가 계정을 잃었을 때(무료 디스크 초기화) 이 기기의 증표로 같은 계정을 되살린다. */
+  function offerRestore(username, password) {
+    var ok = false;
+    try {
+      ok = global.confirm("서버에 이 아이디의 계정 기록이 없습니다(무료 서버가 초기화되었습니다).\n" +
+        "이 기기에 남아 있는 계정 기록으로 같은 계정을 되살릴까요?\n" +
+        "비밀번호는 방금 입력한 값으로 다시 저장됩니다. (기기의 채팅·실행 기록은 그대로 이어집니다)");
+    } catch (e) { ok = false; }
+    if (!ok) { gateError("아이디 또는 비밀번호가 맞지 않습니다. 새로 가입하거나 다시 시도해 주세요."); return; }
+    var A = global.CPT_AUTH;
+    A.restore({ username: username, password: password }).then(function (r) {
+      if (!r.ok) { gateError(r.error || "계정을 되살리지 못했습니다."); return; }
       finishSignup(r.account);
     });
   }
