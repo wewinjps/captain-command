@@ -169,7 +169,35 @@
       .catch(function () { return { ok: false, error: "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요." }; });
   }
 
-  /* ══ 계정 시트 (⋯ → 👤 내 계정) ═══════════════════════════════════ */
+  /* ══ 이 기기에 남아 있던(계정 이전) 기록 가져오기 ═════════════════
+   * 2026-12-17 이전에는 계정 없이 기기에만 기록을 쌓았다. 그 기록은 지금 "계정 없는 옛 공간"에 있다.
+   * 대표님처럼 오래 쓴 사람이 기록을 잃지 않도록, 로그인한 계정으로 **한 번 눌러** 가져오게 한다.
+   * (자동으로 섞지 않는다 — 다른 사람 계정에 옛 기록이 따라가지 않게 하기 위해서다.)
+   */
+  var LEGACY_KEYS = ["cpt.jobs.v1", "cpt.history.v1", "cpt.memory.v1", "cpt.loop.key.v1", "cpt.auto.v1", "cpt.firstdeal.v1"];
+
+  function legacyHas() {
+    try {
+      if (!(global.CPT_NS && global.CPT_NS.rawGet)) return false;
+      for (var i = 0; i < LEGACY_KEYS.length; i++) if (global.CPT_NS.rawGet(LEGACY_KEYS[i])) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function importLegacy() {
+    try {
+      var moved = 0;
+      for (var i = 0; i < LEGACY_KEYS.length; i++) {
+        var k = LEGACY_KEYS[i];
+        var old = global.CPT_NS.rawGet(k);
+        if (!old) continue;
+        if (localStorage.getItem(k)) continue;      /* 이 계정에 이미 자기 기록이 있으면 덮어쓰지 않는다 */
+        localStorage.setItem(k, old);
+        moved++;
+      }
+      return moved;
+    } catch (e) { return 0; }
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -209,8 +237,18 @@
           '<div class="acc-vip-row"><input id="accVipCode" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="가입 후 받은 코드">' +
           '<button class="btn btn-primary btn-sm" type="button" id="accVipApply">적용</button></div>' +
           '<p class="acc-dim">코드는 로그인한 이 계정에만 적용됩니다. 다른 계정으로 로그인하면 VIP 는 따라가지 않습니다.</p></div>') +
-        '<div class="acc-acts"><button class="btn btn-ghost btn-sm" type="button" id="accLogout">로그아웃</button></div>';
+        '<div class="acc-acts"><button class="btn btn-ghost btn-sm" type="button" id="accLogout">로그아웃</button></div>' +
+        (legacyHas() ?
+          '<div class="acc-vip-box"><b>이 기기의 기존 기록 가져오기</b>' +
+          '<p class="acc-dim">계정을 만들기 전에 이 기기에만 쌓아 둔 채팅·실행 기록이 있습니다. 이 계정으로 옮길까요? (다른 계정에는 따라가지 않습니다)</p>' +
+          '<div class="acc-acts"><button class="btn btn-soft btn-sm" type="button" id="accImportLegacy">이 계정으로 가져오기</button></div></div>' : '');
     }
+    var imp = $("accImportLegacy");
+    if (imp) imp.addEventListener("click", function () {
+      var n = importLegacy();
+      toast(n ? ("이 기기의 기존 기록 " + n + "종을 이 계정으로 가져왔습니다.") : "가져올 기록이 없습니다.", n ? "ok" : "warn");
+      if (n) setTimeout(reloadForAccount, 900);
+    });
     var g = $("accOpenGate"), l = $("accOpenLogin");
     if (g) g.addEventListener("click", function () { openGate("signup"); });
     if (l) l.addEventListener("click", function () { openGate("login"); });
