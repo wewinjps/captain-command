@@ -427,7 +427,8 @@
 
   function runOne(text, atts) {
     var um = { id: CORE.uid("u"), role: "user", text: text, atts: atts, at: Date.now() };
-    var am = { id: CORE.uid("a"), role: "ai", thinking: true, stage: t("wAgentThinking"), text: "" };
+    var am = { id: CORE.uid("a"), role: "ai", thinking: true, stage: t("wAgentThinking"), text: "",
+               instruction: text };
     state.msgs.push(um, am);
     state.steps = newSteps();
     paintRail();
