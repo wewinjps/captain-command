@@ -1524,21 +1524,35 @@
     return "";
   }
 
+  /* 브라우저/국가 언어(navigator.languages → navigator.language)에서 이 앱의 언어 코드를 고른다 (#46322) */
+  function browserLang() {
+    try {
+      var list = (navigator.languages && navigator.languages.length) ? navigator.languages
+        : [navigator.language || ""];
+      for (var i = 0; i < list.length; i++) {
+        var n = norm(list[i]);
+        if (n) return n;
+      }
+    } catch (e) {}
+    return "en";
+  }
+
+  /* 감지 순서 (#46322): ?lang= → 수동 변경 이력(cpt.lang.manual) → 예전 cpt.lang(브라우저 기본과 다르면 수동으로 간주) → navigator.languages → en */
   function detect() {
     try {
       var q = new URLSearchParams(location.search).get("lang");
       if (q && norm(q)) return norm(q);
     } catch (e) {}
+    var auto = browserLang();
     try {
+      var manual = localStorage.getItem("cpt.lang.manual") === "1";
       var saved = localStorage.getItem("cpt.lang");
-      if (saved && norm(saved)) return norm(saved);
+      if (saved && norm(saved)) {
+        if (manual) return norm(saved);                 // 사용자가 직접 고른 언어 — 항상 유지
+        if (norm(saved) !== auto) return norm(saved);   // 예전 저장값이 브라우저 기본과 다르면 수동 선택으로 존중
+      }
     } catch (e) {}
-    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-    for (var i = 0; i < list.length; i++) {
-      var n = norm(list[i]);
-      if (n) return n;
-    }
-    return "en";
+    return auto;
   }
 
   function t(key, vars) {
@@ -1555,14 +1569,24 @@
     return s;
   }
 
-  function setLang(code) {
+  /* setLang(code, {manual:true}) = 사용자가 직접 고름(저장) · {auto:true} = 브라우저 언어로 자동 선택(저장 안 함)
+   * 옵션이 없으면 예전처럼 저장한다(수동으로 간주). */
+  function setLang(code, opts) {
+    opts = opts || {};
     var n = norm(code) || "en";
     current = n;
-    try { localStorage.setItem("cpt.lang", n); } catch (e) {}
+    if (!opts.auto) {
+      try {
+        localStorage.setItem("cpt.lang", n);
+        if (opts.manual) localStorage.setItem("cpt.lang.manual", "1");
+      } catch (e) {}
+    } else if (opts.manual === false && opts.rememberDefault) {
+      try { localStorage.removeItem("cpt.lang.manual"); } catch (e) {}
+    }
     document.documentElement.lang = n;
     document.documentElement.dir = "ltr";
     apply();
-    document.dispatchEvent(new CustomEvent("cpt:lang", { detail: { lang: n } }));
+    document.dispatchEvent(new CustomEvent("cpt:lang", { detail: { lang: n, auto: !!opts.auto } }));
     return n;
   }
 
@@ -1598,6 +1622,7 @@
     dict: T,
     templates: TEMPLATES,
     detect: detect,
+    browserLang: browserLang,
     setLang: setLang,
     get lang() { return current; },
     t: t,

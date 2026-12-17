@@ -20,7 +20,7 @@
 
   /* 기기 공통 키 — 계정과 무관하게 남아야 하는 것만 */
   var KEEP = [
-    /^cpt\.auth\.v1$/, /^cpt\.lang$/, /^cpt\.mode$/, /^cpt\.install\./,
+    /^cpt\.auth\.v1$/, /^cpt\.lang$/, /^cpt\.lang\.manual$/, /^cpt\.mode$/, /^cpt\.install\./,
     /^cpt\.trial\.claim\.v1$/, /^cpt\.age\.v1$/, /^cpt\.device\.v1$/,
     /^cpt\.adm\./, /^cpt\.vip\.hash\.v1$/, /^cpt\.boot\./, /^cpt\.intro\.skip/,
     /^cpt\.ns\./, /^cpt\.acct\./

@@ -1164,9 +1164,10 @@
     sel.innerHTML = I.LANGS.map(function (l) {
       return '<option value="' + l + '">' + (I.dict[l].langName || l) + "</option>";
     }).join("");
-    I.setLang(I.detect());
+    /* #46322 — 처음 접속 시 브라우저/국가 언어로 자동 선택(저장하지 않는다). 사용자가 직접 바꾼 뒤에만 저장 */
+    I.setLang(I.detect(), { auto: true });
     sel.addEventListener("change", function () {
-      I.setLang(sel.value);
+      I.setLang(sel.value, { manual: true });
     });
     document.addEventListener("cpt:lang", function () {
       paintTemplates();
