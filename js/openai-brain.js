@@ -14,6 +14,13 @@
 
   function base() { return ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/$/, ""); }
   function token() { try { return (global.CPT_AUTH && global.CPT_AUTH.token) ? global.CPT_AUTH.token() : ""; } catch (e) { return ""; } }
+  /* 관리자 모드(가입 없이 100458 진입)는 CPT_AUTH 토큰이 비어 있고, 서버가 발급한
+   * 관리자 세션(X-Admin-Token — CPT_ADMIN_HDR.add 가 헤더에 싣는다)만 있다.
+   * 이때도 두뇌 연결 상태를 불러와야 모델 목록·한도가 보인다(판정은 서버가 한다). */
+  function adminActive() {
+    try { return !!(global.CPT_ADMIN_HDR && global.CPT_ADMIN_HDR.active && global.CPT_ADMIN_HDR.active()); } catch (e) { return false; }
+  }
+  function hasAuth() { return !!(token() || adminActive()); }
   function headers() {
     var h = { "Content-Type": "application/json" };
     if (C.api && C.api.token) h["X-Proxy-Token"] = C.api.token;
@@ -139,9 +146,10 @@
   function setMsg(m, e) { S.msg = m || ""; S.err = e || ""; paint(); }
 
   function refresh() {
-    if (!token()) { S.status = null; return Promise.resolve(null); }
+    if (!hasAuth()) { S.status = null; return Promise.resolve(null); }
     return req("GET", "").then(function (r) {
       if (r.body && r.body.ok) S.status = r.body;
+      else if (r.status === 401 || r.status === 403) S.status = null;   /* 세션 만료 → 거짓 '연결됨' 금지 */
       return S.status;
     });
   }
