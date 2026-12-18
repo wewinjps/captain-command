@@ -441,7 +441,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
           if (j && j.ok && (j.token || j.admin_token)) {
             saveTok(String(j.token || j.admin_token));   // captain_api 관리자 토큰(stateless) 우선 — 멀티워커에서도 유효
             $("loginBox").hidden = true; $("app").hidden = false;
-            load(false);
+            load(true);            // 첫 진입은 프로브 포함 — 서버 재시작 직후에도 20/20 상태가 바로 보이게
           } else {
             $("loginErr").textContent = (j && j.error) || "인증에 실패했습니다.";
           }
