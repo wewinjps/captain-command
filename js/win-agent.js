@@ -550,7 +550,7 @@
         try {
           ran = await AX.run({
             instruction: text,
-            timeoutMs: 210000,
+            timeoutMs: 420000,
             onStep: function (st) {
               am.steps = st.steps || am.steps;
               var last = am.steps[am.steps.length - 1];

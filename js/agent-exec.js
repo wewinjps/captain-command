@@ -78,7 +78,7 @@
           throw e4;
         }
         var taskId = b.task_id;
-        var deadline = Date.now() + (opts.timeoutMs || 210000);
+        var deadline = Date.now() + (opts.timeoutMs || 420000);
         var lastCount = -1;
         function tick() {
           if (stop) { var es = new Error("abort"); es.code = "abort"; throw es; }
