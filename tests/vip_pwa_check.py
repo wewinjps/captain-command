@@ -5,7 +5,7 @@
   python3 tests/vip_pwa_check.py --live      # 라이브(추천코드·설치·업데이트 UI 존재 확인)
 
 검증
-  ① 추천코드 10047777 → VIP 무제한(크레딧 UI 숨김, 잠금 없음, 계속 유지)
+  ① 추천코드(지인 코드, 환경변수 CAPTAIN_FRIEND_CODE) → VIP 무제한(크레딧 UI 숨김, 잠금 없음, 계속 유지)
   ② 잘못된 코드는 거부
   ③ 홈 화면 설치용 manifest + 아이콘 192/512
   ④ 새 서비스 워커가 대기하면 「🔄 업데이트 받기」가 뜨고, 한 번 눌러 새 버전으로 교체
@@ -22,6 +22,7 @@ import threading
 
 from playwright.sync_api import sync_playwright
 
+VIP_CODE = os.environ.get("CAPTAIN_FRIEND_CODE") or ""
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "browser", "pwa")
 os.makedirs(SHOTS, exist_ok=True)
@@ -80,13 +81,15 @@ def main():
         check("vip.gate-open", page.locator("#introGate").is_visible(), "")
         check("vip.code-field", page.locator("#vipCode").is_visible(), "")
 
+        if not VIP_CODE:
+            print("(skip) CAPTAIN_FRIEND_CODE 환경변수가 없어 VIP 코드 검증을 건너뜁니다.")
         page.fill("#vipCode", "00000000")
         page.click("#vipApply")
         page.wait_for_timeout(800)
         check("vip.wrong-code", page.evaluate("() => window.CPT_CREDITS.isVip()") is False,
               page.inner_text("#toast")[:40])
 
-        page.fill("#vipCode", "10047777")
+        page.fill("#vipCode", VIP_CODE)
         page.click("#vipApply")
         page.wait_for_timeout(900)
         check("vip.code-accepted", page.evaluate("() => window.CPT_CREDITS.isVip()") is True, "")

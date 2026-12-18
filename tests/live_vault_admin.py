@@ -206,14 +206,14 @@ def main():
         page2.screenshot(path=os.path.join(SHOTS, "19-admin-wrong.png"))
 
         page2.fill("#gateUserL", "")
-        page2.fill("#gatePwL", "100458")
+        page2.fill("#gatePwL", os.environ.get("CAPTAIN_NIGHTHAWK_PIN", ""))
         page2.click("#gateGo")
         page2.wait_for_timeout(3500)
         tok = page2.evaluate("() => { try { return localStorage.getItem('cpt.admin.token') || ''; } catch(e){ return ''; } }")
         adm = page2.evaluate("() => document.body.classList.contains('adm-ok') || location.search.indexOf('adm=1') >= 0")
-        check("빈 아이디 + 100458 → 서버 검증 후 관리자 진입", bool(tok) and adm, "token=%s adm=%s url=%s" % (bool(tok), adm, page2.url[-30:]))
+        check("빈 아이디 + 관리자 코드 → 서버 검증 후 관리자 진입", bool(tok) and adm, "token=%s adm=%s url=%s" % (bool(tok), adm, page2.url[-30:]))
         page2.screenshot(path=os.path.join(SHOTS, "20-admin-ok.png"))
-        check("프론트에 PIN 하드코딩 없음", "100458" not in page2.content(), "")
+        check("프론트에 PIN 하드코딩 없음", (not os.environ.get("CAPTAIN_NIGHTHAWK_PIN")) or (os.environ["CAPTAIN_NIGHTHAWK_PIN"] not in page2.content()), "")
         check("콘솔 치명 오류 0", len([e for e in errors if "favicon" not in e]) == 0, errors[:3])
 
         out = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": results,
