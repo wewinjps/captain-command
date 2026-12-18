@@ -26,6 +26,8 @@ a{color:inherit}
 .top .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;
   padding:4px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,.04);white-space:nowrap}
+#liveChip{max-width:56vw;min-width:0;overflow:hidden}
+#liveTxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.ok{color:var(--ok);border-color:rgba(74,222,128,.35)}
 .chip.warn{color:var(--warn);border-color:rgba(251,191,36,.35)}
 .chip.bad{color:var(--bad);border-color:rgba(251,113,133,.4)}
@@ -898,7 +900,8 @@ button.fac:active{background:rgba(255,255,255,.08)}
       var no = state.modal.type === "factory" ? state.modal.no : ((findApp(state.modal.id) || {}).factory);
       var f = findFactory(no) || {};
       var fa = f.activity;
-      toast((f.no ? f.no + "공장 " : "공장 ") + facStatusLabel(f.status) + (fa && fa.ok ? " · " + fa.line : " · 업무 " + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0)), f.status === "healthy" ? "ok" : "warn");
+      var first = (fa && fa.ok && fa.metrics && fa.metrics.length) ? (fa.metrics[0].k + " " + fa.metrics[0].v) : ("업무 " + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0));
+      toast((f.no ? f.no + "공장 " : "공장 ") + facStatusLabel(f.status) + " · " + first, f.status === "healthy" ? "ok" : "warn");
       refreshSheet();
     }).catch(function (e) { toast("공장 점검 실패: " + ((e && e.message) || e), "bad"); refreshSheet(); });
   }
