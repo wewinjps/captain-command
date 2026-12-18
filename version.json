@@ -3,8 +3,8 @@
   "name": "Captain AI",
   "version": "1.14.4",
   "build": "2026-12-18",
-  "v": "20261218n",
-  "cache": "captain-ai-v86",
+  "v": "20261218o",
+  "cache": "captain-ai-v87",
   "windows": {
     "free": "① 일반 AI · 평생 무료(로그인 계정은 체험 만료·미결제와 무관) · 사진/동영상/PDF 첨부 · 실시간 웹검색 · 읽어주기 · 그림 · 영상 · 파일 저장",
     "agent": "② AI 에이전트 · 5일 무료 체험 후 요금 플랜 · 지인 코드 무제한 · 브라우저 실행 · 자체 검수 · 대화 지시를 ③ 커맨드센터 24시간 가동으로 직결 · 자연어 자동화 의도 감지 → [자동화 시작] [이번만 실행] 확인 카드",
@@ -14,6 +14,6 @@
     "admin": "👑 관리자 모드(?adm=1) 상용화 총괄 컨트롤박스 · 가입자 통계(플랜·결제·국가·연령대) · 공지 관리 · 실시간 가동 점검·자동 복구(Self-Healing) · Ω 감사 로그"
   },
   "opening": "골드 방패 반갈림 오프닝 약 5초 (입구 대문 글을 읽을 시간)",
-  "updated_at": "2026-12-18T22:58:00+09:00",
-  "aurora": "🌌 오로라 컨트롤센터 — aurora.html (관리자 인증) · Router 3.0 · Aurora 5대 엔진(HEALTH/ROUTING/FREE OPTIMIZER/SECURITY/RECOVERY) · Self-Test(8종) · 20개 앱 · 1~6공장 · 상품화 게이트 · 앱·공장 탭 상세 시트(역할·지금 하는 일·최근 결과물·재점검)"
+  "updated_at": "2026-12-18T23:09:00+09:00",
+  "aurora": "🌌 오로라 컨트롤센터 — aurora.html (관리자 인증) · Router 3.0 · Aurora 5대 엔진(HEALTH/ROUTING/FREE OPTIMIZER/SECURITY/RECOVERY) · Self-Test(8종) · 20개 앱 · 1~6공장(실시간 일감·오늘 완료 연동) · 상품화 게이트 · 앱·공장 탭 상세 시트(역할·지금 하는 일·최근 결과물·재점검)"
 }

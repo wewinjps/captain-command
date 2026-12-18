@@ -73,6 +73,9 @@ button.fac:active{background:rgba(255,255,255,.08)}
 .fac .role{font-size:10.5px;color:var(--mut);margin-top:3px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}
 .fac .st{font-size:10px;color:var(--mut);margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
 .fac .st b{color:var(--tx);font-weight:700}
+.livebar{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--mut);line-height:1.55;margin:-2px 0 9px;
+  border:1px dashed var(--line);border-radius:11px;padding:7px 9px;background:rgba(255,255,255,.025)}
+.livebar b{color:var(--tx);font-weight:800}
 
 .list .row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dashed rgba(255,255,255,.07);font-size:12px}
 .list .row:last-child{border-bottom:0}
@@ -225,6 +228,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
 
     <section class="card">
       <h2>🏭 1~6공장 <small id="facSub"></small></h2>
+      <div id="facLive" class="livebar" hidden></div>
       <div class="facs" id="facs"></div>
       <p class="small">공장 카드를 탭하면 하는 일 · 연결 앱 · 최근 기록을 봅니다.</p>
       <p class="small">공장 하나가 막혀도 나머지 5공장은 계속 가동합니다 · 공유는 지식·공개 데이터·툴·Provider Health 만(개인 데이터 금지).</p>
@@ -509,6 +513,19 @@ button.fac:active{background:rgba(255,255,255,.08)}
     }).join("") + "</div>";
   }
 
+  function fieldRecentHtml(key) {
+    var led = (pub.docs.ledger && pub.docs.ledger.by_app && pub.docs.ledger.by_app[key]) || null;
+    var recent = [];
+    if (led && led.platforms && pub.docs.ledger && pub.docs.ledger.items_recent) {
+      var plats = Object.keys(led.platforms);
+      recent = pub.docs.ledger.items_recent.filter(function (it) { return plats.indexOf(String(it.platform || "")) >= 0; })
+        .slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5);
+    }
+    return '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent.map(function (it) {
+      return { tag: it.platform, meta: fmtShort(it.at) + (it.kind ? " · " + it.kind : "") + (it.status ? " · " + it.status : ""), title: it.title, url: it.url };
+    }));
+  }
+
   function fieldActivityHtml(key) {
     var ac = (pub.docs.appCount && pub.docs.appCount.by_app && pub.docs.appCount.by_app[key]) || null;
     var fb = null, fields = (pub.docs.fieldBudget && pub.docs.fieldBudget.fields) || [];
@@ -537,15 +554,99 @@ button.fac:active{background:rgba(255,255,255,.08)}
     }
     if (ac && ac.channels && ac.channels.length) out += '<div class="tags"><span class="tg-l">발행 채널</span>' + ac.channels.map(function (c) { return tag(c.channel + " " + c.count); }).join("") + "</div>";
     if (led) out += '<p class="small">최근 7일 실적 ' + esc(numOr(led.recent, 0)) + "건 · 오늘 실적 " + esc(numOr(led.today, 0)) + "건" + (pub.docs.ledger && pub.docs.ledger.updated_at ? " · 원장 갱신 " + esc(fmtShort(pub.docs.ledger.updated_at)) : "") + "</p>";
-    var recent = [];
-    if (led && led.platforms && pub.docs.ledger && pub.docs.ledger.items_recent) {
-      var plats = Object.keys(led.platforms);
-      recent = pub.docs.ledger.items_recent.filter(function (it) { return plats.indexOf(String(it.platform || "")) >= 0; })
-        .slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5);
+    out += fieldRecentHtml(key);
+    return out;
+  }
+
+  function captainCardsInfo() {
+    var pend = pub.docs.pending;
+    if (!(pend && pend.items)) return null;
+    var today = (pub.docs.ledger && pub.docs.ledger.today) || "";
+    var mine = pend.items.filter(function (it) { return String(it.made_by || "") === "캡틴"; });
+    var todayCards = today ? mine.filter(function (it) { return String(it.created_at || "").slice(0, 10) === today; }) : [];
+    var done = mine.filter(function (it) { return String(it.status || "") === "완료"; });
+    return { mine: mine, todayCards: todayCards, done: done };
+  }
+
+  function captainRecentHtml() {
+    var info = captainCardsInfo();
+    if (!info) {
+      return '<p class="note">' + (anyLoading(["pending"]) ? "캡틴 카드 기록을 불러오는 중…" : "pending-publish 공개 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
     }
-    out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent.map(function (it) {
-      return { tag: it.platform, meta: fmtShort(it.at) + (it.kind ? " · " + it.kind : "") + (it.status ? " · " + it.status : ""), title: it.title, url: it.url };
-    }));
+    var recent = info.mine.slice().sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); }).slice(0, 5).map(function (it) {
+      return { tag: it.platform || it.bundle || "카드", meta: fmtShort(it.created_at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.publish_url || "" };
+    });
+    return '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
+  }
+
+  function worldRecentHtml() {
+    var wl = pub.docs.worldLedger;
+    if (!wl) {
+      return '<p class="note">' + (anyLoading(["worldLedger"]) ? "세계 결과물을 불러오는 중…" : "세계 공개 실적 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
+    }
+    var items = wl.items || [];
+    var recent = items.slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5).map(function (it) {
+      return { tag: it.name || it.platform, meta: fmtShort(it.at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.package || it.url || "" };
+    });
+    return '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
+  }
+
+  function threeGateHtml() {
+    var tg = pub.docs.threeGate;
+    if (!(tg && tg.counts)) return "";
+    var h = '<h4>이번 회차 관문 <small>전체 파이프</small></h4>' + kvBox([
+      { k: "① 생성", v: numOr(tg.counts.scored) + "건" },
+      { k: "② 100점 통과", v: numOr(tg.counts.perfect) + "건" },
+      { k: "재시도", v: numOr(tg.counts.retry) + "건" },
+      { k: "⏸ 보류", v: numOr(tg.counts.hold) + "건" }
+    ]);
+    if (tg.updated_at) h += '<p class="small">관문 갱신 ' + esc(fmtShort(tg.updated_at)) + "</p>";
+    return h;
+  }
+
+  // 공장 상세의 '지금 하고 있는 일' — 서버 overview 의 activity(공개 실적 실측) 기반
+  function factoryActivityHtml(f) {
+    var a = f && f.activity;
+    if (!a || !a.ok) {
+      var loading = anyLoading(["appCount", "fieldBudget", "ledger", "pending", "threeGate", "worldReport", "worldLedger", "worldLive"]);
+      return '<p class="note">' + (loading ? "실시간 실적 데이터를 불러오는 중…" : "실시간 실적 데이터를 불러오지 못했습니다 — [⚡ 공장 상태 점검]을 누르면 다시 읽습니다. 지금은 수동 배정 기록(업무 " + esc((f.jobs_ok || 0) + "/" + (f.jobs_total || 0)) + ")만 표시합니다.") + "</p>";
+    }
+    var out = kvBox((a.metrics || []).map(function (m) { return { k: m.k, v: m.v == null ? "—" : String(m.v) }; }));
+    if (a.percent != null) out += '<div class="bar" style="margin-top:8px"><i style="width:' + Math.max(0, Math.min(100, Number(a.percent) || 0)) + '%"></i></div>';
+    var bits = [];
+    if (a.state) bits.push("상태 " + a.state);
+    if (a.percent != null) bits.push("진행률 " + a.percent + "%");
+    if (a.updated_at) bits.push("실적 갱신 " + fmtShort(a.updated_at));
+    if (bits.length) out += '<p class="small">' + esc(bits.join(" · ")) + "</p>";
+    if (a.key === "captain") {
+      out += kvBox([
+        { k: "오늘 카드", v: numOr(a.today_cards, 0) + "건" },
+        { k: "최근 목록 카드", v: numOr(a.total_cards, 0) + "건" },
+        { k: "완료", v: numOr(a.done_cards, 0) + "건" }
+      ]);
+      out += threeGateHtml();
+      out += captainRecentHtml();
+    } else if (a.key === "world") {
+      out += kvBox([
+        { k: "사이클", v: numOr(a.cycle, 0) + "회" },
+        { k: "이번 회차 처리", v: numOr(a.processed_count, 0) + "건" },
+        { k: "공장 생성 총계", v: numOr(a.generated_total, 0) + "건" },
+        { k: "라이브 확인", v: numOr(a.live_up, 0) + " / " + numOr(a.live_total, 0) }
+      ]);
+      if (a.next_run_at) out += '<p class="small">다음 회차 ' + esc(fmtShort(a.next_run_at)) + " · 평균 점수 " + esc(numOr(a.avg_score)) + "점</p>";
+      out += worldRecentHtml();
+    } else {
+      if (a.tracks && a.tracks.length) {
+        out += '<h4>오늘 트랙 <small>' + esc(numOr(a.tracks_ok, 0) + "/" + numOr(a.tracks_total, 0) + " 완료") + '</small></h4>';
+        out += '<div class="res-list">' + a.tracks.map(function (t) {
+          return '<div class="res"><div class="rt">' + tag(t.name || t.key || "트랙") + '<span class="rm">' + esc((t.actor || "") + (t.state ? " · " + t.state : "")) + '</span></div>' +
+            '<div class="rn">완료 ' + esc(numOr(t.done, 0) + " / " + numOr(t.target, 0)) + (t.percent != null ? " (" + esc(t.percent + "%") + ")" : "") + "</div></div>";
+        }).join("") + "</div>";
+      }
+      if (a.lane) out += '<p class="small">분야: ' + esc(a.lane) + "</p>";
+      out += threeGateHtml();
+      out += fieldRecentHtml(a.key);
+    }
     return out;
   }
 
@@ -558,25 +659,16 @@ button.fac:active{background:rgba(255,255,255,.08)}
       { k: "무료 Provider", v: numOr(s.providers_ready) + " / " + numOr(s.providers_total) },
       { k: "Self-Test", v: st.at ? (st.ok ? "통과" : "실패") : "기록 없음" }
     ], true);
-    var pend = pub.docs.pending;
-    if (pend && pend.items) {
-      var today = (pub.docs.ledger && pub.docs.ledger.today) || "";
-      var mine = pend.items.filter(function (it) { return String(it.made_by || "") === "캡틴"; });
-      var todayCards = today ? mine.filter(function (it) { return String(it.created_at || "").slice(0, 10) === today; }) : [];
-      var done = mine.filter(function (it) { return String(it.status || "") === "완료"; });
+    var info = captainCardsInfo();
+    if (info) {
       out += '<h4>캡틴이 만든 카드 <small>pending-publish</small></h4>';
       out += kvBox([
-        { k: "오늘 만든 카드", v: todayCards.length + "건" },
-        { k: "최근 목록 카드", v: mine.length + "건" },
-        { k: "발행 완료", v: done.length + "건" }
+        { k: "오늘 만든 카드", v: info.todayCards.length + "건" },
+        { k: "최근 목록 카드", v: info.mine.length + "건" },
+        { k: "발행 완료", v: info.done.length + "건" }
       ]);
-      var recent = mine.slice().sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); }).slice(0, 5).map(function (it) {
-        return { tag: it.platform || it.bundle || "카드", meta: fmtShort(it.created_at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.publish_url || "" };
-      });
-      out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
-    } else {
-      out += '<p class="note">' + (anyLoading(["pending"]) ? "캡틴 카드 기록을 불러오는 중…" : "pending-publish 공개 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
     }
+    out += captainRecentHtml();
     return out;
   }
 
@@ -604,11 +696,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
       var ok = lv.checks.filter(function (c) { return Number(c.status) === 200; }).length;
       out += '<p class="small">라이브 확인 ' + ok + "/" + lv.checks.length + " 정상 (HTTP 200)" + (lv.updated_at ? " · " + esc(fmtShort(lv.updated_at)) : "") + "</p>";
     }
-    var items = (wl && wl.items) || [];
-    var recent = items.slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5).map(function (it) {
-      return { tag: it.name || it.platform, meta: fmtShort(it.at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.package || it.url || "" };
-    });
-    out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
+    out += worldRecentHtml();
     return out;
   }
 
@@ -747,27 +835,14 @@ button.fac:active{background:rgba(255,255,255,.08)}
     html += '<p class="sh-role">' + esc(f.role || "") + (f.note ? " — " + esc(f.note) : "") + "</p>";
     html += '<h4>공장 상태</h4>' + kvBox([
       { k: "상태", v: facStatusLabel(f.status) },
-      { k: "업무", v: (f.jobs_ok || 0) + " / " + (f.jobs_total || 0) + (f.jobs_fail ? " · 실패 " + f.jobs_fail : "") },
+      { k: "수동 배정", v: (f.jobs_ok || 0) + " / " + (f.jobs_total || 0) + (f.jobs_fail ? " · 실패 " + f.jobs_fail : "") },
       { k: "마지막 작업", v: f.last_job_at ? fmtShort(f.last_job_at) : "—" }
     ]);
     if (f.reason) html += '<p class="small">사유: ' + esc(f.reason) + "</p>";
     if (f.last_error) html += '<p class="small">마지막 오류: ' + esc(f.last_error) + "</p>";
     html += '<p class="small">상태 갱신 ' + esc(fmtShort(f.updated_at)) + " · 이 공장이 막혀도 나머지 5공장은 계속 가동합니다.</p>";
     html += '<h4>지금 하고 있는 일</h4>';
-    if (FACTORY_FIELD[f.no]) html += fieldActivityHtml(FACTORY_FIELD[f.no]);
-    else if (Number(f.no) === 1) html += captainActivityHtml();
-    else if (Number(f.no) === 6) html += worldActivityHtml();
-    else html += '<p class="note">이 공장에 연결된 공개 실적 데이터가 없습니다.</p>';
-    var tg = pub.docs.threeGate;
-    if (tg && tg.counts) {
-      html += '<h4>이번 회차 관문 <small>전체 파이프</small></h4>' + kvBox([
-        { k: "① 생성", v: numOr(tg.counts.scored) + "건" },
-        { k: "② 100점 통과", v: numOr(tg.counts.perfect) + "건" },
-        { k: "재시도", v: numOr(tg.counts.retry) + "건" },
-        { k: "⏸ 보류", v: numOr(tg.counts.hold) + "건" }
-      ]);
-      if (tg.updated_at) html += '<p class="small">관문 갱신 ' + esc(fmtShort(tg.updated_at)) + "</p>";
-    }
+    html += factoryActivityHtml(f);
     html += '<h4>연결된 앱 <small>' + apps.length + '개</small></h4>';
     html += '<div class="chips-l">' + apps.map(function (a) {
       return '<button type="button" class="app-chip" data-act="openapp" data-go="' + esc(a.id) + '"><span class="dot ' + (a.health === "up" ? "up" : (a.health === "down" ? "down" : "unk")) + '"></span>' + esc(a.name) + '<span class="chev" aria-hidden="true">›</span></button>';
@@ -822,9 +897,39 @@ button.fac:active{background:rgba(255,255,255,.08)}
       render(state.data);
       var no = state.modal.type === "factory" ? state.modal.no : ((findApp(state.modal.id) || {}).factory);
       var f = findFactory(no) || {};
-      toast((f.no ? f.no + "공장 " : "공장 ") + facStatusLabel(f.status) + " · 업무 " + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0), f.status === "healthy" ? "ok" : "warn");
+      var fa = f.activity;
+      toast((f.no ? f.no + "공장 " : "공장 ") + facStatusLabel(f.status) + (fa && fa.ok ? " · " + fa.line : " · 업무 " + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0)), f.status === "healthy" ? "ok" : "warn");
       refreshSheet();
     }).catch(function (e) { toast("공장 점검 실패: " + ((e && e.message) || e), "bad"); refreshSheet(); });
+  }
+
+  function facStatHtml(f) {
+    var a = f && f.activity;
+    if (a && a.ok && a.metrics && a.metrics.length) {
+      var s = a.metrics.map(function (m) { return "<span>" + esc(m.k) + " <b>" + esc(m.v == null ? "—" : m.v) + "</b></span>"; }).join("");
+      if (f.jobs_total) s += "<span>수동배정 <b>" + esc((f.jobs_ok || 0) + "/" + f.jobs_total) + "</b></span>";
+      if (a.state) s += "<span>" + esc(a.state) + (a.percent != null ? " " + esc(a.percent + "%") : "") + "</span>";
+      return s;
+    }
+    return "<span>업무 <b>" + esc((f.jobs_ok || 0) + "/" + (f.jobs_total || 0)) + "</b></span><span>" + esc(f.app_id || "") + "</span>";
+  }
+
+  function renderFacLive(lv) {
+    var el = $("facLive");
+    if (!el) return;
+    if (!lv || !lv.ok) { el.hidden = true; el.innerHTML = ""; return; }
+    var t = lv.today || {}, q = lv.queue || {};
+    var parts = [];
+    parts.push("<span>🕒 24시간 파이프라인 <b>" + esc(lv.date || "") + "</b></span>");
+    parts.push("<span>오늘 생산 <b>" + esc(numOr(t.produced, 0)) + "</b></span>");
+    parts.push("<span>발행 <b>" + esc(numOr(t.published, 0)) + "</b></span>");
+    parts.push("<span>완료 <b>" + esc(numOr(t.done, 0)) + "</b></span>");
+    if (q.jobs_total != null) parts.push("<span>24시간 큐 <b>" + esc(q.jobs_total) + "</b></span>");
+    if (lv.tracks_total) parts.push("<span>트랙 <b>" + esc(numOr(lv.tracks_done, 0) + "/" + lv.tracks_total) + "</b></span>");
+    if (lv.percent != null) parts.push("<span>회차 <b>" + esc(lv.percent + "%") + "</b> " + esc(lv.state || "") + "</span>");
+    if (lv.updated_at) parts.push("<span>갱신 " + esc(fmtShort(lv.updated_at)) + "</span>");
+    el.hidden = false;
+    el.innerHTML = parts.join("");
   }
 
   function render(d) {
@@ -867,7 +972,9 @@ button.fac:active{background:rgba(255,255,255,.08)}
 
     // 공장
     var facs = (d.factories && d.factories.factories) || [];
+    var flv = (d.factories && d.factories.live) || null;
     $("facSub").textContent = "가동 가능 " + (d.factories ? d.factories.available : 0) + "/6";
+    renderFacLive(flv);
     $("facs").innerHTML = facs.map(function (f) {
       var cls = f.status === "healthy" ? "up" : (f.status === "degraded" ? "" : "down");
       var stc = facStatusCls(f.status);
@@ -875,7 +982,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
         '<div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + esc(f.no) + '</span>' +
         '<span class="nm">' + esc((f.emoji || "") + " " + f.name) + '</span><span class="bg">' + badge(facStatusLabel(f.status), stc) + '</span><span class="chev" aria-hidden="true">›</span></div>' +
         '<div class="role">' + esc(f.role) + " · " + esc(f.station) + "</div>" +
-        '<div class="st"><span>업무 <b>' + esc((f.jobs_ok || 0) + "/" + (f.jobs_total || 0)) + "</b></span><span>" + esc(f.app_id || "") + "</span></div></button>";
+        '<div class="st">' + facStatHtml(f) + "</div></button>";
     }).join("");
 
     // 20앱

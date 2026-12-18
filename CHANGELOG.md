@@ -6,7 +6,8 @@
   - 지금 하는 일·결과물은 공개 실적 JSON(같은 GitHub Pages 원본 · 60초 TTL)만 읽는다 — `app-count.json` · `field-budget.json` · `results-ledger.json`(오늘 생산/발행·최근 7일·최근 결과물) · `pending-publish.json`(캡틴이 만든 카드) · `three-gate.json`(회차 관문) · `global-cleaner/data/run-report.json`·`results-ledger.json`·`live-status.json`(세계). 생산 파이프가 없는 정적·단독 앱은 가짜 작업 없이 역할·실시간 응답만 표시한다.
   - `Aurora 5대 엔진` 카드의 원본 JSON 미리보기를 읽기 쉬운 요약 라벨(`앱 20/20 · 공장 6/6 · Provider · RAM`, `Router 3.0 · 캐시 4계층 …`)로 교체하고 모바일에서 1열로 정리 — `overflow-wrap:anywhere` · `overflow:hidden`으로 긴 텍스트 넘침 0건.
   - 모바일 390px 가로 넘침 수정: Provider 카드(`.prov`/`.pv`) · `.two` 그리드 `minmax(0,1fr)` · 차단 Provider 목록 줄바꿈.
-  - 캐시 버스트: `v=20261218n` · SW `captain-ai-v86`.
+  - **1~6공장 실시간 일감·오늘 완료 연동** — 서버 `overview`/`factories`의 공장별 `activity`(나이트호크 `runs-status`·`app-count`·`pending-publish`·`three-gate`·세계 `global-cleaner` 공개 JSON, 60초 캐시) + 24시간 파이프라인 실측 바(오늘 생산·발행·완료·24시간 큐 77·트랙 8/8)로 공장 카드의 `업무 0/0`을 교체. 공장 상세 시트도 같은 실측치로 트랙별·관문·최근 결과물 표시.
+  - 캐시 버스트: `v=20261218o` · SW `captain-ai-v87`.
 
 ## 1.14.1 — 2026-12-18
 - 🩺 **관리자 모드 · ChatGPT 수리용 진단 리포트 복사 (#47440)**
