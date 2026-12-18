@@ -37,7 +37,7 @@ a{color:inherit}
 .dot.unk{background:#64748b}
 
 .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);
-  border-radius:16px;padding:12px;margin-bottom:12px}
+  border-radius:16px;padding:12px;margin-bottom:12px;min-width:0}
 .card h2{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:6px;color:#fff}
 .card h2 small{margin-left:auto;font-size:10.5px;color:var(--mut);font-weight:500}
 
@@ -60,23 +60,35 @@ a{color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .facs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fac{border:1px solid var(--line);border-radius:13px;padding:9px 10px;background:rgba(255,255,255,.03)}
-.fac .fh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800}
-.fac .fh .no{color:var(--gold);font-size:10.5px}
-.fac .role{font-size:10.5px;color:var(--mut);margin-top:3px}
+#engines{grid-template-columns:1fr}
+.fac{border:1px solid var(--line);border-radius:13px;padding:9px 10px;background:rgba(255,255,255,.03);min-width:0;overflow:hidden}
+button.fac{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:inherit;color:inherit;text-align:left;width:100%;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.fac:active{background:rgba(255,255,255,.08)}
+.fac .fh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;min-width:0}
+.fac .fh .no{color:var(--gold);font-size:10.5px;flex:0 0 auto}
+.fac .fh .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fac .fh .enm{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
+.fac .fh .bg{margin-left:auto;flex:0 0 auto;display:inline-flex}
+.fac .fh .chev{color:var(--mut);font-size:15px;line-height:1;flex:0 0 auto;opacity:.85}
+.fac .role{font-size:10.5px;color:var(--mut);margin-top:3px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}
 .fac .st{font-size:10px;color:var(--mut);margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
 .fac .st b{color:var(--tx);font-weight:700}
 
 .list .row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dashed rgba(255,255,255,.07);font-size:12px}
 .list .row:last-child{border-bottom:0}
+.list button.row{appearance:none;-webkit-appearance:none;width:100%;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.07);font-family:inherit;color:inherit;font-size:12px;text-align:left;cursor:pointer;padding:10px 4px;-webkit-tap-highlight-color:transparent}
+.list button.row:last-child{border-bottom:0}
+.list button.row:active{background:rgba(255,255,255,.07);border-radius:10px}
 .list .row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .list .row .mt{color:var(--mut);font-size:10.5px;white-space:nowrap}
-.prov{display:grid;grid-template-columns:1fr;gap:7px}
-.pv{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
-.pv .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800}
-.pv .ph .id{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--mut);font-weight:500}
+.list .row .mt.wrap{white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;flex:1 1 0;text-align:right}
+.row .chev{color:var(--mut);font-size:15px;line-height:1;flex:0 0 auto;opacity:.85}
+.prov{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.pv{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03);min-width:0}
+.pv .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;min-width:0}
+.pv .ph .id{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--mut);font-weight:500;overflow-wrap:anywhere}
 .pv .pm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:10px;color:var(--mut)}
-.pv .pm span{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:7px;padding:2px 6px}
+.pv .pm span{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:7px;padding:2px 6px;overflow-wrap:anywhere;max-width:100%}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#8be2a2)}
 
@@ -92,12 +104,14 @@ a{color:inherit}
 
 .muted{color:var(--mut);font-size:11px}
 .small{font-size:10.5px;color:var(--mut);margin:6px 0 0;line-height:1.45}
-.two{display:grid;grid-template-columns:1fr;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.two > *{min-width:0}
 @media(min-width:720px){
   .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .facs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #engines{grid-template-columns:repeat(2,minmax(0,1fr))}
   .prov{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .two{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .apps{columns:2;column-gap:16px}
 }
 
@@ -109,6 +123,57 @@ a{color:inherit}
   background:#0a1126;color:var(--tx);font-size:16px;letter-spacing:3px;text-align:center;font-family:inherit}
 .login .err{color:var(--bad);font-size:11.5px;min-height:16px;margin:4px 0}
 .foot{text-align:center;color:var(--mut);font-size:10px;margin-top:14px;line-height:1.6}
+
+/* 상세 시트(모달) — 모바일 390px 우선, 데스크톱은 가운데 */
+.sheet-bg{position:fixed;inset:0;z-index:90;background:rgba(3,7,20,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#111c38,#0c1428);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;
+  padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.55);outline:none}
+.sheet .grab{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);margin:2px auto 10px}
+.sh-top{display:flex;align-items:flex-start;gap:8px}
+.sh-hd{flex:1;min-width:0}
+.sh-k{display:block;font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.2px}
+.sh-hd h3{margin:2px 0 0;font-size:17px;line-height:1.25;letter-spacing:-.2px;overflow-wrap:anywhere}
+.sh-id{display:block;font-size:10px;color:var(--mut);font-family:ui-monospace,Menlo,monospace;margin-top:2px;overflow-wrap:anywhere}
+.sh-x{flex:0 0 auto;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);width:34px;height:34px;border-radius:10px;font-size:14px;cursor:pointer;line-height:1}
+.sh-x:active{transform:scale(.96)}
+.sh-role{font-size:12px;line-height:1.55;color:#dbe4f7;margin:8px 0 0;overflow-wrap:anywhere}
+.sheet h4{font-size:11.5px;color:var(--mut);margin:14px 0 6px;font-weight:800;letter-spacing:.1px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sheet h4 small{font-weight:500;font-size:10px;color:var(--mut);opacity:.85}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kv.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv>div{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:rgba(255,255,255,.03);min-width:0}
+.kv span{display:block;font-size:9.5px;color:var(--mut);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.kv b{display:block;font-size:13px;margin-top:2px;line-height:1.3;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
+.tags .tg-l{font-size:10px;color:var(--mut);font-weight:700;margin-right:1px}
+.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:7px;padding:2px 6px;background:rgba(255,255,255,.04);color:#cfd9f0;overflow-wrap:anywhere;max-width:100%}
+.note{font-size:11.5px;line-height:1.55;color:#cdd8ef;background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:11px;padding:9px 10px;margin:0;overflow-wrap:anywhere}
+.res-list{display:flex;flex-direction:column;gap:6px}
+.res{display:block;border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;overflow-wrap:anywhere;min-width:0}
+.sheet a.res:active{background:rgba(255,255,255,.08)}
+.res .rt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.res .rm{font-size:9.5px;color:var(--mut)}
+.res .rn{font-size:12px;line-height:1.45;margin-top:4px;color:var(--tx);overflow-wrap:anywhere;word-break:break-word}
+.fac-box{appearance:none;-webkit-appearance:none;width:100%;display:block;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
+  border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03);-webkit-tap-highlight-color:transparent}
+.fac-box:active{background:rgba(255,255,255,.08)}
+.fac-box .fb-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;flex-wrap:wrap}
+.fac-box .fb-h .no{color:var(--gold);font-size:10.5px}
+.fac-box .fb-h .chev{margin-left:auto;color:var(--mut);font-size:15px;line-height:1}
+.fac-box .fb-r{font-size:10.5px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+.chips-l{display:flex;flex-wrap:wrap;gap:6px}
+.app-chip{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:5px;max-width:100%;font-family:inherit;font-size:11px;font-weight:700;color:var(--tx);
+  border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.04);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app-chip:active{background:rgba(255,255,255,.1)}
+.app-chip .chev{color:var(--mut);font-size:13px;line-height:1}
+.sh-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.sh-acts .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;flex:1 1 auto;min-width:96px;padding:10px 11px}
+.btn[disabled]{opacity:.6}
+@media(min-width:720px){
+  .sheet-bg{align-items:center;padding:16px}
+  .sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:86vh}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -161,12 +226,14 @@ a{color:inherit}
     <section class="card">
       <h2>🏭 1~6공장 <small id="facSub"></small></h2>
       <div class="facs" id="facs"></div>
+      <p class="small">공장 카드를 탭하면 하는 일 · 연결 앱 · 최근 기록을 봅니다.</p>
       <p class="small">공장 하나가 막혀도 나머지 5공장은 계속 가동합니다 · 공유는 지식·공개 데이터·툴·Provider Health 만(개인 데이터 금지).</p>
     </section>
 
     <section class="card">
       <h2>📱 20개 운영 앱 <small id="appsSub"></small></h2>
       <div class="list apps" id="apps"></div>
+      <p class="small">앱을 탭하면 역할 · 지금 하는 일 · 최근 결과물을 봅니다.</p>
     </section>
 
     <div class="two">
@@ -216,6 +283,11 @@ a{color:inherit}
   </main>
 </div>
 
+<!-- 앱 · 공장 상세 시트(모달) -->
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
+</div>
+
 <script src="js/config.js"></script>
 <script>
 (function () {
@@ -224,7 +296,51 @@ a{color:inherit}
   var BASE = ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/+$/, "");
   var K_TOK = "cpt.adm.tok.v1";
   var K_TOK_LS = "cpt.admin.token";
-  var state = { token: "", data: null, busy: false, timer: null };
+  var state = { token: "", data: null, busy: false, timer: null, modal: null };
+  var lastFocus = null;
+  var pubStarted = false;
+  var pub = { docs: {}, at: {}, inflight: {} };
+  var PUB_TTL = 60000;
+  var PUB_ORIGIN = "https://wewinjps.github.io";
+  // 공개 실적·대기열 JSON (같은 GitHub Pages 원본 — 'self' CSP 그대로, 민감정보 0건)
+  var PUB_DOCS = {
+    appCount:    { url: PUB_ORIGIN + "/nighthawk-command/data/app-count.json" },
+    fieldBudget: { url: PUB_ORIGIN + "/nighthawk-command/data/field-budget.json" },
+    ledger:      { url: PUB_ORIGIN + "/nighthawk-command/data/results-ledger.json" },
+    threeGate:   { url: PUB_ORIGIN + "/nighthawk-command/data/three-gate.json" },
+    focus:       { url: PUB_ORIGIN + "/nighthawk-command/data/focus-mode.json" },
+    worldReport: { url: PUB_ORIGIN + "/global-cleaner/data/run-report.json" },
+    pending:     { url: PUB_ORIGIN + "/nighthawk-command/data/pending-publish.json", lazy: true },
+    worldLedger: { url: PUB_ORIGIN + "/global-cleaner/data/results-ledger.json", lazy: true },
+    worldLive:   { url: PUB_ORIGIN + "/global-cleaner/data/live-status.json", lazy: true }
+  };
+  // 앱 id → 분야(app-count·results-ledger) 키
+  var FIELD_APP = { "captain-ai": "daebbang", "faith": "faith", "nighthawk": "nighthawk", "dawn": "dawn" };
+  // 공장 번호 → 분야 키 (2~5공장 = 대빵·믿음·나이트호크·새벽엔진)
+  var FACTORY_FIELD = { 2: "daebbang", 3: "faith", 4: "nighthawk", 5: "dawn" };
+  var KIND_LABEL = { core: "핵심 앱", work: "실무 앱", group: "선행 산하", tool: "무료 툴", control: "관제" };
+  var APP_ROLE = {
+    "captain-command": "상용화 대표 AI — 일반 AI(평생 무료) · AI 에이전트 · AI 커맨드센터 3창. 24시간 자동화 지시와 자가수리.",
+    "captain-ai": "개인 AI — 일반 AI · AI 에이전트 · 커맨드센터 3창. 사업계획서·기획서·전자책·출판형 상품 생산.",
+    "faith": "콘텐츠·미디어 3창 앱 — 블로그 · 웹툴 · SEO/제휴 가이드, 아이디어·정책제안·글쓰기.",
+    "nighthawk": "돈 되는 정보·금융·시장 2창 앱 — AI 영상 · 숏폼 · 음원 · 쿠팡/아마존 제휴 생산·발행.",
+    "dawn": "Browser 실행·자동화 2창 앱 — 글로벌 달러 상품 · 스톡 · 이모티콘 · 공모전/외주 패키지.",
+    "global-cleaner": "QA · 감시 · 검증 3창 앱 — 글로벌 0원 달러 수익 100선을 돈 되는 순서로 돌리는 무인 공장(dashboard.html).",
+    "donjul-scanner": "주식분석기 — 실시간 시세·수급·기술적 지표, 급등 전 TOP 10 · 추정 매집 평단가, 관리자 8대 교차 분석실.",
+    "mart-pop-studio": "마트 가격표·POP 스튜디오 — 가격 강조 틀 · 초신선 실사 사진 · 일러스트 배경 틀 · 카톡 전단지.",
+    "jinju-ai": "진주면사무소국시집 전용 AI 매니저 — 사진 한 장으로 네이버 소식 · 인스타 피드 · 매장 POP · 리뷰 답글.",
+    "sunhaeng": "사회적 기업 「선행」 공식 홈페이지 — 5개 프로젝트를 잇는 총괄 거버넌스.",
+    "gachion": "0원 봉사 앱 — 한 줄 서약 + 10분 + 1명, 국가별 봉사 문화에 맞춰 안내. 선행 산하.",
+    "jjalpun": "10원 소액기부 — 모아서 은행 이자로 불리고 17개 시·도 공익 미션에 쓰는 앱. 선행 산하.",
+    "worthweave": "일자리 매칭 앱 — 공고를 올리고 마음에 들면 지원하는 단순한 매칭. 선행 산하.",
+    "seoromarket": "글로벌 K-마켓 — K-뷰티 · K-푸드 · 패션 · 리빙, 12개국 DDP 관세 포함 가격. 선행 산하.",
+    "thenus": "기억을 모으는 공간 — 과거(폐교 추억) · 현재(지식기부) · 미래(타임캡슐). 선행 산하.",
+    "moneytools": "가입 없는 무료 계산기 8종 — 마진 · 배달 정산 · 프리랜서 3.3% · 대출 · 유튜브 수익 · 이미지 압축 · 글자수 · D-day.",
+    "label-loom": "브라우저에서 SKU 목록을 Code 128 바코드 라벨 시트로 — 업로드 없음, 계정 없음, 무제한.",
+    "neighborcover": "이웃 가게가 서로 근무를 대신 서는 자체 홈페이지 — 중개 플랫폼 없이 점주가 직접 관리.",
+    "draftroom": "LoL 코치용 Fearless 드래프트 워룸 — 시리즈 추적 · 챔피언 풀 · 상대 스카우트(2026 프로 데이터).",
+    "aurora": "이 화면 — 20개 운영 앱 · 1~6공장 · Provider · 캐시 · RAM · 상품화 게이트 실시간 관제(관리자 전용)."
+  };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -274,6 +390,7 @@ a{color:inherit}
   }
 
   function login() {
+    if (state.modal) closeSheet();
     $("loginBox").hidden = false;
     $("app").hidden = true;
     $("liveTxt").textContent = "인증 필요";
@@ -306,6 +423,410 @@ a{color:inherit}
 
   function badge(text, cls) { return '<span class="chip ' + (cls || "") + '">' + esc(text) + "</span>"; }
 
+  // ── 상세 시트(모달) 유틸 ─────────────────────────────────────────────
+  function numOr(v, d) { return (v == null || v === "") ? (d == null ? "—" : d) : v; }
+  function fmtShort(iso) { if (!iso) return "—"; var s = String(iso); return s.length >= 16 ? s.slice(5, 10) + " " + s.slice(11, 16) : s; }
+  function fmtClock(iso) { if (!iso) return "—"; var s = String(iso); return s.length >= 19 ? s.slice(11, 19) : s; }
+  function facStatusLabel(s) { return s === "healthy" ? "가동" : (s === "degraded" ? "저하" : (s === "down" ? "중단" : (s === "maintenance" ? "점검" : (s || "—")))); }
+  function facStatusCls(s) { return s === "healthy" ? "ok" : (s === "degraded" ? "warn" : "bad"); }
+  function kvBox(items, two) {
+    return '<div class="kv' + (two ? " c2" : "") + '">' + items.map(function (x) {
+      return '<div><span>' + esc(x.k) + '</span><b>' + esc(x.v == null ? "—" : String(x.v)) + '</b></div>';
+    }).join("") + "</div>";
+  }
+  function tag(text) { return '<span class="tag">' + esc(text) + "</span>"; }
+  function anyLoading(keys) { for (var i = 0; i < keys.length; i++) if (pub.inflight[keys[i]]) return true; return false; }
+
+  // 5대 엔진 — 원본 JSON 대신 읽기 쉬운 요약 라벨 (모바일 390px에서 카드 밖으로 넘치지 않게)
+  function engSummary(e) {
+    var m = e.metrics || {}, p = [];
+    if (e.key === "health") {
+      p.push("앱 " + numOr(m.apps_up) + "/" + numOr(m.apps_total));
+      p.push("공장 " + numOr(m.factories_available) + "/6");
+      p.push("Provider " + numOr(m.providers_ready));
+      p.push("RAM " + (m.ram_mb == null ? "—" : m.ram_mb + "MB"));
+    } else if (e.key === "routing") {
+      p.push("Router " + numOr(m.router_version, "3.0"));
+      p.push("캐시 " + (((m.cache_layers || []).length) || "—") + "계층");
+      p.push("의도 " + numOr(m.intent_size, 0));
+      p.push("시맨틱 " + numOr(m.semantic_entries, 0));
+      p.push("지식 " + numOr(m.knowledge_size, 0));
+    } else if (e.key === "free_optimizer") {
+      p.push("hard_budget " + numOr(m.hard_budget, 0) + "원");
+      p.push("유료 " + numOr(m.paid_provider, "BLOCKED"));
+      p.push("가중치 " + numOr(m.providers_weighted, 0) + "개");
+      p.push("실행 " + numOr(m.runs, 0) + "회");
+    } else if (e.key === "security") {
+      p.push("관리자 인증 서버검증");
+      p.push("비밀값 노출 " + numOr(m.secrets_in_response, 0) + "건");
+      p.push("Zero-Cost Guard " + numOr(m.zero_cost_guard, "ON"));
+      p.push("DB " + (m.db_enabled ? (m.db_ok ? "정상" : "점검") : "파일 폴백"));
+    } else if (e.key === "recovery") {
+      p.push("실패 기록 " + numOr(m.failure_actions_logged, 0));
+      p.push("복구 " + numOr(m.recovered, 0));
+      var st = m.selftest || {};
+      p.push("Self-Test " + (st.at ? (st.ok ? "통과" : "실패") : "기록 없음"));
+    } else {
+      Object.keys(m).forEach(function (k) { var v = m[k]; if (v == null || typeof v === "object") return; p.push(k + " " + v); });
+    }
+    return p.join(" · ");
+  }
+
+  // ── 공개 실적 JSON (같은 GitHub Pages 원본 · 60초 TTL · 실패해도 앱은 계속 동작) ──
+  function fetchJson(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function ensureDoc(key, force) {
+    var d = PUB_DOCS[key];
+    if (!d) return Promise.resolve(null);
+    if (!force && pub.docs[key] && (Date.now() - (pub.at[key] || 0)) < PUB_TTL) return Promise.resolve(pub.docs[key]);
+    if (!force && pub.inflight[key]) return pub.inflight[key];
+    var p = fetchJson(d.url).then(function (j) {
+      pub.docs[key] = j; pub.at[key] = Date.now(); delete pub.inflight[key]; return j;
+    }).catch(function () { delete pub.inflight[key]; return pub.docs[key] || null; });
+    pub.inflight[key] = p;
+    return p;
+  }
+  function ensureDocs(keys, force) { return Promise.all((keys || []).map(function (k) { return ensureDoc(k, force); })); }
+  function invalidateDocs(keys) { (keys || []).forEach(function (k) { delete pub.at[k]; delete pub.inflight[k]; }); }
+  function prefetchPub() {
+    return ensureDocs(["appCount", "fieldBudget", "ledger", "threeGate", "focus", "worldReport"]).then(function () {
+      if (state.modal) refreshSheet();
+    });
+  }
+  function resList(items) {
+    if (!items || !items.length) return '<p class="small">최근 기록이 아직 없습니다.</p>';
+    return '<div class="res-list">' + items.map(function (r) {
+      var head = '<div class="rt">' + (r.tag ? tag(r.tag) : "") + '<span class="rm">' + esc(r.meta || "") + "</span></div>";
+      var body = '<div class="rn">' + esc(r.title || "(제목 없음)") + "</div>";
+      if (r.url && /^https?:\/\//i.test(String(r.url))) {
+        return '<a class="res" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + head + body + "</a>";
+      }
+      return '<div class="res">' + head + body + "</div>";
+    }).join("") + "</div>";
+  }
+
+  function fieldActivityHtml(key) {
+    var ac = (pub.docs.appCount && pub.docs.appCount.by_app && pub.docs.appCount.by_app[key]) || null;
+    var fb = null, fields = (pub.docs.fieldBudget && pub.docs.fieldBudget.fields) || [];
+    for (var i = 0; i < fields.length; i++) if (fields[i].key === key) fb = fields[i];
+    var led = (pub.docs.ledger && pub.docs.ledger.by_app && pub.docs.ledger.by_app[key]) || null;
+    if (!ac && !fb && !led) {
+      return '<p class="note">' + (anyLoading(["appCount", "fieldBudget", "ledger"]) ? "실적 데이터를 불러오는 중…" : "공개 실적 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
+    }
+    var limit = ac ? ac.limit : (fb ? fb.limit : null);
+    var produced = ac ? ac.produced : (fb ? fb.used : 0);
+    var pct = (ac && ac.percent != null) ? ac.percent : (limit ? Math.min(100, Math.round(produced / limit * 100)) : 0);
+    var out = kvBox([
+      { k: "오늘 생산 / 목표", v: numOr(produced, 0) + " / " + numOr(limit) },
+      { k: "오늘 발행", v: ac ? numOr(ac.published, 0) : "—" },
+      { k: "실제 등록", v: ac ? numOr(ac.listed, 0) : "—" },
+      { k: "대기열", v: ac ? numOr(ac.pending, 0) : "—" }
+    ], true);
+    out += '<div class="bar" style="margin-top:8px"><i style="width:' + Math.max(0, Math.min(100, Number(pct) || 0)) + '%"></i></div>';
+    var lastAt = (fb && fb.last_at) || (ac && ac.last_at) || "";
+    out += '<p class="small">진행률 ' + esc(pct) + "%" + (ac && ac.target_reached ? " · 오늘 목표 달성" : "") + (lastAt ? " · 마지막 생산 " + esc(fmtShort(lastAt)) : "") + "</p>";
+    if (fb && fb.lane) out += '<p class="small">분야: ' + esc(fb.lane) + "</p>";
+    if (fb && fb.kpi) out += '<p class="small">KPI: ' + esc(fb.kpi) + "</p>";
+    if (fb && fb.sites && fb.sites.length) out += '<div class="tags"><span class="tg-l">사이트</span>' + fb.sites.map(function (x) { return tag(x); }).join("") + "</div>";
+    if (ac && ac.by_category && Object.keys(ac.by_category).length) {
+      out += '<div class="tags"><span class="tg-l">분류</span>' + Object.keys(ac.by_category).map(function (k) { return tag(k + " " + ac.by_category[k]); }).join("") + "</div>";
+    }
+    if (ac && ac.channels && ac.channels.length) out += '<div class="tags"><span class="tg-l">발행 채널</span>' + ac.channels.map(function (c) { return tag(c.channel + " " + c.count); }).join("") + "</div>";
+    if (led) out += '<p class="small">최근 7일 실적 ' + esc(numOr(led.recent, 0)) + "건 · 오늘 실적 " + esc(numOr(led.today, 0)) + "건" + (pub.docs.ledger && pub.docs.ledger.updated_at ? " · 원장 갱신 " + esc(fmtShort(pub.docs.ledger.updated_at)) : "") + "</p>";
+    var recent = [];
+    if (led && led.platforms && pub.docs.ledger && pub.docs.ledger.items_recent) {
+      var plats = Object.keys(led.platforms);
+      recent = pub.docs.ledger.items_recent.filter(function (it) { return plats.indexOf(String(it.platform || "")) >= 0; })
+        .slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5);
+    }
+    out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent.map(function (it) {
+      return { tag: it.platform, meta: fmtShort(it.at) + (it.kind ? " · " + it.kind : "") + (it.status ? " · " + it.status : ""), title: it.title, url: it.url };
+    }));
+    return out;
+  }
+
+  function captainActivityHtml() {
+    var d = state.data || {}, s = d.summary || {}, st = d.selftest || {};
+    var out = '<p class="small">캡틴 AI는 20개 운영 앱과 1~6공장을 묶는 24시간 자동화 관제·생산 관문입니다. 아래는 오로라 실시간 상태와 캡틴이 만든 카드(pending-publish) 기록입니다.</p>';
+    out += kvBox([
+      { k: "운영 앱", v: numOr(s.apps_up) + " / " + numOr(s.apps_total) },
+      { k: "1~6공장 가동", v: numOr(s.factories_available) + " / " + numOr(s.factories_total, 6) },
+      { k: "무료 Provider", v: numOr(s.providers_ready) + " / " + numOr(s.providers_total) },
+      { k: "Self-Test", v: st.at ? (st.ok ? "통과" : "실패") : "기록 없음" }
+    ], true);
+    var pend = pub.docs.pending;
+    if (pend && pend.items) {
+      var today = (pub.docs.ledger && pub.docs.ledger.today) || "";
+      var mine = pend.items.filter(function (it) { return String(it.made_by || "") === "캡틴"; });
+      var todayCards = today ? mine.filter(function (it) { return String(it.created_at || "").slice(0, 10) === today; }) : [];
+      var done = mine.filter(function (it) { return String(it.status || "") === "완료"; });
+      out += '<h4>캡틴이 만든 카드 <small>pending-publish</small></h4>';
+      out += kvBox([
+        { k: "오늘 만든 카드", v: todayCards.length + "건" },
+        { k: "최근 목록 카드", v: mine.length + "건" },
+        { k: "발행 완료", v: done.length + "건" }
+      ]);
+      var recent = mine.slice().sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); }).slice(0, 5).map(function (it) {
+        return { tag: it.platform || it.bundle || "카드", meta: fmtShort(it.created_at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.publish_url || "" };
+      });
+      out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
+    } else {
+      out += '<p class="note">' + (anyLoading(["pending"]) ? "캡틴 카드 기록을 불러오는 중…" : "pending-publish 공개 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
+    }
+    return out;
+  }
+
+  function worldActivityHtml() {
+    var rr = pub.docs.worldReport, wl = pub.docs.worldLedger, lv = pub.docs.worldLive;
+    if (!rr && !wl) return '<p class="note">' + (anyLoading(["worldReport", "worldLedger"]) ? "세계 공개 실적 데이터를 불러오는 중…" : "세계 공개 실적 데이터를 불러오지 못했습니다. 잠시 후 <b>🔄 지금 재점검</b>을 눌러 다시 확인하세요.") + "</p>";
+    var out = "";
+    if (rr) {
+      out += kvBox([
+        { k: "사이클", v: rr.cycle == null ? "—" : rr.cycle + "회" },
+        { k: "이번 회차 처리", v: rr.processed_count == null ? "—" : rr.processed_count + "건" },
+        { k: "회차 실행", v: rr.run_count == null ? "—" : rr.run_count + "건" },
+        { k: "평균 점수", v: rr.avg_score == null ? "—" : rr.avg_score + "점" }
+      ], true);
+      out += '<p class="small">다음 회차 ' + esc(fmtShort(rr.next_run_at)) + (rr.at ? " · 최근 실행 " + esc(fmtShort(rr.at)) : "") + "</p>";
+    }
+    if (wl && wl.totals) {
+      out += kvBox([
+        { k: "공장 생성 패키지", v: numOr(wl.totals.generated) + "건" },
+        { k: "실제 외부 등록", v: numOr(wl.totals.registered) + "건" },
+        { k: "사람 확인 필요", v: numOr(wl.totals.need_human) + "건" }
+      ]);
+    }
+    if (lv && lv.checks && lv.checks.length) {
+      var ok = lv.checks.filter(function (c) { return Number(c.status) === 200; }).length;
+      out += '<p class="small">라이브 확인 ' + ok + "/" + lv.checks.length + " 정상 (HTTP 200)" + (lv.updated_at ? " · " + esc(fmtShort(lv.updated_at)) : "") + "</p>";
+    }
+    var items = (wl && wl.items) || [];
+    var recent = items.slice().sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); }).slice(0, 5).map(function (it) {
+      return { tag: it.name || it.platform, meta: fmtShort(it.at) + (it.status ? " · " + it.status : ""), title: it.title, url: it.package || it.url || "" };
+    });
+    out += '<h4>최근 결과물 <small>최대 5건</small></h4>' + resList(recent);
+    return out;
+  }
+
+  function auroraActivityHtml() {
+    var d = state.data || {}, s = d.summary || {};
+    var out = '<p class="small">이 화면(오로라 컨트롤센터)이 관제하는 실시간 요약입니다.</p>';
+    out += kvBox([
+      { k: "운영 앱", v: numOr(s.apps_up) + " / " + numOr(s.apps_total) },
+      { k: "1~6공장 가동", v: numOr(s.factories_available) + " / " + numOr(s.factories_total, 6) },
+      { k: "무료 Provider", v: numOr(s.providers_ready) + " / " + numOr(s.providers_total) },
+      { k: "RAM", v: s.ram_mb == null ? "—" : s.ram_mb + "MB" }
+    ]);
+    out += '<p class="small">자동 상품화 ' + esc(numOr(s.productization_auto, 0)) + "건 · 승인 대기 " + esc(numOr(s.productization_waiting, 0)) + "건 · 최근 복구·최적화 기록 " + esc((d.actions || []).length) + "건</p>";
+    return out;
+  }
+
+  // ── 시트 열기·닫기·갱신 ─────────────────────────────────────────────
+  function findApp(id) {
+    var apps = (state.data && state.data.apps && state.data.apps.apps) || [];
+    for (var i = 0; i < apps.length; i++) if (apps[i].id === id) return apps[i];
+    return null;
+  }
+  function findFactory(no) {
+    var fs = (state.data && state.data.factories && state.data.factories.factories) || [];
+    for (var i = 0; i < fs.length; i++) if (Number(fs[i].no) === Number(no)) return fs[i];
+    return null;
+  }
+  function docsForApp(app) {
+    if (!app) return [];
+    if (FIELD_APP[app.id]) return ["appCount", "fieldBudget", "ledger"];
+    if (app.id === "captain-command") return ["pending"];
+    if (app.id === "global-cleaner") return ["worldReport", "worldLedger", "worldLive"];
+    return [];
+  }
+  function docsForFactory(no) {
+    if (FACTORY_FIELD[no]) return ["appCount", "fieldBudget", "ledger", "threeGate"];
+    if (Number(no) === 1) return ["pending", "threeGate"];
+    if (Number(no) === 6) return ["worldReport", "worldLedger", "worldLive", "threeGate"];
+    return [];
+  }
+  function openApp(id) {
+    var app = findApp(id);
+    if (!app) return;
+    state.modal = { type: "app", id: id };
+    showSheet();
+    ensureDocs(docsForApp(app)).then(function () {
+      if (state.modal && state.modal.type === "app" && state.modal.id === id) refreshSheet();
+    });
+  }
+  function openFactory(no) {
+    var f = findFactory(no);
+    if (!f) return;
+    state.modal = { type: "factory", no: Number(no) };
+    showSheet();
+    ensureDocs(docsForFactory(Number(no))).then(function () {
+      if (state.modal && state.modal.type === "factory" && state.modal.no === Number(no)) refreshSheet();
+    });
+  }
+  function showSheet() {
+    var bg = $("sheetBg");
+    if (bg.hidden) {
+      lastFocus = document.activeElement;
+      bg.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+    refreshSheet();
+    try { $("sheet").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeSheet() {
+    state.modal = null;
+    $("sheetBg").hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    lastFocus = null;
+  }
+  function refreshSheet() {
+    if (!state.modal) return;
+    var sh = $("sheet");
+    if (!sh) return;
+    var sc = sh.scrollTop || 0;
+    sh.innerHTML = state.modal.type === "app" ? sheetAppHtml(findApp(state.modal.id)) : sheetFactoryHtml(findFactory(state.modal.no));
+    sh.scrollTop = sc;
+  }
+
+  function sheetAppHtml(a) {
+    if (!a) return '<div class="grab" aria-hidden="true"></div><div class="sh-top"><div class="sh-hd"><h3 id="sheetTitle">앱을 찾을 수 없습니다</h3></div><button type="button" class="sh-x" data-act="close" aria-label="닫기">✕</button></div>';
+    var p = a.probe || {};
+    var h = a.health || "unknown";
+    var appsMeta = (state.data && state.data.apps) || {};
+    var probedAt = appsMeta.probed_at || "";
+    var hbox = h === "up" ? ("HTTP " + (p.http || 200)) : (h === "down" ? ("응답 없음" + (p.http ? " · HTTP " + p.http : "")) : "미점검");
+    var role = APP_ROLE[a.id] || "";
+    var f = findFactory(a.factory);
+    var html = '<div class="grab" aria-hidden="true"></div>';
+    html += '<div class="sh-top"><div class="sh-hd"><span class="sh-k">' + esc(KIND_LABEL[a.kind] || a.kind || "앱") + (a.station && a.station !== "-" ? " · " + esc(a.station) : "") + "</span>" +
+      '<h3 id="sheetTitle">' + esc(a.name) + "</h3><span class=\"sh-id\">" + esc(a.id) + "</span></div>" +
+      '<button type="button" class="sh-x" data-act="close" aria-label="닫기">✕</button></div>';
+    if (role) html += '<p class="sh-role">' + esc(role) + "</p>";
+    html += '<h4>현재 상태</h4>' + kvBox([
+      { k: "응답", v: hbox },
+      { k: "응답속도", v: p.ms == null ? "—" : p.ms + "ms" },
+      { k: "최근 체크", v: probedAt ? fmtClock(probedAt) : "미점검" }
+    ]);
+    html += '<div class="tags">' + badge(h === "up" ? "정상" : (h === "down" ? "중단" : "미점검"), h === "up" ? "ok" : (h === "down" ? "bad" : "")) +
+      (a.windows ? badge("창 " + a.windows + "개", "info") : "") + badge("공장 " + a.factory, "gold") + "</div>";
+    if (p.error) html += '<p class="small">오류: ' + esc(p.error) + "</p>";
+    if (f) {
+      html += '<h4>연결 공장</h4>' +
+        '<button type="button" class="fac-box" data-act="openfac" data-go="' + esc(f.no) + '"><div class="fb-h"><span class="no">' + esc(f.no) + '공장</span><b>' + esc((f.emoji || "") + " " + f.name) + "</b>" +
+        badge(facStatusLabel(f.status), facStatusCls(f.status)) + '<span class="chev" aria-hidden="true">›</span></div>' +
+        '<div class="fb-r">' + esc(f.role || "") + " · 업무 " + esc((f.jobs_ok || 0) + "/" + (f.jobs_total || 0)) + (f.last_job_at ? " · 마지막 작업 " + esc(fmtShort(f.last_job_at)) : "") + "</div></button>";
+    }
+    html += '<h4>지금 하고 있는 일</h4>';
+    var act;
+    if (FIELD_APP[a.id]) act = fieldActivityHtml(FIELD_APP[a.id]);
+    else if (a.id === "captain-command") act = captainActivityHtml();
+    else if (a.id === "global-cleaner") act = worldActivityHtml();
+    else if (a.id === "aurora") act = auroraActivityHtml();
+    else act = '<p class="note">이 앱은 자체 생산 파이프(실적 원장·대기열)가 없는 정적·단독 앱입니다 — 지어내는 작업 없이, 위 실시간 응답 상태와 역할만 표시합니다.</p>';
+    html += act;
+    html += '<div class="sh-acts">' +
+      '<a class="btn gold" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">🌐 앱 열기</a>' +
+      '<button type="button" class="btn" data-act="recheck">🔄 지금 재점검</button>' +
+      (f ? '<button type="button" class="btn" data-act="checkfac">⚡ 공장 상태 점검</button>' : "") + "</div>";
+    html += '<p class="small" style="margin-top:8px">응답과 공개 데이터는 원장 갱신 시점 기준입니다 · 비밀값 0건</p>';
+    return html;
+  }
+
+  function sheetFactoryHtml(f) {
+    if (!f) return '<div class="grab" aria-hidden="true"></div><div class="sh-top"><div class="sh-hd"><h3 id="sheetTitle">공장을 찾을 수 없습니다</h3></div><button type="button" class="sh-x" data-act="close" aria-label="닫기">✕</button></div>';
+    var apps = ((state.data && state.data.apps && state.data.apps.apps) || []).filter(function (a) { return Number(a.factory) === Number(f.no); });
+    var html = '<div class="grab" aria-hidden="true"></div>';
+    html += '<div class="sh-top"><div class="sh-hd"><span class="sh-k">1~6공장 · ' + esc(f.station || "") + '</span>' +
+      '<h3 id="sheetTitle">' + esc((f.emoji || "") + " " + f.no + "공장 · " + f.name) + '</h3></div>' +
+      '<button type="button" class="sh-x" data-act="close" aria-label="닫기">✕</button></div>';
+    html += '<p class="sh-role">' + esc(f.role || "") + (f.note ? " — " + esc(f.note) : "") + "</p>";
+    html += '<h4>공장 상태</h4>' + kvBox([
+      { k: "상태", v: facStatusLabel(f.status) },
+      { k: "업무", v: (f.jobs_ok || 0) + " / " + (f.jobs_total || 0) + (f.jobs_fail ? " · 실패 " + f.jobs_fail : "") },
+      { k: "마지막 작업", v: f.last_job_at ? fmtShort(f.last_job_at) : "—" }
+    ]);
+    if (f.reason) html += '<p class="small">사유: ' + esc(f.reason) + "</p>";
+    if (f.last_error) html += '<p class="small">마지막 오류: ' + esc(f.last_error) + "</p>";
+    html += '<p class="small">상태 갱신 ' + esc(fmtShort(f.updated_at)) + " · 이 공장이 막혀도 나머지 5공장은 계속 가동합니다.</p>";
+    html += '<h4>지금 하고 있는 일</h4>';
+    if (FACTORY_FIELD[f.no]) html += fieldActivityHtml(FACTORY_FIELD[f.no]);
+    else if (Number(f.no) === 1) html += captainActivityHtml();
+    else if (Number(f.no) === 6) html += worldActivityHtml();
+    else html += '<p class="note">이 공장에 연결된 공개 실적 데이터가 없습니다.</p>';
+    var tg = pub.docs.threeGate;
+    if (tg && tg.counts) {
+      html += '<h4>이번 회차 관문 <small>전체 파이프</small></h4>' + kvBox([
+        { k: "① 생성", v: numOr(tg.counts.scored) + "건" },
+        { k: "② 100점 통과", v: numOr(tg.counts.perfect) + "건" },
+        { k: "재시도", v: numOr(tg.counts.retry) + "건" },
+        { k: "⏸ 보류", v: numOr(tg.counts.hold) + "건" }
+      ]);
+      if (tg.updated_at) html += '<p class="small">관문 갱신 ' + esc(fmtShort(tg.updated_at)) + "</p>";
+    }
+    html += '<h4>연결된 앱 <small>' + apps.length + '개</small></h4>';
+    html += '<div class="chips-l">' + apps.map(function (a) {
+      return '<button type="button" class="app-chip" data-act="openapp" data-go="' + esc(a.id) + '"><span class="dot ' + (a.health === "up" ? "up" : (a.health === "down" ? "down" : "unk")) + '"></span>' + esc(a.name) + '<span class="chev" aria-hidden="true">›</span></button>';
+    }).join("") + "</div>";
+    var acts = ((state.data && state.data.factory_actions) || []).filter(function (x) { return Number(x.no) === Number(f.no); }).slice(0, 5);
+    html += '<h4>최근 공장 기록 <small>최대 5건</small></h4>';
+    if (!acts.length) html += '<p class="small">아직 배정·상태 변경 기록이 없습니다.</p>';
+    else html += '<div class="res-list">' + acts.map(function (x) {
+      var meta;
+      if (x.kind === "dispatch") meta = "업무 배정 · " + (x.ok ? "성공" : "실패") + (x.task_type ? " · " + x.task_type : "");
+      else if (x.kind === "factory_status") meta = "상태 변경 " + (x.previous || "") + " → " + (x.status || "") + (x.reason ? " · " + x.reason : "");
+      else meta = String(x.kind || "기록");
+      return '<div class="res"><div class="rt">' + tag(x.kind || "기록") + '<span class="rm">' + esc(fmtShort(x.at)) + '</span></div><div class="rn">' + esc(meta) + "</div></div>";
+    }).join("") + "</div>";
+    var core = apps.filter(function (a) { return a.kind === "core"; })[0] || apps[0];
+    html += '<div class="sh-acts">' +
+      (core ? '<a class="btn gold" href="' + esc(core.url) + '" target="_blank" rel="noopener noreferrer">🌐 ' + esc(core.name) + ' 열기</a>' : "") +
+      '<button type="button" class="btn" data-act="checkfac">⚡ 공장 상태 점검</button></div>';
+    return html;
+  }
+
+  function recheckApps() {
+    if (!state.modal || state.modal.type !== "app") return;
+    var id = state.modal.id;
+    var btn = document.querySelector('#sheet [data-act="recheck"]');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="sp"></span>재점검 중'; }
+    toast("앱 재점검 중…", "info");
+    api("/api/aurora/apps?probe=1").then(function (j) {
+      if (j.__status === 401) { clearTok(); closeSheet(); login(); return; }
+      if (j.__status !== 200 || !j.ok) { toast("재점검 실패 — " + (j.error || j.__status), "bad"); refreshSheet(); return; }
+      state.data.apps = j;
+      render(state.data);
+      var a = findApp(id) || {};
+      var p = a.probe || {};
+      toast(a.health === "up" ? ("HTTP " + (p.http || 200) + " · " + (p.ms || 0) + "ms") : ("상태 " + (a.health || "unknown")), a.health === "up" ? "ok" : "warn");
+      refreshSheet();
+      invalidateDocs(docsForApp(a));
+      ensureDocs(docsForApp(a)).then(function () { if (state.modal && state.modal.type === "app" && state.modal.id === id) refreshSheet(); });
+    }).catch(function (e) { toast("재점검 실패: " + ((e && e.message) || e), "bad"); refreshSheet(); });
+  }
+
+  function checkFacilities() {
+    if (!state.modal) return;
+    var btn = document.querySelector('#sheet [data-act="checkfac"]');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="sp"></span>점검 중'; }
+    toast("공장 상태 점검 중…", "info");
+    api("/api/aurora/factories").then(function (j) {
+      if (j.__status === 401) { clearTok(); closeSheet(); login(); return; }
+      if (j.__status !== 200 || !j.ok) { toast("공장 점검 실패 — " + (j.error || j.__status), "bad"); refreshSheet(); return; }
+      state.data.factories = j;
+      if (state.data.summary) state.data.summary.factories_available = j.available;
+      render(state.data);
+      var no = state.modal.type === "factory" ? state.modal.no : ((findApp(state.modal.id) || {}).factory);
+      var f = findFactory(no) || {};
+      toast((f.no ? f.no + "공장 " : "공장 ") + facStatusLabel(f.status) + " · 업무 " + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0), f.status === "healthy" ? "ok" : "warn");
+      refreshSheet();
+    }).catch(function (e) { toast("공장 점검 실패: " + ((e && e.message) || e), "bad"); refreshSheet(); });
+  }
+
   function render(d) {
     var s = d.summary || {};
     // KPI
@@ -333,9 +854,10 @@ a{color:inherit}
     $("engines").innerHTML = engs.map(function (e) {
       var cls = e.status === "ok" ? "up" : (e.status === "warn" ? "" : "down");
       var stc = e.status === "ok" ? "ok" : (e.status === "warn" ? "warn" : "bad");
-      return '<div class="fac"><div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + e.no + "</span>" + esc(e.name) +
-        '<span style="margin-left:auto">' + badge(e.status, stc) + "</span></div>" +
-        '<div class="role">' + esc(JSON.stringify(e.metrics || {}).slice(0, 120)) + "</div></div>";
+      var stTxt = e.status === "ok" ? "정상" : (e.status === "warn" ? "주의" : "점검");
+      return '<div class="fac eng"><div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + esc(e.no) + '</span>' +
+        '<span class="enm">' + esc(e.name) + '</span><span class="bg">' + badge(stTxt, stc) + "</span></div>" +
+        '<div class="role">' + esc(engSummary(e)) + "</div></div>";
     }).join("");
     var st = d.selftest || {};
     $("selftest").innerHTML = st.at
@@ -348,11 +870,12 @@ a{color:inherit}
     $("facSub").textContent = "가동 가능 " + (d.factories ? d.factories.available : 0) + "/6";
     $("facs").innerHTML = facs.map(function (f) {
       var cls = f.status === "healthy" ? "up" : (f.status === "degraded" ? "" : "down");
-      var stc = f.status === "healthy" ? "ok" : (f.status === "degraded" ? "warn" : "bad");
-      return '<div class="fac"><div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + f.no + "</span>" +
-        esc(f.emoji || "") + " " + esc(f.name) + '<span style="margin-left:auto">' + badge(f.status, stc) + "</span></div>" +
+      var stc = facStatusCls(f.status);
+      return '<button type="button" class="fac tappable" data-factory="' + esc(f.no) + '" aria-haspopup="dialog" title="탭하여 공장 상세 보기">' +
+        '<div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + esc(f.no) + '</span>' +
+        '<span class="nm">' + esc((f.emoji || "") + " " + f.name) + '</span><span class="bg">' + badge(facStatusLabel(f.status), stc) + '</span><span class="chev" aria-hidden="true">›</span></div>' +
         '<div class="role">' + esc(f.role) + " · " + esc(f.station) + "</div>" +
-        '<div class="st"><span>업무 <b>' + (f.jobs_ok || 0) + "/" + (f.jobs_total || 0) + "</b></span><span>" + esc(f.app_id || "") + "</span></div></div>";
+        '<div class="st"><span>업무 <b>' + esc((f.jobs_ok || 0) + "/" + (f.jobs_total || 0)) + "</b></span><span>" + esc(f.app_id || "") + "</span></div></button>";
     }).join("");
 
     // 20앱
@@ -364,8 +887,9 @@ a{color:inherit}
       var dot = h === "up" ? "up" : (h === "down" ? "down" : "unk");
       var p = a.probe || {};
       var mt = h === "unknown" ? ("공장 " + a.factory) : (h === "up" ? ("HTTP " + (p.http || 200) + " · " + (p.ms || 0) + "ms") : ("down" + (p.http ? " " + p.http : "")));
-      return '<div class="row"><span class="dot ' + dot + '"></span><span class="nm">' + esc(a.name) + "</span>" +
-        '<span class="mt">' + esc(mt) + "</span></div>";
+      return '<button type="button" class="row tappable" data-app="' + esc(a.id) + '" aria-haspopup="dialog" title="탭하여 상세 보기">' +
+        '<span class="dot ' + dot + '"></span><span class="nm">' + esc(a.name) + '</span>' +
+        '<span class="mt">' + esc(mt) + '</span><span class="chev" aria-hidden="true">›</span></button>';
     }).join("");
 
     // Providers
@@ -391,7 +915,7 @@ a{color:inherit}
       '<div class="row"><span class="nm">hard_budget</span><span class="mt">' + esc(g.hard_budget) + " 원</span></div>" +
       '<div class="row"><span class="nm">paid_provider</span><span class="mt">' + esc(g.paid_provider || "BLOCKED") + "</span></div>" +
       '<div class="row"><span class="nm">유료 API 호출 허용</span><span class="mt">' + (g.paid_calls_allowed ? "허용(명시 승인)" : "차단 — 자동 fallback 0") + "</span></div>" +
-      '<div class="row"><span class="nm">차단된 Provider</span><span class="mt">' + ((d.providers && d.providers.providers) ? d.providers.providers.filter(function (p) { return p.zero_cost_block; }).map(function (p) { return p.provider_id; }).join(", ") : "—") + "</span></div>" +
+      '<div class="row"><span class="nm">차단된 Provider</span><span class="mt wrap">' + esc((d.providers && d.providers.providers) ? d.providers.providers.filter(function (p) { return p.zero_cost_block; }).map(function (p) { return p.provider_id; }).join(", ") : "—") + "</span></div>" +
       "</div>";
     var opt = d.optimizer || {};
     var ow = (opt.weights && opt.weights.providers) || {};
@@ -455,6 +979,9 @@ a{color:inherit}
     }).join("") : "<div>복구·최적화 기록이 여기에 쌓입니다.</div>";
 
     $("foot").textContent = "오로라 컨트롤센터 " + (d.build || "") + " · OS " + (d.os_build || "") + " · Router " + (d.router_version || "3.0") + " · " + (d.baseline || "BASELINE_V1") + " · " + (d.at || "") + " · 비밀값 0건 · hard_budget=" + esc(g.hard_budget) + " · paid_provider=" + esc(g.paid_provider || "BLOCKED");
+
+    // 상세 시트가 열려 있으면 최신 스냅샷으로 다시 그린다(스크롤 유지)
+    if (state.modal) refreshSheet();
   }
 
   function load(probe) {
@@ -471,6 +998,8 @@ a{color:inherit}
       if (j.__status !== 200 || !j.ok) { toast("오류 " + j.__status + " — " + (j.error || ""), "bad"); return; }
       state.data = j;
       render(j);
+      pubStarted = true;
+      prefetchPub();                      // 공개 실적 JSON(60초 TTL) — 처음엔 미리 받아 두고, 이후엔 만료된 것만 갱신
       var s = j.summary || {};
       var bad = (s.apps_down || 0) + (s.factories_total - s.factories_available);
       toast(bad ? ("점검 필요 " + bad + "건") : "관제 정상", bad ? "warn" : "ok");
@@ -508,6 +1037,29 @@ a{color:inherit}
     $("btnOptimize").addEventListener("click", function () { post("/api/aurora/optimize", {}, "가중치 최적화"); });
     $("btnSelftest").addEventListener("click", runSelftest);
     $("btnOut").addEventListener("click", function () { clearTok(); login(); });
+    // 앱 행 · 공장 카드 탭 → 상세 시트
+    $("apps").addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-app]") : null;
+      if (el) openApp(el.getAttribute("data-app"));
+    });
+    $("facs").addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-factory]") : null;
+      if (el) openFactory(Number(el.getAttribute("data-factory")));
+    });
+    $("sheetBg").addEventListener("click", function (ev) { if (ev.target === $("sheetBg")) closeSheet(); });
+    $("sheet").addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+      if (!el) return;
+      var act = el.getAttribute("data-act");
+      if (act === "close") closeSheet();
+      else if (act === "recheck") recheckApps();
+      else if (act === "checkfac") checkFacilities();
+      else if (act === "openapp") openApp(el.getAttribute("data-go"));
+      else if (act === "openfac") openFactory(Number(el.getAttribute("data-go")));
+    });
+    document.addEventListener("keydown", function (ev) {
+      if ((ev.key === "Escape" || ev.key === "Esc") && state.modal) closeSheet();
+    });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && state.token && $("app").hidden === false) load(false);
     });
