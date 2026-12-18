@@ -423,6 +423,7 @@
         '<button type="button" data-tab="pickle">🥒 피클수리</button>' +
         '<button type="button" data-tab="stats">📊 유저·결제</button>' +
         '<button type="button" data-tab="notice">📢 공지</button>' +
+        '<a href="aurora.html" style="flex:0 0 auto;border:1px solid rgba(243,192,92,.45);background:rgba(243,192,92,.10);color:#f3c05c;border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:800;text-decoration:none">🌌 오로라</a>' +
       '</div>' +
       '<div id="admPane"></div>' +
       '<div class="adm-acts"><button class="adm-btn go" type="button" id="admExit">관리자 종료</button></div>';
