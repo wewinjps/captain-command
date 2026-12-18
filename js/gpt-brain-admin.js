@@ -11,7 +11,8 @@
   "use strict";
 
   var SEC_ID = "gptBrainAdminSec";
-  var S = { status: null, runs: [], run: null, patches: [], patch: null, token: "", diffText: "", msg: "", err: "", busy: false, settings: null };
+  var S = { status: null, runs: [], run: null, patches: [], patch: null, token: "", diffText: "", msg: "", err: "", busy: false, settings: null,
+            bridgeTokens: [], bridgeToken: "", bridgeTokenId: "" };
 
   function GB() { return global.CPT_GPTBRAIN || null; }
   function esc(s) {
@@ -31,6 +32,39 @@
       ';color:#fff;font-size:11px;font-weight:700">' + esc(text) + "</span>";
   }
   function fmtTime(s) { return String(s || "").replace("T", " ").slice(0, 16); }
+
+  /* ── 🔗 ChatGPT 앱 읽기 전용 브리지 (2026-12-18 · #48793) ── */
+  function bridgeBase() {
+    var g = GB();
+    var b = (g && g.base) ? g.base() : "https://donjul-api.onrender.com";
+    return String(b || "").replace(/\/$/, "") + "/api/captain/chatgpt-bridge";
+  }
+  function bridgeOpenapiUrl() { return bridgeBase() + "/openapi.json"; }
+  function bridgeReq(method, path, body) {
+    var g = GB();
+    var opt = { method: method, cache: "no-store",
+                headers: (g && g.headers) ? g.headers() : { "Content-Type": "application/json" } };
+    if (body != null) opt.body = JSON.stringify(body);
+    return fetch(bridgeBase() + path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    }).catch(function () { return { status: 0, body: { ok: false, error: "연결 실패" } }; });
+  }
+  function refreshBridge() {
+    return bridgeReq("GET", "/admin/tokens").then(function (r) {
+      var j = r.body || {};
+      if (r.status === 200 && j.ok) S.bridgeTokens = j.tokens || [];
+      return r;
+    });
+  }
+  function copyText(val) {
+    try { if (navigator.clipboard && val) { navigator.clipboard.writeText(val); return true; } } catch (e) {}
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      return true;
+    } catch (e2) { return false; }
+  }
 
   function html() {
     var st = S.status || {};
@@ -108,6 +142,24 @@
         '<div class="auto-note">단계: ' + esc((tr.steps || []).map(function (x) { return (x.ok ? "✓" : "✕") + x.label; }).join(" → ")) + "</div></div>");
     }
 
+    /* 🔗 ChatGPT 앱 읽기 전용 브리지 */
+    u.push('<h4 style="margin:14px 0 6px">🔗 폰 ChatGPT 앱 연동 (읽기 전용 브리지)</h4>');
+    u.push('<div class="auto-note">폰 ChatGPT 앱 → <b>GPT 탐색 → 만들기(Configure) → Actions → Import from URL</b> 에 아래 주소를 넣고, 인증은 <b>API Key · Auth Type Bearer</b> 에 이 패널에서 발급한 토큰을 붙여넣습니다. 읽기(GET) 전용이라 코드 수정·승인·설정 변경·금고 열람은 불가능합니다.</div>');
+    u.push('<div class="auto-row" style="gap:6px;flex-wrap:wrap"><input id="brUrl" type="text" readonly value="' + esc(bridgeOpenapiUrl()) + '" style="flex:1;min-width:220px;font-size:12px"><button class="btn btn-ghost btn-sm" type="button" id="brCopyUrl">📋 주소 복사</button></div>');
+    u.push('<div class="auto-row" style="gap:6px;flex-wrap:wrap"><input id="brLabel" type="text" placeholder="토큰 이름 (예: 폰 ChatGPT)" style="width:170px"><button class="btn btn-sm" type="button" id="brIssue">🔑 토큰 발급</button><button class="btn btn-ghost btn-sm" type="button" id="brRefresh">🔄 목록</button></div>');
+    if (S.bridgeToken) {
+      u.push('<div style="border:1px solid #d8dde5;border-radius:8px;padding:8px;margin-top:6px;font-size:12px">' +
+        '<b>새 토큰 (지금 한 번만 표시 — 복사해 두세요)</b>' +
+        '<textarea id="brTokenOut" readonly spellcheck="false" style="width:100%;min-height:44px;font-size:12px;margin-top:4px">' + esc(S.bridgeToken) + '</textarea>' +
+        '<div class="auto-row" style="gap:6px"><button class="btn btn-sm" type="button" id="brCopyToken">📋 토큰 복사</button></div>' +
+        '<div class="auto-note">이 화면을 닫거나 새로고침하면 원문은 다시 보이지 않습니다(서버에는 SHA-256 해시만 저장).</div></div>');
+    }
+    u.push('<div id="brTokens" style="font-size:12px;line-height:1.7;margin-top:6px">' + (S.bridgeTokens.length ? S.bridgeTokens.map(function (t) {
+      return '<div>' + (t.active ? "🟢" : "⚪") + ' ' + esc(t.label || "") + " · " + esc(t.id) + " · " + esc(t.revoked_at ? ("폐기 " + fmtTime(t.revoked_at)) : "활성") +
+        (t.last_used_at ? " · 마지막 사용 " + esc(fmtTime(t.last_used_at)) : " · 사용 0회") +
+        (t.active ? ' <button class="btn btn-ghost btn-sm" type="button" data-brrevoke="' + esc(t.id) + '">폐기</button>' : "") + "</div>";
+    }).join("") : '<div class="auto-note">발급된 브리지 토큰이 없습니다.</div>') + "</div>");
+
     /* 수리 제안(Patch) */
     u.push('<h4 style="margin:14px 0 6px">🛠 수리 제안(Patch) — 적용은 승인+1회용 토큰 후에만</h4>');
     u.push('<div class="auto-note">unified diff 를 붙여넣고 [가져오기] → [리스크] → [샌드박스] → [승인] → [적용]. 보호 11개 영역(인증·권한·RLS·테넌트격리·API키·금고·과금·결제·운영환경·DB마이그레이션·보안설정)은 CRITICAL — 제안만 남고 적용 불가.</div>');
@@ -165,7 +217,8 @@
       req("GET", "/status").then(function (r) { if (r.body && r.body.ok) S.status = r.body; }),
       req("GET", "/settings").then(function (r) { if (r.body && r.body.ok) S.settings = r.body.settings || {}; }),
       req("GET", "/runs?limit=8").then(function (r) { S.runs = (r.body && r.body.runs) || []; }),
-      req("GET", "/patch?limit=10").then(function (r) { if (r.status === 200) S.patches = (r.body && r.body.patches) || []; })
+      req("GET", "/patch?limit=10").then(function (r) { if (r.status === 200) S.patches = (r.body && r.body.patches) || []; }),
+      refreshBridge()
     ];
     return Promise.all(jobs).then(function () { paint(); });
   }
@@ -238,6 +291,37 @@
     });
     on("gbSaveSettings", saveSettings);
     on("gbPatchRefresh", function () { refresh(); });
+    on("brCopyUrl", function () { if (copyText(bridgeOpenapiUrl())) setMsg("Import URL 을 복사했습니다. ChatGPT Actions 의 Import from URL 에 붙여넣으세요.", ""); else setMsg("", "복사 권한이 없습니다 — 주소 칸을 길게 눌러 직접 복사하세요."); });
+    on("brRefresh", function () { refreshBridge().then(function () { setMsg("브리지 토큰 목록을 새로고침했습니다.", ""); }); });
+    on("brIssue", function () {
+      if (S.busy) return;
+      S.busy = true;
+      var label = ($("brLabel") && $("brLabel").value || "").trim() || "폰 ChatGPT";
+      bridgeReq("POST", "/admin/tokens", { label: label }).then(function (r) {
+        S.busy = false;
+        var j = r.body || {};
+        if (r.status !== 200 || !j.ok) { setMsg("", j.error || ("토큰 발급 실패(" + r.status + ")")); return; }
+        S.bridgeToken = j.token || ""; S.bridgeTokenId = j.token_id || "";
+        setMsg("브리지 토큰을 발급했습니다 — 원문은 지금 한 번만 표시됩니다. 복사해 두세요.", "");
+        refreshBridge().then(function () { paint(); });
+      });
+    });
+    on("brCopyToken", function () {
+      if (copyText(S.bridgeToken || "")) setMsg("토큰을 복사했습니다. ChatGPT Actions 인증(API Key · Bearer)에 붙여넣으세요.", "");
+      else setMsg("", "복사 권한이 없습니다 — 토큰 칸을 길게 눌러 직접 복사하세요.");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-brrevoke]"), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-brrevoke");
+        bridgeReq("DELETE", "/admin/tokens/" + encodeURIComponent(id)).then(function (r) {
+          var j = r.body || {};
+          if (r.status !== 200 || !j.ok) { setMsg("", j.error || "폐기 실패"); return; }
+          if (S.bridgeTokenId === id) S.bridgeToken = "";
+          setMsg("브리지 토큰을 폐기했습니다 — 즉시 401 이 됩니다.", "");
+          refreshBridge().then(function () { paint(); });
+        });
+      };
+    });
     on("gbImport", function () {
       var t = ($("gbDiffIn") && $("gbDiffIn").value) || "";
       if (!t.trim()) { setMsg("", "diff 를 붙여넣어 주세요."); return; }
