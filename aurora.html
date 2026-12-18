@@ -63,6 +63,7 @@ a{color:inherit}
 
 .facs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #engines{grid-template-columns:1fr}
+#facs{grid-template-columns:minmax(0,1fr)}
 .fac{border:1px solid var(--line);border-radius:13px;padding:9px 10px;background:rgba(255,255,255,.03);min-width:0;overflow:hidden}
 button.fac{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:inherit;color:inherit;text-align:left;width:100%;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.fac:active{background:rgba(255,255,255,.08)}
@@ -115,6 +116,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
   .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .facs{grid-template-columns:repeat(3,minmax(0,1fr))}
   #engines{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #facs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .prov{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .apps{columns:2;column-gap:16px}
@@ -212,13 +214,34 @@ button.fac:active{background:rgba(255,255,255,.08)}
   <!-- 본문 -->
   <main id="app" hidden>
     <div class="acts">
-      <button class="btn gold" type="button" id="btnProbe">🛰 지금 점검</button>
+      <button class="btn" type="button" id="btnProbe">🛰 지금 점검</button>
+      <button class="btn gold" type="button" id="btnDiagCopy">🩺 전체 진단 복사</button>
       <button class="btn" type="button" id="btnRefresh">↻ 새로고침</button>
       <button class="btn" type="button" id="btnRecover">🛠 복구 점검</button>
       <button class="btn" type="button" id="btnOptimize">⚖️ 최적화</button>
       <button class="btn" type="button" id="btnSelftest">🧪 Self-Test</button>
       <button class="btn ghost" type="button" id="btnOut">로그아웃</button>
     </div>
+
+    <!-- 🩺 ChatGPT 전체 관제탑 종합 진단 복사 · 🤖 처방 붙여넣기 수리 실행 (#49809) -->
+    <section class="card" id="rxCard">
+      <h2>🩺 ChatGPT 종합 진단 · 🤖 처방 붙여넣기 수리 실행 <small id="rxSub"></small></h2>
+      <p class="small" style="margin:0 0 8px">위 <b>🩺 전체 진단 복사</b>를 누르면 20개 앱 · 1~6공장 · 무료 Provider 12종 · Router 3.0 · RAM · DB · Queue · Self-Test 8종 · 최근 복구 이력이 담긴 <b>오로라 전체 관제탑 종합 진단 리포트</b>가 클립보드에 복사됩니다. 폰 ChatGPT 에게 주고, 받은 답변을 아래에 붙여넣으세요. <b>안전한 수리만 실행</b>하고 코드/DB 수정 처방은 자동 실행하지 않고 <b>[🥒 피클수리]</b>로 전달합니다.</p>
+      <textarea id="rxText" spellcheck="false" maxlength="20000" aria-label="ChatGPT 처방 붙여넣기" placeholder="ChatGPT 가 준 답변 전체를 그대로 붙여넣으세요. (예: 429 쿨다운 복구, 가중치 최적화, Self-Test …)" style="width:100%;box-sizing:border-box;min-height:120px;max-height:300px;resize:vertical;background:rgba(4,8,20,.75);color:#dfe6f5;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5"></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <button class="btn gold" type="button" id="btnRxRun">🔧 처방 검증 및 수리 실행</button>
+        <button class="btn ghost" type="button" id="btnRxClear">지우기</button>
+      </div>
+      <div id="rxResult" class="small" hidden style="margin-top:9px"></div>
+      <div id="diagBox" hidden style="margin-top:9px">
+        <p class="small" style="margin:0 0 5px" id="diagHead">🩺 종합 진단 리포트</p>
+        <textarea id="diagText" readonly spellcheck="false" aria-label="종합 진단 리포트 미리보기" style="width:100%;box-sizing:border-box;min-height:150px;max-height:280px;resize:vertical;background:rgba(4,8,20,.75);color:#dfe6f5;border:1px solid rgba(243,192,92,.35);border-radius:10px;padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          <button class="btn" type="button" id="btnDiagSelect">전체 선택</button>
+          <button class="btn" type="button" id="btnDiagAgain">다시 복사</button>
+        </div>
+      </div>
+    </section>
 
     <section class="kpis" id="kpis" aria-label="요약"></section>
 
@@ -1140,8 +1163,281 @@ button.fac:active{background:rgba(255,255,255,.08)}
     }).catch(function (e) { toast("실패: " + ((e && e.message) || e), "bad"); });
   }
 
+  /* ── 🩺 ChatGPT 전체 관제탑 종합 진단 복사 · 🤖 처방 붙여넣기 수리 실행 (#49809) ──
+   *  · [🩺 전체 진단 복사] → GET /api/admin/diag-export?app=aurora&probe=1 (오로라 전체 관제탑 포함) → 클립보드
+   *  · [🔧 처방 검증 및 수리 실행] → POST /api/captain/admin/apply-chatgpt-rx
+   *    화이트리스트(recover·selfheal·cache·optimize·reprobe·selftest)만 실행 · 코드/DB 수정은 차단 후 피클수리 전달 */
+  var rxDraft = "";
+  var rxLast = null;
+  var rxLastDiag = "";
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      function manual() {
+        var ta = $("diagText");
+        if (!ta) { resolve(false); return; }
+        try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+        resolve(!!ok);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, manual);
+          return;
+        }
+      } catch (e) {}
+      manual();
+    });
+  }
+
+  function diagShow(j, copied) {
+    rxLastDiag = j.report_text || "";
+    var box = $("diagBox"), ta = $("diagText");
+    if (box) box.hidden = false;
+    if (ta) ta.value = rxLastDiag;
+    var red = j.redactions || {};
+    if ($("diagHead")) {
+      $("diagHead").textContent = "🩺 종합 진단 리포트 " + String(j.report_chars || rxLastDiag.length) + "자 · 보안검사 " +
+        (red.clean === true ? "통과(민감정보 잔여 0건)" : "확인 필요") + " · " +
+        (copied ? "클립보드에 복사했습니다 — ChatGPT 에 그대로 붙여넣으세요." : "클립보드가 막혔습니다 — 아래 미리보기를 길게 눌러 전체 선택 후 복사하세요.");
+    }
+    toast(copied ? "전체 진단 복사 완료 — ChatGPT에 붙여넣으세요." : "복사 권한 없음 — 미리보기에서 전체 선택 후 복사하세요.", copied ? "ok" : "warn");
+  }
+
+  function diagCopy() {
+    var btn = $("btnDiagCopy");
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "🩺 종합 진단 만드는 중…"; }
+    toast("오로라 전체 관제탑 종합 진단 만드는 중…", "info");
+    var q = "?app=aurora&probe=1&v=" + encodeURIComponent((window.CPT_CONFIG && window.CPT_CONFIG.version) || "") +
+            "&sw=" + encodeURIComponent((state.data && state.data.build) || "");
+    fetch(BASE + "/api/admin/diag-export" + q, { headers: state.token ? { "X-Admin-Token": state.token } : {}, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; }); })
+      .then(function (j) {
+        if (j && j.ok && j.report_text) {
+          return copyText(j.report_text).then(function (copied) { diagShow(j, copied); });
+        }
+        if (j && j.__status === 401) { clearTok(); login(); return; }
+        toast("진단 리포트 실패 — " + ((j && (j.error || ("HTTP " + j.__status))) || "응답 없음"), "bad");
+      }).catch(function (e) { toast("진단 리포트 실패: " + ((e && e.message) || e), "bad"); })
+      .then(function () { if (btn) { btn.disabled = false; btn.textContent = "🩺 전체 진단 복사"; } });
+  }
+
+  function diagAgain() {
+    var ta = $("diagText");
+    var text = (ta && ta.value) || rxLastDiag;
+    if (!text) { toast("먼저 「🩺 전체 진단 복사」를 눌러 주세요.", "warn"); return; }
+    copyText(text).then(function (ok) {
+      toast(ok ? "복사 완료 — ChatGPT에 붙여넣으세요." : "전체 선택했습니다 — 길게 눌러 복사하세요.", ok ? "ok" : "warn");
+    });
+  }
+
+  function diagSelectAll() {
+    var ta = $("diagText");
+    if (!ta || !ta.value) return;
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  }
+
+  function rxFmtSide(id, s) {
+    s = s || {};
+    if (id === "recover") {
+      var p = s.providers || {}, g = s.gateway || {};
+      return "준비 " + (p.eligible == null ? "—" : p.eligible + "/" + p.total) +
+        " · 쿨다운 " + (p.cooldown == null ? "—" : p.cooldown) +
+        " · 회로 " + (g.circuit_open == null ? "—" : g.circuit_open) +
+        " · 파킹 " + (g.parked == null ? "—" : g.parked) +
+        " · 리그대기 " + (g.league_resting == null ? "—" : g.league_resting);
+    }
+    if (id === "optimize") {
+      return "실행 " + (s.runs == null ? "—" : s.runs) + "회 · 가중치 " + (s.providers_weighted == null ? "—" : s.providers_weighted) + "개";
+    }
+    if (id === "selftest") {
+      var sm = s.summary || {};
+      return "pass " + (sm.pass == null ? "—" : sm.pass) + " / fail " + (sm.fail == null ? "—" : sm.fail) +
+        " / skip " + (sm.skip == null ? "—" : sm.skip) +
+        (s.ok === false ? " (실패: " + (((s.failed || []).join(", ")) || "-") + ")" : "");
+    }
+    if (id === "cache") {
+      return "exact " + (s.exact == null ? "—" : s.exact) + " · intent " + (s.intent == null ? "—" : s.intent) +
+        " · knowledge " + (s.knowledge == null ? "—" : s.knowledge) + " · semantic " + (s.semantic == null ? "—" : s.semantic);
+    }
+    if (id === "selfheal") {
+      var q = s.summary || s || {};
+      return "정상 " + (q.ok == null ? "—" : q.ok) + " · 경고 " + (q.warn == null ? "—" : q.warn) +
+        " · 이상 " + (q.bad == null ? "—" : q.bad);
+    }
+    if (id === "reprobe") {
+      return "앱 up " + (s.apps_up == null ? "—" : s.apps_up) + " / down " + (s.apps_down == null ? "—" : s.apps_down) +
+        " / unknown " + (s.apps_unknown == null ? "—" : s.apps_unknown);
+    }
+    return "—";
+  }
+
+  function rxDetail(a) {
+    var d = a.detail || {};
+    if (a.id === "recover") {
+      var rec = (d.recovered || []).map(function (r) {
+        return r.provider_id + "(" + (r.recovered ? "복귀 " + r.status : "대기 " + r.status) + ")";
+      });
+      return "복구 " + (d.recovered_count || 0) + "건" + (rec.length ? " — " + rec.join(", ") : "") +
+        (d.warm && d.warm.requested ? " · AI 워밍 요청(/api/ai/warm)" : "");
+    }
+    if (a.id === "optimize") {
+      var tw = (a.after && a.after.top_weights) || [];
+      return tw.length ? "상위 가중치: " + tw.slice(0, 4).map(function (x) {
+        return x.provider_id + " " + x.weight;
+      }).join(" · ") : "가중치 계산 완료";
+    }
+    if (a.id === "selftest") {
+      var ck = d.checks || {}, keys = Object.keys(ck);
+      var fails = keys.filter(function (k) { return ck[k].status === "fail"; });
+      return "검사 " + keys.length + "종" + (fails.length ? " · 실패: " + fails.join(", ") : " · 실패 0") +
+        (d.took_ms != null ? " · " + d.took_ms + "ms" : "");
+    }
+    if (a.id === "cache") {
+      var c = d.cleared || {};
+      return "비움: exact " + (c.exact || 0) + " · knowledge " + (c.knowledge || 0) + " · intent " + (c.intent || 0) +
+        " · private " + (c.private || 0) + " · semantic " + (c.semantic || 0);
+    }
+    if (a.id === "selfheal") {
+      var fx = (d.fixed || []).map(function (f) { return (f.ok ? "✅ " : "⚠ ") + f.action; });
+      return fx.length ? "조치: " + fx.join(" / ") : "추가 조치 없음(이미 정상)";
+    }
+    if (a.id === "reprobe") {
+      var dn = d.apps_down_ids || [], td = d.today || {};
+      return (dn.length ? "down: " + dn.join(", ") : "down 0개") +
+        (td.produced != null ? " · 오늘 생산 " + td.produced + "/발행 " + (td.published || 0) + "/등록 " + (td.listed || 0) : "") +
+        (d.live_ok === false ? " · 실시간 일감 수집 실패" : "");
+    }
+    return "";
+  }
+
+  function rxRender(j) {
+    var box = $("rxResult");
+    if (!box) return;
+    if (!j) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var html = "";
+    var acts = j.actions || [];
+    var head = j.ok
+      ? ("✅ 처방 검증 완료 · 안전 수리 " + acts.length + "건 중 성공 " + ((j.executed || []).length) + "건")
+      : ("⚠️ " + (j.error || "실행하지 못했습니다."));
+    html += '<div style="font-weight:800;color:' + (j.ok ? "#9fe9d7" : "#ffb4ad") + ';margin-bottom:6px">' + esc(head) + '</div>';
+    if (j.ok) {
+      acts.forEach(function (a) {
+        var det = rxDetail(a);
+        html += '<div style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 9px;margin-bottom:6px;background:rgba(4,8,20,.45)">' +
+          '<div style="font-weight:800;color:#f3c05c;font-size:11.5px;overflow-wrap:anywhere">' + (a.ok ? "✅ " : "⚠️ ") +
+            esc(a.label || a.id) + (a.ms != null ? " · " + esc(a.ms + "ms") : "") + '</div>' +
+          '<div style="color:#9aa7c4;font-size:10.5px;margin-top:3px;overflow-wrap:anywhere">전: ' + esc(rxFmtSide(a.id, a.before)) + '</div>' +
+          '<div style="color:#9fe9d7;font-size:10.5px;margin-top:2px;overflow-wrap:anywhere">후: ' + esc(rxFmtSide(a.id, a.after)) + '</div>' +
+          (a.ok ? (det ? '<div style="color:#9aa7c4;font-size:10.5px;margin-top:3px;overflow-wrap:anywhere">' + esc(det) + '</div>' : '')
+                : '<div style="color:#ffb4ad;font-weight:800;margin-top:4px">실패: ' + esc(a.error || "") + '</div>') +
+        '</div>';
+      });
+      if (!acts.length) {
+        html += '<div style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 9px;margin-bottom:6px;background:rgba(4,8,20,.45);font-size:11px;color:#9aa7c4">' +
+          esc(j.message || "실행된 안전 수리 항목이 없습니다.") + '</div>';
+      }
+      if (j.code_blocked) {
+        html += '<div style="border:1px solid rgba(255,140,130,.4);border-radius:10px;padding:8px 9px;margin-bottom:6px;background:rgba(58,26,26,.35)">' +
+          '<div style="color:#ffb4ad;font-weight:800;font-size:11.5px;overflow-wrap:anywhere">⚠️ ' +
+            esc(j.message || "코드/DB 수정 처방은 보안상 자동 실행하지 않으며, [🥒 피클수리]로 전달하세요.") + '</div>' +
+          '<div style="color:#9aa7c4;font-size:10.5px;margin-top:3px;overflow-wrap:anywhere">차단된 신호: ' + esc((j.blocked_patterns || []).join(", ") || "—") + '</div>' +
+          (j.needs_pickle ? '<button type="button" class="btn" id="btnRxPickle" style="margin-top:6px">🥒 피클수리로 복사/전달</button>' : '') +
+        '</div>';
+      } else if (j.needs_pickle) {
+        html += '<div style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 9px;margin-bottom:6px;background:rgba(4,8,20,.45)">' +
+          '<div style="color:#ffb4ad;font-weight:800;font-size:11.5px;overflow-wrap:anywhere">' + esc(j.message || "") + '</div>' +
+          '<button type="button" class="btn" id="btnRxPickle" style="margin-top:6px">🥒 피클수리로 복사/전달</button></div>';
+      }
+    }
+    box.innerHTML = html;
+    var pk = $("btnRxPickle");
+    if (pk) pk.addEventListener("click", function () { rxPickle(j); });
+  }
+
+  function rxPickle(j) {
+    var text = (j && j.pickle_text) || ("[🥒 피클수리 요청]\n" + ((j && j.message) || ""));
+    copyText(text).then(function (ok) {
+      toast(ok ? "🥒 피클수리 요청을 복사했습니다 — 피클에게 전달합니다."
+               : "클립보드 권한이 없어 피클에게만 전달했습니다.", ok ? "ok" : "warn");
+    });
+    var reason = "[ChatGPT 처방] " + ((j && j.message) || "코드/DB 수정 처방") + " — " + text.slice(0, 1500);
+    api("/api/captain/issues", { method: "POST", body: {
+      reason: reason, kind: "admin-repair-chatgpt-rx",
+      logs: { app_id: (j && j.app_id) || "aurora", at: j && j.at, detected: j && j.detected,
+              blocked_patterns: j && j.blocked_patterns, executed: j && j.executed, pickle_text: text },
+      version: (window.CPT_CONFIG && window.CPT_CONFIG.version) || "", ua: navigator.userAgent } })
+      .then(function (r) {
+        if (r && r.ok) toast("🥒 피클수리 접수 완료 — " + r.id, "ok");
+        else toast("피클수리 접수 실패 — " + ((r && (r.error || r.__status)) || "응답 없음"), "warn");
+      }).catch(function (e) { toast("피클수리 접수 실패: " + ((e && e.message) || e), "warn"); });
+  }
+
+  function rxRun() {
+    var ta = $("rxText"), box = $("rxResult"), btn = $("btnRxRun");
+    if (!ta) return;
+    var text = String(ta.value || "").trim();
+    if (!text) {
+      if (box) {
+        box.hidden = false;
+        box.innerHTML = '<div style="color:#ffb4ad;font-weight:800">붙여넣은 처방이 비어 있습니다. ChatGPT 답변을 아래 칸에 붙여넣어 주세요.</div>';
+      }
+      toast("ChatGPT 답변을 먼저 붙여넣어 주세요.", "warn");
+      try { ta.focus(); } catch (e) {}
+      return;
+    }
+    rxDraft = ta.value;
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "🔧 처방 검증·수리 실행 중…"; }
+    if (box) {
+      box.hidden = false;
+      box.innerHTML = '<div style="color:#9aa7c4">🩺 처방을 검증하고 안전한 수리만 실행하는 중… (앱·공장 재점검 포함 시 10~20초)</div>';
+    }
+    toast("처방 검증·수리 실행 중…", "info");
+    api("/api/captain/admin/apply-chatgpt-rx", {
+      method: "POST",
+      body: { text: text.slice(0, 20000), app_id: "aurora", app: "aurora", v: (window.CPT_CONFIG && window.CPT_CONFIG.version) || "" }
+    }).then(function (j) {
+      if (j && j.ok) {
+        rxLast = j;
+        rxRender(j);
+        toast(j.needs_pickle ? "안전 수리 실행 완료 · 코드/DB 수정은 피클수리로 전달하세요."
+                             : "처방 검증·수리 실행 완료", j.needs_pickle ? "warn" : "ok");
+        load(false);
+        return;
+      }
+      if (j && j.__status === 401) { clearTok(); login(); return; }
+      var msg = (j && (j.error || ("HTTP " + j.__status))) || "응답 없음";
+      if (box) { box.hidden = false; box.innerHTML = '<div style="color:#ffb4ad;font-weight:800">⚠️ ' + esc(msg) + '</div>'; }
+      toast("처방 실행 실패 — " + msg, "bad");
+    }).catch(function (e) {
+      var msg = "네트워크 오류 — " + ((e && e.message) || "연결 실패");
+      if (box) { box.hidden = false; box.innerHTML = '<div style="color:#ffb4ad;font-weight:800">⚠️ ' + esc(msg) + '</div>'; }
+      toast("처방 실행 실패: " + msg, "bad");
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "🔧 처방 검증 및 수리 실행"; }
+    });
+  }
+
+  function rxClear() {
+    var ta = $("rxText"), box = $("rxResult");
+    rxDraft = ""; rxLast = null;
+    if (ta) ta.value = "";
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+    toast("붙여넣기 칸을 비웠습니다.", "ok");
+  }
+
   function bind() {
     $("btnProbe").addEventListener("click", function () { load(true); });
+    $("btnDiagCopy").addEventListener("click", diagCopy);
+    $("btnDiagSelect").addEventListener("click", diagSelectAll);
+    $("btnDiagAgain").addEventListener("click", diagAgain);
+    $("btnRxRun").addEventListener("click", rxRun);
+    $("btnRxClear").addEventListener("click", rxClear);
+    $("rxText").addEventListener("input", function () { rxDraft = $("rxText").value; });
     $("btnRefresh").addEventListener("click", function () { load(false); });
     $("btnRecover").addEventListener("click", function () { post("/api/aurora/recover", {}, "복구 점검"); });
     $("btnOptimize").addEventListener("click", function () { post("/api/aurora/optimize", {}, "가중치 최적화"); });
