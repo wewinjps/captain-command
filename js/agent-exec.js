@@ -28,6 +28,8 @@
   function support(text) {
     var s = String(text || "").trim();
     if (s.length < 4) return false;
+    /* 🧠 GPT 독립 Brain v2 명령은 이 실행기로 보내되, run() 에서 CPT_GPTBRAIN 이 가로챈다 */
+    if (global.CPT_GPTBRAIN && global.CPT_GPTBRAIN.isCommand(s)) return true;
     if (!ACT.test(s)) return false;
     return s.length <= 1500;
   }
@@ -58,6 +60,8 @@
   function run(opts) {
     opts = opts || {};
     var instruction = String(opts.instruction || "").slice(0, 1900);
+    /* 🧠 GPT 독립 Brain v2 — 같은 onStep/resolve 계약으로 위임 */
+    if (global.CPT_GPTBRAIN && global.CPT_GPTBRAIN.isCommand(instruction)) return global.CPT_GPTBRAIN.run(opts);
     var stop = false;
     var api = { stop: function () { stop = true; } };
     var body = { instruction: instruction, base: base() };

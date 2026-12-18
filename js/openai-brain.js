@@ -47,7 +47,7 @@
     return "$" + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2));
   }
 
-  var S = { status: null, busy: false, msg: "", err: "" };
+  var S = { status: null, gbStatus: null, busy: false, msg: "", err: "" };
   var MOUNT_ID = "openaiBrainSec";
 
   function badge(on, text) {
@@ -80,6 +80,8 @@
       (stopped ? ' <span style="color:#c62828;font-weight:700;font-size:12px">⏸ 한도 도달 — 자동 중지</span>' : "") + "</h3>");
     u.push('<p class="auto-note">무료 AI로 부족할 때만 쓰는 <b>상위 두뇌</b>입니다. 키는 서버 금고에 암호화되어 저장되고, 화면에는 마스킹만 보입니다. ' +
       "연결하지 않아도 앱은 지금처럼 무료 Pool·결정형 엔진으로 동작합니다.</p>");
+    var gline = gbText();
+    if (gline) u.push('<p class="auto-note" id="obGptBrainBadge" style="margin-top:4px">🧠 ' + esc(gline) + "</p>");
 
     if (connected) {
       u.push('<div class="auto-row"><label>연결 상태</label><div>' +
@@ -145,12 +147,27 @@
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; }
   function setMsg(m, e) { S.msg = m || ""; S.err = e || ""; paint(); }
 
+  function gbText() {
+    var g = S.gbStatus;
+    if (!g || !g.ok) return "";
+    var bb = g.brain_b || {}, lk = bb.openai_lock || {}, cg = g.cost_governors || {};
+    if (lk.locked) return "GPT Brain — Brain B: 무료 폴백 · OpenAI LOCK(" + (lk.kind || "locked") + ")";
+    if (cg.effective) return "GPT Brain — Brain B: OpenAI 사용 가능";
+    return "GPT Brain — Brain B: 무료 폴백 (유료 관문 닫힘: " + (cg.blocked_by || "off") + ")";
+  }
+  function refreshGptBrain() {
+    return fetch(base() + "/api/captain/gpt-brain/status", { headers: headers(), cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) { S.gbStatus = (j && j.ok && j.brain_b) ? j : null; })
+      .catch(function () { S.gbStatus = null; });
+  }
+
   function refresh() {
-    if (!hasAuth()) { S.status = null; return Promise.resolve(null); }
+    if (!hasAuth()) { S.status = null; S.gbStatus = null; return Promise.resolve(null); }
     return req("GET", "").then(function (r) {
       if (r.body && r.body.ok) S.status = r.body;
       else if (r.status === 401 || r.status === 403) S.status = null;   /* 세션 만료 → 거짓 '연결됨' 금지 */
-      return S.status;
+      return refreshGptBrain().then(function () { return S.status; });
     });
   }
 

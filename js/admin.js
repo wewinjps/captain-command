@@ -542,6 +542,7 @@
           '<button class="adm-btn ghost" type="button" id="admDiagCopyAgain">다시 복사</button>' +
         '</div>' +
       '</div>' +
+      '<div id="gptBrainAdminHost"></div>' +
       '<pre id="admOut" hidden></pre>';
   }
 
@@ -557,6 +558,10 @@
       on("admDiagSelect", diagSelectAll);
       on("admDiagCopyAgain", diagExportCopy);
       if (lastReport) diagBox(true, lastReport);
+      /* 🧠 GPT 독립 Brain v2 관리자 패널 */
+      try {
+        if (global.CPT_GPTBRAIN_ADMIN && global.CPT_GPTBRAIN_ADMIN.mount) global.CPT_GPTBRAIN_ADMIN.mount($("gptBrainAdminHost"));
+      } catch (e) {}
     }
     if (name === "repair") on("admRepairAll", repairAll);
     if (name === "upgrade") {
