@@ -323,7 +323,10 @@
    * 등록은 로그인 계정의 24시간 루프(account_id+tenant_id+dev)에 격리 저장되고 automation 자격을 검사한다. */
   function detectAutomate(text) {
     var s = String(text || "");
-    if (!/(24\s*시간|24h|무인|계속\s*(돌|가동|진행|운영)|자동(으로|화)?\s*(돌|가동|진행|파이프|운영|반복)|매일|매주|매시간|매\s*\d+\s*(분|시간)|주기적|정기적|스케줄|알아서\s*돌|꺼지지\s*않)/i.test(s)) return null;
+    /* Captain Intelligence(2026-12-18): "이거 앞으로 계속 해줘"·"자동화해"·"새로운 게 나오면 계속" 같은
+     * 자연어 반복 의도를 모두 잡는다. (복잡한 설정 화면 없이 [자동화 시작] [이번만 실행] 카드) */
+    if (!/(24\s*시간|24h|무인|계속\s*(해|찾|알|감시|지켜|돌|가동|진행|운영|모니터|보)|앞으로\s*(계속|도|꾸준)|계속해서|자동(으로|화)|알아서|매일|매주|매시간|매\s*\d+\s*(분|시간)|주기적|정기적|정기\s*점검|스케줄|반복|새로운?\s*게?\s*나오면|새로\s*나오|지속적|꺼지지\s*않)/i.test(s)) return null;
+    if (/^\s*(이어서|아까|방금)/.test(s)) return null;
     var every = 60;
     var m = s.match(/(\d+)\s*분\s*(마다|간격|주기)/);
     if (m) every = Math.max(15, Math.min(1440, parseInt(m[1], 10)));
@@ -347,25 +350,46 @@
     if (!m || !m.automate) return Promise.resolve(null);
     var a = m.automate;
     if (a.busy || a.done || a.canceled) return Promise.resolve(null);
+    var headers = { "Content-Type": "application/json" };
+    try { if (C.api && C.api.token) headers["X-Proxy-Token"] = C.api.token; } catch (e) {}
+    try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) headers["Authorization"] = "Bearer " + tk; } catch (e) {}
+    var base = (C.live && C.live.base) || "https://donjul-api.onrender.com";
     if (!approve) {
       a.canceled = true;
       a.error = "";
+      /* [이번만 실행] — 자동화 업무는 만들지 않고, 선택을 공유 컨텍스트에 기록한다(실패해도 무해) */
+      try {
+        fetch(base + "/api/captain/intel/promote", {
+          method: "POST", headers: headers, cache: "no-store",
+          body: JSON.stringify({ action: "once", instruction: a.instruction, title: a.title,
+                                 every_min: a.every_min, context: (a.context || "").slice(0, 900) })
+        }).catch(function () {});
+      } catch (e) {}
       CORE.toast(t("wAgentAutoCanceled"), "info");
       paint();
       saveMsgs();
-      return Promise.resolve({ canceled: true });
+      return Promise.resolve({ canceled: true, once: true });
     }
     a.busy = true;
     a.error = "";
     paint();
-    var headers = { "Content-Type": "application/json" };
-    try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) headers["Authorization"] = "Bearer " + tk; } catch (e) {}
-    var base = (C.live && C.live.base) || "https://donjul-api.onrender.com";
-    return fetch(base + "/api/captain/loop/from-agent", {
+    /* [자동화 시작] — Captain Intelligence /promote 가 계정 격리·Capability 검사 후
+     * captain_loop.create_agent_job 으로 24시간 업무를 만들고 lineage 로 연결한다.
+     * (구 서버면 /api/captain/loop/from-agent 로 폴백 — 기존 계약 유지) */
+    return fetch(base + "/api/captain/intel/promote", {
       method: "POST", headers: headers, cache: "no-store",
-      body: JSON.stringify({ key: loopKeyNow(), instruction: a.instruction, title: a.title,
+      body: JSON.stringify({ action: "start", key: loopKeyNow(), instruction: a.instruction, title: a.title,
                              every_min: a.every_min, context: (a.context || "").slice(0, 900) })
     }).then(function (r) {
+      if (r.status === 404 || r.status === 405) {
+        return fetch(base + "/api/captain/loop/from-agent", {
+          method: "POST", headers: headers, cache: "no-store",
+          body: JSON.stringify({ key: loopKeyNow(), instruction: a.instruction, title: a.title,
+                                 every_min: a.every_min, context: (a.context || "").slice(0, 900) })
+        }).then(function (r2) {
+          return r2.json().catch(function () { return {}; }).then(function (j) { return { status: r2.status, body: j }; });
+        });
+      }
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
     }).then(function (res) {
       a.busy = false;

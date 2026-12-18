@@ -848,6 +848,12 @@
         body += '<div class="bubble-offer"><button type="button" data-webrun="' + m.id + '">' + esc(t("chatWebOfferBtn")) +
           "</button><span>" + esc(t("chatWebOffer")) + "</span></div>";
       }
+      /* ① Chat → ② Agent 자연 승격(2026-12-18): 행동·검색·검증이 필요한 요청이면 [Agent로 실행] 제안 */
+      if (m.agentHint) {
+        body += '<div class="bubble-offer bubble-agent-go"><button type="button" data-agentrun="' + m.id + '">🤖 ' +
+          esc(m.agentHint.label || "Agent로 실행") + "</button><span>" +
+          esc(m.agentHint.reason || "이 요청은 검색·검증·행동이 필요해 ② Agent 가 처리합니다.") + "</span></div>";
+      }
       /* ② AI 에이전트 → ③ 커맨드센터 24시간 가동 — 반드시 유저 승인(실행/취소) 카드 (#46188·#46224·#46257) */
       if (m.automate) {
         var au = m.automate;
@@ -919,9 +925,29 @@
       .catch(function () { btn.disabled = false; btn.textContent = old || "🚀 커맨드센터 무한작업"; });
   }
 
+  /* ① Chat → ② Agent — 이 말풍선의 요청을 ② Agent 창으로 넘겨 실행 준비한다(자동 실행 아님, 사용자가 전송) */
+  function sendToAgent(m) {
+    if (!m) return;
+    var ins = String((m.agentHint && m.agentHint.instruction) || m.text || "").slice(0, 1500);
+    if (!ins) return;
+    try { if (global.CPT_SCREENS && global.CPT_SCREENS.go) global.CPT_SCREENS.go("agent"); } catch (e) {}
+    try {
+      if (global.CPT_AGENT && global.CPT_AGENT.fill) global.CPT_AGENT.fill(ins);
+      else { var ta = document.getElementById("agentInput"); if (ta) { ta.value = ins; ta.focus(); } }
+    } catch (e) {}
+    toast("🤖 ② Agent 로 넘겼어요 — 내용을 확인하고 전송을 누르세요", "info");
+  }
+
   /* 말풍선 안 버튼 동작 연결 */
   function bindBubble(root, getMsg, opts) {
     opts = opts || {};
+    Array.prototype.forEach.call(root.querySelectorAll("[data-agentrun]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box0 = btn.closest(".msg");
+        var m0 = box0 ? getMsg(box0.getAttribute("data-id")) : null;
+        sendToAgent(m0);
+      });
+    });
     Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (btn) {
       btn.addEventListener("click", function () {
         var box = btn.closest(".msg");

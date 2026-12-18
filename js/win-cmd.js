@@ -63,6 +63,7 @@
     h = Object.assign({}, h || {});
     /* 2026-12-17 (#46188·#46224): 로그인 계정 토큰 — 서버가 커맨드센터 자격(5일 체험/유료·VIP)을 검사한다 */
     try { var tk = global.CPT_AUTH && global.CPT_AUTH.token ? global.CPT_AUTH.token() : ""; if (tk) h["Authorization"] = "Bearer " + tk; } catch (e) {}
+    try { if (C.api && C.api.token) h["X-Proxy-Token"] = C.api.token; } catch (e) {}
     return h;
   }
 
@@ -202,6 +203,7 @@
       CORE.esc(t("wCmdRounds", { n: j.rounds })) + " · ✅" + (j.ok || 0) + " · ⚠" + (j.fail || 0) + "</span>" +
       '<span class="job-acts">' +
       '<button type="button" data-jobact="run">' + CORE.esc(t("wCmdRunNow")) + "</button>" +
+      '<button type="button" data-jobact="explain" title="왜 제외했어? — 판단 근거 설명">왜?</button>' +
       '<button type="button" data-jobact="toggle">' + CORE.esc(j.enabled ? t("wCmdStop") : t("wCmdStart")) + "</button>" +
       '<button type="button" data-jobact="delete">✕</button>' +
       "</span></div>" +
@@ -230,6 +232,26 @@
         } else if (act === "toggle") {
           fetchJson(api("/api/captain/loop/job/toggle"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: state.key, id: id, enabled: !job.enabled }) })
             .then(function () { refresh(true); });
+        } else if (act === "explain") {
+          /* ③ Command Center → ② Agent / ① Chat — 저장된 판단 기준·회차 결과·이벤트로 제외 이유를 설명한다 */
+          var ex0 = row.querySelector(".intel-explain");
+          if (ex0) { ex0.remove(); return; }
+          b.disabled = true; b.textContent = "…";
+          fetchJson(api("/api/captain/intel/explain"), {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ job_id: id, question: "왜 제외했어?" })
+          }).then(function (r) {
+            b.disabled = false; b.textContent = "왜?";
+            if (!r.ok || !r.body || !r.body.ok) {
+              pushLog((r.body && r.body.error) || "판단 근거를 불러오지 못했습니다", "bad");
+              return;
+            }
+            var dv = document.createElement("div");
+            dv.className = "job-line intel-explain";
+            dv.style.whiteSpace = "pre-wrap";
+            dv.textContent = r.body.text || "";
+            row.appendChild(dv);
+          }).catch(function () { b.disabled = false; b.textContent = "왜?"; });
         } else if (act === "delete") {
           if (!global.confirm(t("wCmdDeleteConfirm"))) return;
           fetchJson(api("/api/captain/loop/job/delete"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: state.key, id: id }) })

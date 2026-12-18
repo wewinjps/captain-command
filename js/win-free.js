@@ -185,6 +185,14 @@
     return v;
   }
 
+  /* ① 일반 AI 에서 ② Agent 로 넘길 만한 '행동·검색·검증' 요청인가 (가벼운 규칙 — 비용 0) */
+  function needsAgent(text) {
+    var s = String(text || "");
+    if (s.length < 6) return false;
+    if (/(그려|영상\s*만들|이미지\s*만들)/.test(s)) return false;      // 그림·영상은 ① 창이 직접 처리
+    return /(찾아|검색해|조사해|알아봐|모아줘|골라줘|번역해|만들어\s*줘|보내줘|예약해|신청해|로그인|접속해|브라우저|다운로드|업로드|게시해|정리해서|비교해서|파일로)/i.test(s);
+  }
+
   /* ── 보내기 ───────────────────────────────────────────── */
   function send() {
     var ta = $("chatInput");
@@ -327,6 +335,9 @@
       }
       var ph = (global.CPT_STUDIO && global.CPT_STUDIO.placeholders) ? global.CPT_STUDIO.placeholders(r.text) : [];
       if (ph && ph.length) am.warn = (am.warn ? am.warn + "\n" : "") + t("chatPlaceholderNote", { v: ph.join(", ") });
+      /* ① Chat → ② Agent 자연 승격(2026-12-18): 행동·검색·검증이 필요한 요청이면 Agent 로 넘길 수 있게 제안 */
+      if (needsAgent(text)) am.agentHint = { instruction: String(text || "").slice(0, 900), label: "Agent로 실행",
+        reason: "검색·검증·행동이 필요한 요청입니다. ② Agent 가 실제 도구로 실행합니다." };
       if (job && JOBS) JOBS.update(job.id, { status: "done", text: r.text, model: r.model || "", sec: sec });
       finish();
       if (CORE.tts.on) CORE.speak(r.text, am.id);
