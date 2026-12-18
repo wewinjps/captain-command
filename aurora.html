@@ -285,8 +285,8 @@ a{color:inherit}
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; }); })
         .then(function (j) {
           $("loginBtn").textContent = "인증하고 열기";
-          if (j && j.ok && (j.admin_token || j.token)) {
-            saveTok(String(j.admin_token || j.token));
+          if (j && j.ok && (j.token || j.admin_token)) {
+            saveTok(String(j.token || j.admin_token));   // captain_api 관리자 토큰(stateless) 우선 — 멀티워커에서도 유효
             $("loginBox").hidden = true; $("app").hidden = false;
             load(false);
           } else {
