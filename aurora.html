@@ -119,7 +119,7 @@ a{color:inherit}
     <span class="em" aria-hidden="true">🌌</span>
     <div>
       <h1>오로라 컨트롤센터</h1>
-      <span class="sub">Captain AI · Free Autonomous OS · 1~6공장 관제</span>
+      <span class="sub">Captain AI · Free Autonomous OS · Router 3.0 · 1~6공장 관제</span>
     </div>
     <span class="sp"></span>
     <span class="chip gold" id="liveChip"><span class="dot" id="liveDot"></span><span id="liveTxt">대기</span></span>
@@ -146,10 +146,17 @@ a{color:inherit}
       <button class="btn" type="button" id="btnRefresh">↻ 새로고침</button>
       <button class="btn" type="button" id="btnRecover">🛠 복구 점검</button>
       <button class="btn" type="button" id="btnOptimize">⚖️ 최적화</button>
+      <button class="btn" type="button" id="btnSelftest">🧪 Self-Test</button>
       <button class="btn ghost" type="button" id="btnOut">로그아웃</button>
     </div>
 
     <section class="kpis" id="kpis" aria-label="요약"></section>
+
+    <section class="card">
+      <h2>🌌 Aurora 5대 엔진 <small id="engSub"></small></h2>
+      <div class="facs" id="engines"></div>
+      <div id="selftest" class="small"></div>
+    </section>
 
     <section class="card">
       <h2>🏭 1~6공장 <small id="facSub"></small></h2>
@@ -320,6 +327,22 @@ a{color:inherit}
       return '<div class="kpi ' + x.cls + '"><em>' + esc(x.k) + '</em><b>' + esc(x.v) + '</b><small>' + esc(x.sub) + "</small></div>";
     }).join("");
 
+    // Aurora 5대 엔진 (HEALTH · ROUTING · FREE OPTIMIZER · SECURITY · RECOVERY)
+    var engs = d.aurora_engines || [];
+    $("engSub").textContent = "Router " + (d.router_version || "3.0") + " · " + (d.baseline || "BASELINE_V1");
+    $("engines").innerHTML = engs.map(function (e) {
+      var cls = e.status === "ok" ? "up" : (e.status === "warn" ? "" : "down");
+      var stc = e.status === "ok" ? "ok" : (e.status === "warn" ? "warn" : "bad");
+      return '<div class="fac"><div class="fh"><span class="dot ' + cls + '"></span><span class="no">' + e.no + "</span>" + esc(e.name) +
+        '<span style="margin-left:auto">' + badge(e.status, stc) + "</span></div>" +
+        '<div class="role">' + esc(JSON.stringify(e.metrics || {}).slice(0, 120)) + "</div></div>";
+    }).join("");
+    var st = d.selftest || {};
+    $("selftest").innerHTML = st.at
+      ? ("🧪 Self-Test " + (st.ok ? "✅ 통과" : "⚠️ 실패: " + esc((st.failed || []).join(", "))) + " · " + esc(st.at) + " · 실행 " + (st.runs || 0) + "회" +
+         (st.summary ? " (pass " + (st.summary.pass || 0) + "/" + (st.summary.total || 8) + ")" : ""))
+      : "🧪 Self-Test 기록 없음 — 🧪 Self-Test 버튼으로 API/Router/Brain/Browser/DB/Cache/RLS/Factory 8종을 점검합니다.";
+
     // 공장
     var facs = (d.factories && d.factories.factories) || [];
     $("facSub").textContent = "가동 가능 " + (d.factories ? d.factories.available : 0) + "/6";
@@ -366,6 +389,7 @@ a{color:inherit}
     var g = d.zero_cost_guard || {};
     $("guard").innerHTML = '<div class="list">' +
       '<div class="row"><span class="nm">hard_budget</span><span class="mt">' + esc(g.hard_budget) + " 원</span></div>" +
+      '<div class="row"><span class="nm">paid_provider</span><span class="mt">' + esc(g.paid_provider || "BLOCKED") + "</span></div>" +
       '<div class="row"><span class="nm">유료 API 호출 허용</span><span class="mt">' + (g.paid_calls_allowed ? "허용(명시 승인)" : "차단 — 자동 fallback 0") + "</span></div>" +
       '<div class="row"><span class="nm">차단된 Provider</span><span class="mt">' + ((d.providers && d.providers.providers) ? d.providers.providers.filter(function (p) { return p.zero_cost_block; }).map(function (p) { return p.provider_id; }).join(", ") : "—") + "</span></div>" +
       "</div>";
@@ -406,10 +430,11 @@ a{color:inherit}
     $("cache").innerHTML = '<div class="list">' +
       '<div class="row"><span class="nm">Exact Cache</span><span class="mt">hit ' + esc(ca.exact_hit) + " · miss " + esc(ca.exact_miss) + " · " + esc(ca.exact_hit_rate) + "</span></div>" +
       '<div class="row"><span class="nm">Semantic Cache</span><span class="mt">hit ' + esc(sem.hit == null ? 0 : sem.hit) + " · " + esc(sem.entries == null ? 0 : sem.entries) + "건</span></div>" +
-      '<div class="row"><span class="nm">Knowledge Cache</span><span class="mt">hit ' + esc(ca.knowledge_hit) + " · " + esc(ca.knowledge_size) + "건</span></div>" +
+      '<div class="row"><span class="nm">Intent Cache</span><span class="mt">hit ' + esc(ca.intent_hit == null ? 0 : ca.intent_hit) + " · " + esc(ca.intent_size == null ? 0 : ca.intent_size) + "건</span></div>" +
+      '<div class="row"><span class="nm">Knowledge Fabric</span><span class="mt">hit ' + esc(ca.knowledge_hit) + " · " + esc(ca.knowledge_size) + "건</span></div>" +
       '<div class="row"><span class="nm">계정 전용</span><span class="mt">' + esc(ca.private_size) + "건 (계정 격리)</span></div>" +
       "</div>" +
-      '<p class="small">무료 우선순위: Exact → Semantic → Knowledge Cache → API-Key-Free Public API → 무료 AI(1~3개·난이도 분기) → 유료(기본 OFF)</p>';
+      '<p class="small">Router 3.0 무료 우선순위: Exact → Semantic → Intent → Knowledge Fabric → API-Key-Free Public API → Free AI(난이도별 1·2·3·4 Brain) → 유료(기본 BLOCKED)</p>';
 
     // 제품화
     var pr = d.productization || {};
@@ -429,7 +454,7 @@ a{color:inherit}
       return "<div><b>" + esc(a.kind) + "</b> " + esc(s2) + "</div>";
     }).join("") : "<div>복구·최적화 기록이 여기에 쌓입니다.</div>";
 
-    $("foot").textContent = "오로라 컨트롤센터 " + (d.build || "") + " · OS " + (d.os_build || "") + " · " + (d.at || "") + " · 비밀값 0건 · hard_budget=" + esc(g.hard_budget);
+    $("foot").textContent = "오로라 컨트롤센터 " + (d.build || "") + " · OS " + (d.os_build || "") + " · Router " + (d.router_version || "3.0") + " · " + (d.baseline || "BASELINE_V1") + " · " + (d.at || "") + " · 비밀값 0건 · hard_budget=" + esc(g.hard_budget) + " · paid_provider=" + esc(g.paid_provider || "BLOCKED");
   }
 
   function load(probe) {
@@ -437,7 +462,7 @@ a{color:inherit}
     state.busy = true;
     var url = "/api/aurora/overview?gw=1" + (probe ? "&probe=1" : "");
     toast(probe ? "지금 점검 중…" : "불러오는 중…", "info");
-    var btns = ["btnProbe", "btnRefresh", "btnRecover", "btnOptimize"];
+    var btns = ["btnProbe", "btnRefresh", "btnRecover", "btnOptimize", "btnSelftest"];
     btns.forEach(function (id) { if ($(id)) $(id).disabled = true; });
     api(url).then(function (j) {
       state.busy = false;
@@ -465,11 +490,23 @@ a{color:inherit}
     }).catch(function (e) { toast("실패: " + ((e && e.message) || e), "bad"); });
   }
 
+  function runSelftest() {
+    toast("Self-Test 실행 중…", "info");
+    api("/api/aurora/selftest", { method: "POST", body: {} }).then(function (j) {
+      if (j.__status === 401) { clearTok(); login(); return; }
+      if (j.__status >= 400) { toast("Self-Test 실패 — " + (j.error || j.__status), "bad"); return; }
+      var s = j.summary || {};
+      toast(j.ok ? ("Self-Test 통과 " + (s.pass || 0) + "/" + (s.total || 8)) : ("Self-Test 실패: " + (j.failed || []).join(", ")), j.ok ? "ok" : "warn");
+      load(false);
+    }).catch(function (e) { toast("실패: " + ((e && e.message) || e), "bad"); });
+  }
+
   function bind() {
     $("btnProbe").addEventListener("click", function () { load(true); });
     $("btnRefresh").addEventListener("click", function () { load(false); });
     $("btnRecover").addEventListener("click", function () { post("/api/aurora/recover", {}, "복구 점검"); });
     $("btnOptimize").addEventListener("click", function () { post("/api/aurora/optimize", {}, "가중치 최적화"); });
+    $("btnSelftest").addEventListener("click", runSelftest);
     $("btnOut").addEventListener("click", function () { clearTok(); login(); });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && state.token && $("app").hidden === false) load(false);
