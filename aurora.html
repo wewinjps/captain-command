@@ -223,6 +223,21 @@ button.fac:active{background:rgba(255,255,255,.08)}
       <button class="btn ghost" type="button" id="btnOut">로그아웃</button>
     </div>
 
+    <!-- 🔴 현재 가장 중요한 병목 + 📈 수익 퍼널 KPI (2026-12-19 · Step 1·2) -->
+    <section class="card" id="bnCard">
+      <h2>🔴 현재 가장 중요한 병목 <small id="bnSub"></small></h2>
+      <div id="bnTitle" style="font-size:16px;font-weight:800;line-height:1.45">진단 대기…</div>
+      <p class="small" id="bnDetail" style="margin:6px 0 4px"></p>
+      <p class="small" id="bnAction" style="margin:0 0 6px"></p>
+      <div id="bnRealloc" class="small"></div>
+    </section>
+
+    <section class="card" id="funnelCard">
+      <h2>📈 수익 퍼널 KPI <small id="fnSub"></small></h2>
+      <div class="kpis" id="funnelKpis"></div>
+      <p class="small" id="fnRule"></p>
+    </section>
+
     <!-- 🩺 ChatGPT 전체 관제탑 종합 진단 복사 · 🤖 처방 붙여넣기 수리 실행 (#49809) -->
     <section class="card" id="rxCard">
       <h2>🩺 ChatGPT 종합 진단 · 🤖 처방 붙여넣기 수리 실행 <small id="rxSub"></small></h2>
@@ -978,6 +993,43 @@ button.fac:active{background:rgba(255,255,255,.08)}
     $("kpis").innerHTML = kpi.map(function (x) {
       return '<div class="kpi ' + x.cls + '"><em>' + esc(x.k) + '</em><b>' + esc(x.v) + '</b><small>' + esc(x.sub) + "</small></div>";
     }).join("");
+
+    // 🔴 현재 가장 중요한 병목 (2026-12-19) — 서버가 실측 신호로 고른 1개
+    var bn = d.bottleneck || {};
+    var bnCol = bn.level === "RED" ? "var(--bad)" : (bn.level === "YELLOW" ? "var(--warn)" : "var(--ok)");
+    $("bnCard").style.borderColor = bnCol;
+    $("bnTitle").textContent = bn.title || "진단 없음";
+    $("bnTitle").style.color = bnCol;
+    $("bnSub").textContent = (bn.code || "") + (d.capacity && d.capacity.level ? " · 동시성 " + d.capacity.level : "");
+    $("bnDetail").textContent = bn.detail || "";
+    $("bnAction").textContent = bn.action ? ("▶ 지금 할 일: " + bn.action) : "";
+    $("bnRealloc").innerHTML = (bn.reallocation || []).map(function (r) {
+      return "<span>🔁 " + esc(r.from || "") + " → " + esc(r.to || "") + " <i>(" + esc(r.why || "") + ")</i></span>";
+    }).join(" · ");
+
+    // 📈 수익 퍼널 KPI — 생산·품질·입점·유입·체험·가입·리드·실제매출·예상수익·전환율 분리 표기
+    var fn = d.funnel || {}, fk = fn.kpis || {};
+    var live0 = (d.factories && d.factories.live) || {};
+    var t0 = live0.today || {};
+    function fnum(v) { return v == null ? "—" : v; }
+    function won(v) { v = Number(v || 0); return v ? Math.round(v).toLocaleString("ko-KR") + "원" : "0원"; }
+    var fkpi = [
+      { k: "오늘 생산", v: fnum(t0.produced), sub: "품질검사 " + fnum(t0.quality_checked) + " · 통과 " + fnum(t0.quality_pass), cls: "" },
+      { k: "오늘 발행", v: fnum(fk.published_today), sub: "발행 대기 재고 " + fnum(fk.ready_to_submit), cls: "" },
+      { k: "오늘 방문", v: fnum(fk.visits), sub: "랜딩 조회 " + fnum(fk.landing_views), cls: "" },
+      { k: "무료체험", v: fnum(fk.free_trial_starts), sub: "가입 " + fnum(fk.signups), cls: "" },
+      { k: "활성 사용자", v: fnum(fk.activations), sub: "리드 " + fnum(fk.leads), cls: "" },
+      { k: "결제 시작", v: fnum(fk.checkout_starts), sub: "실제 결제 " + fnum(fk.actual_payments), cls: "" },
+      { k: "실제 매출(검증)", v: won(fk.actual_revenue), sub: "PG 검증 결제만 · 현재 0", cls: "ok" },
+      { k: "예상수익(별도)", v: won(fk.expected_revenue), sub: "work_contract 기대값 — 실제 매출 아님", cls: "gold" },
+      { k: "유입→가입 전환", v: (fk.visit_to_signup_pct == null ? "—" : fk.visit_to_signup_pct + "%"), sub: "가입→활성 " + (fk.signup_to_activation_pct == null ? "—" : fk.signup_to_activation_pct + "%"), cls: "" },
+      { k: "동시성(Backpressure)", v: (d.capacity ? (d.capacity.level || "—") : "—"), sub: "GREEN 최대 · YELLOW 지연 · RED 고가치만", cls: (d.capacity && d.capacity.level === "RED") ? "bad" : ((d.capacity && d.capacity.level === "YELLOW") ? "warn" : "ok") }
+    ];
+    $("funnelKpis").innerHTML = fkpi.map(function (x) {
+      return '<div class="kpi ' + x.cls + '"><em>' + esc(x.k) + '</em><b>' + esc(x.v) + '</b><small>' + esc(x.sub) + "</small></div>";
+    }).join("");
+    $("fnSub").textContent = (fn.day || "") + (fn.separated ? " · 실제/예상 분리" : "");
+    $("fnRule").textContent = fn.rule || "actual_revenue(검증된 결제)와 expected_revenue(예상)은 합산하지 않습니다.";
 
     // Aurora 5대 엔진 (HEALTH · ROUTING · FREE OPTIMIZER · SECURITY · RECOVERY)
     var engs = d.aurora_engines || [];
