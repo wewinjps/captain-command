@@ -54,7 +54,10 @@ def main() -> int:
     print("\n[4] Tool Registry 렌더")
     for key in ("google_free", "mangomarket", "own_app"):
         check(key in html, "도구 그룹 " + key)
-    check("검은망고" in html and "구글 " in html and "자체 " in html, "구글 무료·검은망고·자체 앱 표기")
+    check("검은망고 · " in html and "구글 · " in html and "자체 · " in html, "구글 무료·검은망고·자체 앱 표기")
+    for nm in ("Google Forms", "Google Sheets", "Google Drive", "Google Docs", "Google Apps Script",
+               "검은망고", "마트팝 프로", "캡틴 AI", "나이트호크"):
+        check(nm in html, "도구 이름 " + nm)
 
     print("\n[5] 12 Brain 이름 · 캐시 버스트")
     for name in ("ECONOMIC BRAIN", "WORLD MODEL", "META PLANNER", "STRATEGY BRAIN", "CAUSAL ENGINE", "RISK BRAIN",

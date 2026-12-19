@@ -121,9 +121,9 @@ button.fac:active{background:rgba(255,255,255,.08)}
 .ult-rev.zero b{color:var(--gold)}
 .brain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .brain{border:1px solid var(--line);border-radius:11px;padding:7px 8px;background:rgba(255,255,255,.03);min-width:0}
-.brain .bh{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;min-width:0}
+.brain .bh{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;min-width:0;flex-wrap:wrap}
 .brain .bh .no{color:var(--gold);font-size:10px;flex:0 0 auto}
-.brain .bh .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brain .bh .nm{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .brain .bt{font-size:9.5px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
 .ult-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
 .ult-chips .chip{font-size:10px;padding:3px 7px}
@@ -1286,10 +1286,15 @@ button.fac:active{background:rgba(255,255,255,.08)}
       (da.accuracy == null ? "" : " · 정확도 " + esc(Math.round(da.accuracy * 100) + "%")) +
       ((da.recent && da.recent.length) ? "<br>최근: " + esc((da.recent[da.recent.length - 1] || {}).kind || "") + " — " + esc((da.recent[da.recent.length - 1] || {}).decision || "") : "");
     var tr = j.tool_registry || {};
+    var TL = { google_forms: "Google Forms", google_sheets: "Google Sheets", google_drive: "Google Drive",
+      google_docs: "Google Docs", google_slides: "Google Slides", gmail: "Gmail", google_calendar: "Google Calendar",
+      google_apps_script: "Google Apps Script", mangomarket: "검은망고", creative_tools_45: "무료 창작도구 45종",
+      martpop_pro: "마트팝 프로", captain_ai: "캡틴 AI", nighthawk: "나이트호크", jinju_ai: "진주 AI", aurora_os: "Aurora OS" };
     var toolRows = [];
-    (tr.google_free || []).forEach(function (id) { toolRows.push("<span>구글 <b>" + esc(id) + "</b></span>"); });
-    (tr.mangomarket || []).forEach(function (id) { toolRows.push("<span>검은망고 <b>" + esc(id) + "</b></span>"); });
-    (tr.own_app || []).forEach(function (id) { toolRows.push("<span>자체 <b>" + esc(id) + "</b></span>"); });
+    function tname(id) { return TL[id] || id; }
+    (tr.google_free || []).forEach(function (id) { toolRows.push("<span>구글 · <b>" + esc(tname(id)) + "</b></span>"); });
+    (tr.mangomarket || []).forEach(function (id) { toolRows.push("<span>검은망고 · <b>" + esc(tname(id)) + "</b></span>"); });
+    (tr.own_app || []).forEach(function (id) { toolRows.push("<span>자체 · <b>" + esc(tname(id)) + "</b></span>"); });
     $("ultTools").innerHTML = toolRows.join("");
     $("ultRule").textContent = (j.rule || "") + (j.zero_cost_guard ? " · hard_budget=" + j.zero_cost_guard.hard_budget + " · paid_calls_allowed=" + j.zero_cost_guard.paid_calls_allowed : "");
   }
