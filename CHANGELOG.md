@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.6 — 2026-12-20
+- 🧬 **Captain AI ULTIMATE — Master Controller · 12 Brain · World Model vs 실제 매출 (aurora.html 통합)**
+  - `aurora.html`에 **「🧬 Captain Ultimate — Master Controller · 12 Brain」** 카드 추가: 상단에 **`오늘 실제 매출: 0원`** 을 큰 글씨로 강조(PG 서버 검증 결제만 · 예상수익과 합산 금지), Master 상태·예상수익(별도)·리드/가입·TIME_TO_SELL·동시성/백프레셔·공장 재배분 선두·판매단계·무료 Provider KPI.
+  - **🔮 World Model — 예측 vs 실제 매출**(예측정확도·예측/관측 수·최근 시뮬레이션), **🧠 12 Brain 상태**(Economic · World Model · Meta Planner · Strategy · Causal · Risk · Memory · Skill Factory · Red Team · Knowledge Graph · Experiment · Decision Auditor), **12 Control Layer** 칩, **Skill Factory / Experiment Engine / Decision Auditor** 뷰.
+  - **🧰 Tool Registry(0원 무료 도구)**: 구글 무료 앱(Forms·Sheets·Drive·Docs·Slides·Gmail·Calendar·Apps Script) · 검은망고(무료 앱 디렉터리·마트팝 프로 공개 채널·무료 창작도구 45종) · 자체 앱(캡틴 AI·마트팝 프로·나이트호크·진주 AI).
+  - **`🧬 Ultimate Tick 실행`** 버튼 → `POST /api/aurora/ultimate/tick`(경제학습·World Model 관측·자원재배분·백프레셔·그래프 동기화) · **`↻ Ultimate 새로고침`** → `GET /api/aurora/ultimate/master`.
+  - 캐시 버스트: `v=20261220b` · SW `captain-ai-v90`.
+
 ## 1.14.5 — 2026-12-18
 - 🤖 **ChatGPT 처방 붙여넣기 · 수리 실행 + 오로라 전체 관제탑 종합 진단 (#49784·#49796·#49809)**
   - 관리자 모드(`?adm=1`) 상태 탭 **`🩺 ChatGPT 진단 복사` 버튼 바로 아래**에 **「🤖 ChatGPT 처방 붙여넣기 · 수리 실행」** 박스(접히지 않음) — 안내 1줄 · textarea 붙여넣기 칸 · **`🔧 처방 검증 및 수리 실행`** · `지우기` · 결과 영역(실행된 안전 수리 항목의 **전/후 상태**).

@@ -112,6 +112,32 @@ button.fac:active{background:rgba(255,255,255,.08)}
 .small{font-size:10.5px;color:var(--mut);margin:6px 0 0;line-height:1.45}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .two > *{min-width:0}
+/* 🧬 Captain Ultimate — Master Controller · 12 Brain · World Model vs 실제 매출 */
+.ult-rev{border:1px solid rgba(243,192,92,.45);border-radius:14px;padding:11px 12px;margin:0 0 9px;
+  background:linear-gradient(180deg,rgba(243,192,92,.14),rgba(243,192,92,.03))}
+.ult-rev em{display:block;font-style:normal;font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.2px}
+.ult-rev b{display:block;font-size:24px;margin-top:2px;letter-spacing:-.5px;color:#fff}
+.ult-rev small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px;line-height:1.45}
+.ult-rev.zero b{color:var(--gold)}
+.brain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.brain{border:1px solid var(--line);border-radius:11px;padding:7px 8px;background:rgba(255,255,255,.03);min-width:0}
+.brain .bh{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;min-width:0}
+.brain .bh .no{color:var(--gold);font-size:10px;flex:0 0 auto}
+.brain .bh .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brain .bt{font-size:9.5px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.ult-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
+.ult-chips .chip{font-size:10px;padding:3px 7px}
+.ult-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ult-tools span{font-size:10px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:rgba(255,255,255,.03);color:var(--mut)}
+.ult-tools span b{color:var(--tx);font-weight:700}
+.ult-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.ult-box{border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.025);min-width:0}
+.ult-box h3{font-size:11.5px;margin:0 0 4px;color:#fff}
+.ult-box p{font-size:10.5px;color:var(--mut);margin:0;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+@media(min-width:720px){
+  .brain-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ult-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(min-width:720px){
   .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .facs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -236,6 +262,34 @@ button.fac:active{background:rgba(255,255,255,.08)}
       <h2>📈 수익 퍼널 KPI <small id="fnSub"></small></h2>
       <div class="kpis" id="funnelKpis"></div>
       <p class="small" id="fnRule"></p>
+    </section>
+
+    <!-- 🧬 Captain AI ULTIMATE — Master Controller · 12 Brain · World Model vs 실제 매출 · Skill/Experiment/Decision Auditor -->
+    <section class="card" id="ultCard">
+      <h2>🧬 Captain Ultimate — Master Controller · 12 Brain <small id="ultSub">불러오는 중…</small></h2>
+      <div class="ult-rev zero" id="ultActual"><em>실제 매출 (PG 서버 검증 결제만)</em><b>오늘 실제 매출: 0원</b><small>예상수익은 별도 칸 — 실제 매출과 절대 합산하지 않습니다.</small></div>
+      <div class="kpis" id="ultKpis"></div>
+      <div class="ult-box" style="margin-bottom:8px">
+        <h3>🔮 World Model — 예측 vs 실제 매출</h3>
+        <p id="ultWm">—</p>
+      </div>
+      <h3 style="font-size:11.5px;margin:2px 0 5px;color:#fff">🧠 12 Brain 상태</h3>
+      <div class="brain-grid" id="ultBrains"></div>
+      <div class="ult-chips" id="ultLayers"></div>
+      <div class="ult-cols">
+        <div class="ult-box"><h3>🛠 Skill Factory</h3><p id="ultSkill">—</p></div>
+        <div class="ult-box"><h3>🧪 Experiment Engine</h3><p id="ultExp">—</p></div>
+        <div class="ult-box"><h3>🧾 Decision Auditor</h3><p id="ultAudit">—</p></div>
+      </div>
+      <div class="ult-box" style="margin-top:8px">
+        <h3>🧰 Tool Registry — 0원 무료 도구 (구글 무료 앱·폼·시트·드라이브 · 검은망고 · 자체 앱)</h3>
+        <div class="ult-tools" id="ultTools"></div>
+      </div>
+      <div class="acts" style="margin:9px 0 0">
+        <button class="btn" type="button" id="btnUltTick">🧬 Ultimate Tick 실행</button>
+        <button class="btn ghost" type="button" id="btnUltRefresh">↻ Ultimate 새로고침</button>
+      </div>
+      <p class="small" id="ultRule"></p>
     </section>
 
     <!-- 🩺 ChatGPT 전체 관제탑 종합 진단 복사 · 🤖 처방 붙여넣기 수리 실행 (#49809) -->
@@ -1172,6 +1226,96 @@ button.fac:active{background:rgba(255,255,255,.08)}
     if (state.modal) refreshSheet();
   }
 
+  // ── 🧬 Captain Ultimate — Master Controller · 12 Brain · World Model vs 실제 매출 ──
+  var ultState = { data: null };
+  function ultWon(v) { v = Number(v || 0); return Math.round(v).toLocaleString("ko-KR") + "원"; }
+  function renderUltimate(j) {
+    if (!j || j.ok === false) {
+      $("ultSub").textContent = "불러오기 실패" + (j && j.error ? " — " + j.error : "");
+      $("ultRule").textContent = "Ultimate Brain 응답 없음 — 서버 배포 상태를 확인합니다.";
+      return;
+    }
+    ultState.data = j;
+    var m = j.master || {}, wm = j.world_model || {}, pva = wm.predicted_vs_actual || {};
+    var actual = Number(pva.actual_revenue_krw || 0);
+    var label = pva.actual_revenue_label || ("오늘 실제 매출: " + Math.round(actual).toLocaleString("ko-KR") + "원");
+    var box = $("ultActual");
+    box.className = "ult-rev" + (actual === 0 ? " zero" : "");
+    box.innerHTML = '<em>실제 매출 (PG 서버 검증 결제만 — expected와 합산 금지)</em><b>' + esc(label) + '</b>' +
+      '<small>예상수익(별도) ' + esc(ultWon(pva.predicted_expected_revenue_krw)) + ' · 차이 ' + esc(ultWon(pva.gap_krw)) + '</small>';
+    $("ultSub").textContent = "build " + (j.build || "") + (j.at ? " · " + fmtShort(j.at) : "");
+    var biz = m.business || {}, prod = m.production || {}, ai = m.ai || {};
+    var kpi = [
+      { k: "Master", v: (m.state || "—") + (m.ticks != null ? " · tick " + m.ticks : ""), sub: "12 Brain · 12 Layer · 10 Engine", cls: m.state === "ACTIVE" ? "ok" : "warn" },
+      { k: "예상수익(별도)", v: ultWon(biz.expected_revenue_krw), sub: "추정 — 실제 매출 아님", cls: "gold" },
+      { k: "리드 · 가입", v: String(biz.leads == null ? "—" : biz.leads) + " / " + String(biz.signups == null ? "—" : biz.signups), sub: "방문 전환 " + (biz.conversion_rate == null ? "—" : biz.conversion_rate), cls: "" },
+      { k: "TIME_TO_SELL", v: (biz.time_to_sell_avg_h == null ? "—" : biz.time_to_sell_avg_h + "h"), sub: "생산→입점 평균", cls: "" },
+      { k: "동시성 · 백프레셔", v: (ai.capacity_level || "—") + " / " + (prod.backpressure || "—"), sub: "큐 " + (prod.queue_depth == null ? "—" : prod.queue_depth) + "건", cls: (ai.capacity_level === "RED" || prod.backpressure === "RED") ? "bad" : ((ai.capacity_level === "YELLOW" || prod.backpressure === "YELLOW") ? "warn" : "ok") },
+      { k: "공장 재배분 선두", v: (m.factories && m.factories.winner != null) ? m.factories.winner + "공장" : "—", sub: "예상수익·작업량 기준", cls: "" },
+      { k: "생산 / 판매단계", v: prod.produced_count + " / " + prod.sales_stage_count, sub: "판매단계 비율 " + (prod.sales_stage_ratio == null ? "—" : Math.round(prod.sales_stage_ratio * 100) + "%"), cls: "" },
+      { k: "무료 Provider", v: String(ai.providers_ready == null ? "—" : ai.providers_ready), sub: "지금 호출 가능", cls: "ok" }
+    ];
+    $("ultKpis").innerHTML = kpi.map(function (x) {
+      return '<div class="kpi ' + x.cls + '"><em>' + esc(x.k) + '</em><b>' + esc(x.v) + '</b><small>' + esc(x.sub) + '</small></div>';
+    }).join("");
+    var acc = (wm.accuracy || {}).mean_accuracy_pct;
+    var lp = wm.latest_prediction || {};
+    $("ultWm").innerHTML = "예측 " + esc(ultWon(pva.predicted_expected_revenue_krw)) + " vs <b>실제 " + esc(ultWon(actual)) + "</b>" +
+      " · 예측정확도 " + (acc == null ? "—" : esc(acc + "%")) + " (예측 " + (wm.predictions || 0) + " · 관측 " + (wm.observations || 0) + ")" +
+      (lp && lp.predicted ? "<br>최근 예측: " + esc(lp.title || lp.id || "") + " → " + esc(ultWon((lp.predicted || {}).revenue_krw)) + (lp.basis ? " (" + esc(lp.basis) + ")" : "") : "") +
+      (wm.rule ? "<br>" + esc(wm.rule) : "");
+    var brains = j.brains || [];
+    $("ultBrains").innerHTML = brains.map(function (b) {
+      var mm = b.metrics || {}, parts = [];
+      Object.keys(mm).slice(0, 2).forEach(function (k) { var v = mm[k]; if (v == null) v = "—"; if (typeof v === "object") v = JSON.stringify(v); parts.push(k + " " + v); });
+      return '<div class="brain"><div class="bh"><span class="no">' + esc(b.no) + '</span><span class="nm">' + esc(b.name) + '</span>' +
+        badge(b.status === "ok" ? "정상" : (b.status === "warn" ? "주의" : "점검"), b.status === "ok" ? "ok" : (b.status === "warn" ? "warn" : "bad")) + '</div>' +
+        '<div class="bt">' + esc(parts.join(" · ") || (b.question || "")) + '</div></div>';
+    }).join("");
+    var layers = j.layers || [];
+    $("ultLayers").innerHTML = layers.map(function (l) {
+      return '<span class="chip ' + (l.status === "ok" ? "ok" : (l.status === "warn" ? "warn" : "bad")) + '">' + esc(l.name || l.key) + '</span>';
+    }).join("");
+    var sk = j.skill_factory || {}, ex = j.experiments || {}, da = j.decision_auditor || {};
+    $("ultSkill").innerHTML = "후보 <b>" + esc(sk.candidates || 0) + "</b> · 승인대기 <b>" + esc(sk.awaiting_approval || 0) + "</b> · 레지스트리 <b>" + esc(sk.registered || 0) + "</b>" +
+      ((sk.recent && sk.recent.length) ? "<br>최근: " + esc((sk.recent[sk.recent.length - 1] || {}).name || "") + " — " + esc((sk.recent[sk.recent.length - 1] || {}).status || "") : "") +
+      (sk.stages ? "<br>" + esc(sk.stages.join(" → ")) : "");
+    $("ultExp").innerHTML = "실험 <b>" + esc(ex.experiments || 0) + "</b> · 결정 <b>" + esc(ex.decided || 0) + "</b> · 기록 <b>" + esc(ex.records || 0) + "</b>" +
+      ((ex.recent && ex.recent.length) ? "<br>최근: " + esc((ex.recent[ex.recent.length - 1] || {}).name || (ex.recent[ex.recent.length - 1] || {}).id || "") + " · 승자 " + esc((ex.recent[ex.recent.length - 1] || {}).winner || "—") : "");
+    $("ultAudit").innerHTML = "결정 <b>" + esc(da.total || 0) + "</b> · 검증 <b>" + esc(da.scored || 0) + "</b> · 틀림 <b>" + esc(da.wrong || 0) + "</b>" +
+      (da.accuracy == null ? "" : " · 정확도 " + esc(Math.round(da.accuracy * 100) + "%")) +
+      ((da.recent && da.recent.length) ? "<br>최근: " + esc((da.recent[da.recent.length - 1] || {}).kind || "") + " — " + esc((da.recent[da.recent.length - 1] || {}).decision || "") : "");
+    var tr = j.tool_registry || {};
+    var toolRows = [];
+    (tr.google_free || []).forEach(function (id) { toolRows.push("<span>구글 <b>" + esc(id) + "</b></span>"); });
+    (tr.mangomarket || []).forEach(function (id) { toolRows.push("<span>검은망고 <b>" + esc(id) + "</b></span>"); });
+    (tr.own_app || []).forEach(function (id) { toolRows.push("<span>자체 <b>" + esc(id) + "</b></span>"); });
+    $("ultTools").innerHTML = toolRows.join("");
+    $("ultRule").textContent = (j.rule || "") + (j.zero_cost_guard ? " · hard_budget=" + j.zero_cost_guard.hard_budget + " · paid_calls_allowed=" + j.zero_cost_guard.paid_calls_allowed : "");
+  }
+
+  function loadUltimate() {
+    return api("/api/aurora/ultimate/master").then(function (j) {
+      if (j.__status === 401) return;
+      renderUltimate(j);
+      return j;
+    }).catch(function (e) {
+      $("ultSub").textContent = "연결 실패";
+      $("ultRule").textContent = "Ultimate Brain 연결 실패: " + ((e && e.message) || e);
+    });
+  }
+
+  function ultTick() {
+    var btn = $("btnUltTick"); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="sp"></span>Ultimate Tick…'; }
+    api("/api/aurora/ultimate/tick", { method: "POST", body: {} }).then(function (j) {
+      if (j.__status === 401) { clearTok(); login(); return; }
+      if (j.__status >= 400 || j.ok === false) { toast("Ultimate Tick 실패 — " + (j.error || j.__status), "bad"); return; }
+      toast("Ultimate Tick 완료 — " + ((j.actions || []).length) + "단계 · 실제 " + ultWon((j.economic || {}).actual_revenue_krw), "ok");
+      loadUltimate();
+    }).catch(function (e) { toast("Ultimate Tick 실패: " + ((e && e.message) || e), "bad"); })
+      .then(function () { if (btn) { btn.disabled = false; btn.textContent = "🧬 Ultimate Tick 실행"; } });
+  }
+
   function load(probe) {
     if (state.busy) return;
     state.busy = true;
@@ -1186,6 +1330,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
       if (j.__status !== 200 || !j.ok) { toast("오류 " + j.__status + " — " + (j.error || ""), "bad"); return; }
       state.data = j;
       render(j);
+      loadUltimate();                     // 🧬 Master Controller · 12 Brain · World Model vs 실제 매출
       pubStarted = true;
       prefetchPub();                      // 공개 실적 JSON(60초 TTL) — 처음엔 미리 받아 두고, 이후엔 만료된 것만 갱신
       var s = j.summary || {};
@@ -1204,6 +1349,7 @@ button.fac:active{background:rgba(255,255,255,.08)}
       if (j.__status === 401) { clearTok(); login(); return; }
       if (j.__status >= 400 || j.ok === false) { toast("실패 — " + (j.error || j.__status), "bad"); return; }
       load(false);
+      loadUltimate();
     }).catch(function (e) { toast("실패: " + ((e && e.message) || e), "bad"); });
   }
 
@@ -1498,6 +1644,8 @@ button.fac:active{background:rgba(255,255,255,.08)}
     $("btnOptimize").addEventListener("click", function () { post("/api/aurora/optimize", {}, "가중치 최적화"); });
     $("btnSelftest").addEventListener("click", runSelftest);
     $("btnOut").addEventListener("click", function () { clearTok(); login(); });
+    if ($("btnUltTick")) $("btnUltTick").addEventListener("click", ultTick);
+    if ($("btnUltRefresh")) $("btnUltRefresh").addEventListener("click", function () { toast("Ultimate 새로고침…", "info"); loadUltimate().then(function () { toast("Ultimate 갱신 완료", "ok"); }); });
     // 앱 행 · 공장 카드 탭 → 상세 시트
     $("apps").addEventListener("click", function (ev) {
       var el = ev.target && ev.target.closest ? ev.target.closest("[data-app]") : null;
