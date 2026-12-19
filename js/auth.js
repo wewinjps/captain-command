@@ -131,8 +131,16 @@
 
   function register(p) {
     /* #46224 — 상용화 총괄 통계용 선택 항목(연령대·국가·언어). 대화 원문·비밀값은 보내지 않는다. */
-    return call("/register", { username: p.username, password: p.password, nick: p.nick || "",
-                               age_band: p.age_band || "", country: p.country || "", locale: p.locale || "" })
+    var body = { username: p.username, password: p.password, nick: p.nick || "",
+                 age_band: p.age_band || "", country: p.country || "", locale: p.locale || "" };
+    /* ① 2026-12-20 유입 추적(attribution) — 랜딩에서 sessionStorage 에 보관한 UTM 4개·service·job_id·factory_id 를
+     *   가입 요청 body 에 함께 보낸다(개인정보 0건 · js/funnel-beacon.js). 서버가 signup·free_trial_start 에 기록한다. */
+    try {
+      var fn = global.CPT_FUNNEL;
+      var a = fn && fn.attributionBody ? fn.attributionBody() : {};
+      for (var k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) body[k] = a[k]; }
+    } catch (e) {}
+    return call("/register", body)
       .then(function (r) {
         if (!r.ok || !r.body || !r.body.ok) {
           return { ok: false, error: (r.body && r.body.error) || "가입하지 못했습니다.", status: r.status };

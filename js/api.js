@@ -106,6 +106,10 @@
     var body = {
       model: "",
       mode: mode,
+      app: "captain-ai",
+      /* ⚡ Captain Fast-Lane (#51634) — 서버가 가장 빠른 정상 무료 키·모델을 우선 쓰고
+       *   엔진 1개 시도 5초 상한·0.18초 간격 병렬로 먼저 성공한 답을 바로 돌려준다. */
+      fast_lane: true,
       messages: opts.messages,
       max_tokens: opts.maxTokens || 1400,
       temperature: opts.temperature !== undefined ? opts.temperature

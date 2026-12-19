@@ -1000,7 +1000,8 @@ button.fac:active{background:rgba(255,255,255,.08)}
     $("bnCard").style.borderColor = bnCol;
     $("bnTitle").textContent = bn.title || "진단 없음";
     $("bnTitle").style.color = bnCol;
-    $("bnSub").textContent = (bn.code || "") + (d.capacity && d.capacity.level ? " · 동시성 " + d.capacity.level : "");
+    $("bnSub").textContent = (bn.code || "") + (d.capacity && d.capacity.level ? " · 동시성 " + d.capacity.level : "")
+      + (d.canary && d.canary.current ? " · 기본 전략 " + d.canary.current.name + (d.canary.candidate ? " (canary " + d.canary.candidate.name + ")" : "") : "");
     $("bnDetail").textContent = bn.detail || "";
     $("bnAction").textContent = bn.action ? ("▶ 지금 할 일: " + bn.action) : "";
     $("bnRealloc").innerHTML = (bn.reallocation || []).map(function (r) {
@@ -1023,6 +1024,8 @@ button.fac:active{background:rgba(255,255,255,.08)}
       { k: "실제 매출(검증)", v: won(fk.actual_revenue), sub: "PG 검증 결제만 · 현재 0", cls: "ok" },
       { k: "예상수익(별도)", v: won(fk.expected_revenue), sub: "work_contract 기대값 — 실제 매출 아님", cls: "gold" },
       { k: "유입→가입 전환", v: (fk.visit_to_signup_pct == null ? "—" : fk.visit_to_signup_pct + "%"), sub: "가입→활성 " + (fk.signup_to_activation_pct == null ? "—" : fk.signup_to_activation_pct + "%"), cls: "" },
+      { k: "판매단계 전환", v: (fk.sales_stage_ratio == null ? "—" : Math.round(fk.sales_stage_ratio * 100) + "%"), sub: "SALES_STAGE " + fnum(fk.sales_stage_count) + " / PRODUCED " + fnum(fk.produced_count), cls: "" },
+      { k: "TIME_TO_SELL", v: (fk.time_to_sell_avg_h == null ? "—" : fk.time_to_sell_avg_h + "h"), sub: "생산→입점 평균(실측 시각분만)", cls: "" },
       { k: "동시성(Backpressure)", v: (d.capacity ? (d.capacity.level || "—") : "—"), sub: "GREEN 최대 · YELLOW 지연 · RED 고가치만", cls: (d.capacity && d.capacity.level === "RED") ? "bad" : ((d.capacity && d.capacity.level === "YELLOW") ? "warn" : "ok") }
     ];
     $("funnelKpis").innerHTML = fkpi.map(function (x) {
