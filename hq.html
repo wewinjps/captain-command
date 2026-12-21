@@ -880,6 +880,8 @@ button{font-family:inherit}
             : act === "rework" ? "🔁 보완·재검토(REWORK) 완료" + gs + " · 상태 " + statusText(j.status)
             : "♻️ 폐기 해제·재검토 완료" + gs + " · 상태 " + statusText(j.status);
           toast(msg);
+          var mn = $("modalNote"); if (mn) mn.value = "";
+          var an = $("actNote"); if (an) an.value = "";
           refresh(true);
         } else if (j && j.__status === 401) {
           clearTok(); state.adm = null; renderAll(); openLogin(); toast("세션이 만료됐습니다. 다시 인증해 주세요.");
@@ -918,6 +920,9 @@ button{font-family:inherit}
     var body = $("oppModalBody");
     var o = findOpp(state.modalId);
     if (!o) { body.innerHTML = '<div class="muted small" style="padding:14px">기회 정보를 찾을 수 없습니다. ↻ 새로고침 후 다시 시도해 주세요.</div>'; return; }
+    var sheet = document.querySelector("#oppModal .sheet");
+    var keepTop = sheet ? sheet.scrollTop : 0;
+    var keepNote = ($("modalNote") && $("modalNote").value) || "";
     var admin = !!state.adm;
     var c = centerOf(o.center) || {};
     var rv = o.review || {};
@@ -977,6 +982,8 @@ button{font-family:inherit}
         runAction(o.id, b.getAttribute("data-act"), noteEl ? noteEl.value.trim() : "");
       });
     });
+    if (keepNote) { var mn = $("modalNote"); if (mn) mn.value = keepNote; }
+    if (sheet && keepTop) sheet.scrollTop = keepTop;
   }
   function doReview() {
     if (!state.adm || state.busy) return;
