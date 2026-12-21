@@ -69,8 +69,8 @@ def main() -> int:
     check("predicted_expected_revenue_krw" in html and "actual_revenue_krw" in html, "World Model 예측 vs 실제 렌더")
     ver = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-    check(ver.get("v") == "20261222e" and ver.get("cache") == "captain-ai-v96", "version.json v=20261222e · cache v96")
-    check('var CACHE = "captain-ai-v96"' in sw, "sw.js CACHE v96")
+    check(ver.get("v") == "20261222f" and ver.get("cache") == "captain-ai-v97", "version.json v=20261222f · cache v97")
+    check('var CACHE = "captain-ai-v97"' in sw, "sw.js CACHE v97")
     check("ultimate" in ver, "version.json ultimate 설명")
 
     print()
