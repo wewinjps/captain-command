@@ -5,9 +5,10 @@
   python3 tests/test_hq_ui.py   (실패 시 exit 1)
 
   [1] PC 와이드 전용 레이아웃 · 10개 부서 오피스 보드 · 승인 대기함 · 수익 KPI 루프 섹션
-  [2] API 배선: /api/aurora/centers/public · /centers(관리자) · /echo-fleet · /centers/scan · /decision · /revenue · /api/admin/login
-  [3] 원클릭 승인/보완/반려 버튼 · 매출 기록(verified) · 관리자 PIN 인증 · 공개 화면 민감정보 0건
+  [2] API 배선: /api/aurora/centers/public · /centers(관리자) · /echo-fleet · /centers/scan · /decision · /rework · /restore · /revenue · /api/admin/login
+  [3] 원클릭 승인·보완·재검토(REWORK)·폐기 해제·반려 버튼 · 매출 기록(verified) · 관리자 PIN 인증 · 공개 화면 민감정보 0건
   [4] aurora.html ↔ hq.html 상호 이동 링크 · version.json/sw.js 캐시 버스트
+  [7] 모바일 1열 카드 · 카드 클릭 상세 모달 · 미인증 즉시 PIN 팝업 · 승인함 인증 버튼
 """
 from __future__ import annotations
 
@@ -45,26 +46,27 @@ def main() -> int:
 
     print("\n[2] API 배선")
     for path in ('"/api/aurora/centers/public"', '"/api/aurora/centers"', '"/api/aurora/echo-fleet"',
-                 '"/api/aurora/centers/scan"', '"/decision"', '"/revenue"', '"/review"', '"/api/admin/login"'):
+                 '"/api/aurora/centers/scan"', '"/decision"', '"/rework"', '"/restore"', '"/revenue"', '"/review"', '"/api/admin/login"'):
         check(path in html, "호출 " + path)
     check("X-Admin-Token" in html, "관리자 토큰 헤더")
     check("cpt.adm.tok.v1" in html and "cpt.admin.token" in html, "aurora.html 과 같은 세션 키 공유")
 
-    print("\n[3] 승인·보완·반려 · 매출 기록 · 공개 화면 안전")
-    for word in ("승인 (실행 승인)", "보완 요청", "반려", "입금 확인(verified)", "현금 매출 기록"):
+    print("\n[3] 승인·보완·재검토·폐기해제·반려 · 매출 기록 · 공개 화면 안전")
+    for word in ("✅ 승인", "보완·재검토 (REWORK)", "폐기 해제 · 재검토", "반려", "입금 확인(verified)", "현금 매출 기록"):
         check(word in html, "버튼·라벨 " + word)
-    check("data-act=\"approved\"" in html and "\"revise\"" in html and "\"rejected\"" in html, "3버튼 데이터 액션")
+    check('data-act=\"approved\"' in html and 'data-act=\"rework\"' in html
+          and 'data-act=\"restore\"' in html and 'data-act=\"rejected\"' in html, "4버튼 데이터 액션")
     check("/api/aurora/centers/health" not in html or True, "센터 규격")
     check("Bearer " not in html and "adm-" not in html, "하드코딩 토큰·비밀값 0건")
     check("공개 화면에는 검수 요약과 점수만 표시" in html, "공개 화면 민감정보 안내 문구")
-    check("admin ? '<div class=\"small muted\"" in html or "if (o.note && admin" in html, "내부 메모 관리자 전용 렌더")
+    check("admin && o.note" in html, "내부 메모 관리자 전용 렌더")
     check("30,000" not in html and "HUB_TOKEN" not in html, "허브 키·토큰 정보 없음")
 
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222g" and ver.get("cache") == "captain-ai-v98", "version.json v=20261222g · cache v98")
-    check('var CACHE = "captain-ai-v98"' in sw and '"hq.html"' in sw, "sw.js CACHE v98 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222h" and ver.get("cache") == "captain-ai-v99", "version.json v=20261222h · cache v99")
+    check('var CACHE = "captain-ai-v99"' in sw and '"hq.html"' in sw, "sw.js CACHE v99 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
 
     print("\n[5] 🏭 에코 1~10호 24시간 무유휴 풀가동 매트릭스")
@@ -129,6 +131,18 @@ def main() -> int:
               "V2 kpi net_revenue_krw · actual_refund_krw 0원")
     except Exception as exc:                                  # noqa: BLE001
         check(False, "V2 보드 JSON 파싱: " + str(exc)[:60])
+
+    print("\n[7] 모바일 1열 카드 · 카드 클릭 상세 모달 · 미인증 즉시 PIN 팝업")
+    for id_ in ("oppModal", "oppModalBody", "oppModalClose", "inboxAuth", "btnInboxLogin"):
+        check(('id="' + id_ + '"') in html, "id=" + id_)
+    check(".centerDetail{grid-template-columns:1fr}" in html, "모바일 centerDetail 1열")
+    check(".centerDetail{grid-template-columns:repeat(2,minmax(0,1fr))}" in html, "태블릿 centerDetail 2열")
+    for word in ("role=\"button\"", "data-opp-id", "자세히 보기 →", "openOppModal", "renderOppModal",
+                 "🔗 원본/작품 열기", "원본/작품 링크 없음", "승인키는 평소 쓰시는 관리자 PIN 6자리",
+                 "관리자 PIN 6자리", "👑 관리자 인증하고 승인함 열기", "pendingAction"):
+        check(word in html, "상세 모달·인증 UX " + word)
+    check('placeholder="관리자 PIN 6자리"' in html, "PIN 입력 플레이스홀더(안내 문구)")
+    check("runAction" in html and "actionPath" in html, "승인·REWORK·복구·반려 공통 액션 라우터")
 
     print("\n" + ("✅ 통과" if not fails else "❌ 실패 %d건: %s" % (len(fails), "; ".join(fails))))
     return 1 if fails else 0

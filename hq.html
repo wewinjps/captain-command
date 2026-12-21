@@ -97,7 +97,7 @@ button{font-family:inherit}
 .item .l1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .item .ttl{font-size:13px;font-weight:800;line-height:1.35;margin-top:5px;overflow-wrap:anywhere}
 .item .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:5px;font-weight:600}
-.badge{display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:900;border:1px solid}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:900;border:1px solid;white-space:nowrap}
 .badge.g95{color:#241703;background:linear-gradient(180deg,var(--gold),var(--gold2));border-color:rgba(243,192,92,.8)}
 .badge.g90{color:#03251a;background:linear-gradient(180deg,#34d399,#059669);border-color:rgba(52,211,153,.7)}
 .badge.grv{color:var(--info);border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.1)}
@@ -124,20 +124,53 @@ button{font-family:inherit}
 .revbox input[type=number]{width:170px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font-size:13px;font-family:inherit}
 .revbox label{font-size:12px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:4px}
 /* 로그인 */
-.login{position:fixed;inset:0;background:rgba(4,8,18,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.login{position:fixed;inset:0;background:rgba(4,8,18,.78);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px}
 .login .box{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .login input{width:100%;margin:12px 0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:12px 14px;font-size:17px;letter-spacing:.3em;text-align:center}
 .login .err{color:var(--bad);font-size:12.5px;min-height:18px;margin:0}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0f1a36;border:1px solid rgba(243,192,92,.5);color:var(--tx);
-  border-radius:12px;padding:11px 18px;font-size:13px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
+  border-radius:12px;padding:11px 18px;font-size:13px;font-weight:800;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
 .hidden{display:none !important}
 .centerDetail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.opp{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.opp .t{font-size:12.5px;font-weight:800;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.opp .m{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px;font-weight:700}
+.opp{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0;cursor:pointer;text-align:left;color:inherit;transition:border-color .15s,background .15s,transform .05s}
+.opp:hover,.opp:focus-visible{border-color:rgba(243,192,92,.65);background:rgba(243,192,92,.07);outline:none}
+.opp:active{transform:scale(.995)}
+.opp .t{font-size:13px;font-weight:800;line-height:1.42;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px}
+.opp .m{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:7px;font-weight:700}
+.opp .more{margin-top:8px;font-size:11.5px;font-weight:900;color:var(--gold);text-align:right}
+.opp .badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.item .acts .btn{flex:1 1 auto;justify-content:center;min-height:42px;padding:8px 10px;font-size:12.5px}
+.item .more{margin-top:6px;font-size:11px;font-weight:800;color:var(--gold);text-align:right}
+.item:focus-visible{outline:2px solid rgba(243,192,92,.7);outline-offset:1px}
+.authBanner{display:flex;flex-direction:column;gap:8px;background:rgba(243,192,92,.07);border:1px solid rgba(243,192,92,.35);border-radius:13px;padding:12px;margin-bottom:10px}
+.authBanner .btn{justify-content:center;min-height:48px;font-size:14px}
+/* 기회·작품 상세 모달 (카드 클릭) */
+.modal{position:fixed;inset:0;background:rgba(4,8,18,.8);display:flex;align-items:center;justify-content:center;z-index:55;padding:16px;overflow-y:auto}
+.modal .sheet{position:relative;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#111b37,#0c142b);border:1px solid rgba(243,192,92,.4);border-radius:18px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal .mclose{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font-size:16px;font-weight:900;cursor:pointer}
+.modal .mtitle{font-size:19px;font-weight:900;line-height:1.4;letter-spacing:-.3px;margin:8px 36px 6px 0;overflow-wrap:anywhere}
+.modal .msub{font-size:12.5px;color:var(--mut);line-height:1.6;overflow-wrap:anywhere}
+.modal .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.modal .linkBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;padding:14px 16px;border-radius:14px;border:1px solid rgba(96,165,250,.55);background:rgba(96,165,250,.14);color:#cfe6ff;font-size:15px;font-weight:900;text-decoration:none}
+.modal .linkBtn:hover{background:rgba(96,165,250,.24)}
+.modal .noLink{margin:12px 0 4px;padding:11px 12px;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--mut);font-weight:700;line-height:1.55}
+.modal .linkUrl{font-size:11px;color:var(--mut);word-break:break-all;line-height:1.5}
+.modal .macts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
+.modal .mactbar{position:sticky;bottom:-16px;z-index:3;margin:8px -18px -16px;padding:10px 18px 14px;background:linear-gradient(180deg,rgba(12,20,43,0) 0%,#0c142b 30%)}
+.modal .mactbar .macts .btn{justify-content:center;min-height:50px;font-size:14px;padding:12px 10px;border-radius:12px}
+.modal .mactbar .macts .btn{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.modal .msec{margin-top:14px}
+.modal .msec h4{margin:0 0 7px;font-size:12.5px;color:#fff;letter-spacing:-.1px}
+.modal .mnote{margin-top:8px}
+.modal details.msum{margin-top:14px}
+.modal details.msum summary{cursor:pointer;font-size:12.5px;font-weight:900;color:#fff;list-style:none}
+.modal details.msum summary::-webkit-details-marker{display:none}
+.modal details.msum summary::after{content:" ▼";font-size:10px;color:var(--mut)}
+.modal details.msum[open] summary::after{content:" ▲"}
 /* 🏭 에코 1~10호 · 24시간 무유휴 풀가동 매트릭스 */
 .matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.mx{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mx{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .mx .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mx .mh b{font-size:13.5px;font-weight:900}
 .mx .mh .cen{font-size:11px;color:var(--mut);font-weight:700}
@@ -186,8 +219,8 @@ button{font-family:inherit}
 .cv2cls em{display:block;font-style:normal;font-size:9.5px;color:var(--mut);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv2cls b{display:block;font-size:17px;margin-top:2px}
 .cv2cls .w b{color:var(--ok)} .cv2cls .p b{color:var(--warn)} .cv2cls .d b{color:var(--bad)} .cv2cls .n b{color:var(--mut)}
-@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.cv2attr{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
-@media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.centerDetail{grid-template-columns:repeat(2,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.cv2attr{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
+@media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.centerDetail{grid-template-columns:1fr}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px 12px 50px}.top h1{font-size:19px}.panel{padding:14px 13px}.panel h2{flex-wrap:wrap;line-height:1.4}.panel h2 small{margin-left:0;flex-basis:100%;font-size:11px}.opp .t{-webkit-line-clamp:3;font-size:14px}.opp .m{font-size:12px}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.crit .cr{flex-wrap:wrap}.crit .cr .nm{min-width:0}.subs{grid-template-columns:repeat(2,minmax(0,1fr))}.item .acts .btn{min-height:44px;font-size:13px;padding:10px 8px}.modal{align-items:flex-end;padding:0}.modal .sheet{max-width:none;max-height:94vh;border-radius:18px 18px 0 0;padding:16px 14px 18px}.modal .mtitle{font-size:17px}.modal .mactbar .macts .btn{min-height:52px}.modal .mactbar{margin:8px -14px -18px;padding:10px 14px 16px}}
 </style>
 </head>
 <body>
@@ -210,14 +243,23 @@ button{font-family:inherit}
   <div class="login hidden" id="loginBox" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="box">
       <h2 id="loginTitle" style="margin:0 0 6px;font-size:17px">👑 대표님 관리자 인증</h2>
-      <p class="muted small" style="margin:0;line-height:1.6">승인·보완·반려와 내부 검수 상세는 관리자 PIN 인증 후에 열립니다.<br>인증하면 12시간 세션이 유지됩니다.</p>
+      <p class="muted small" style="margin:0;line-height:1.6">승인·보완·재검토·반려와 내부 검수 상세는 관리자 PIN 인증 후에 열립니다.<br>인증하면 12시간 세션이 유지됩니다.</p>
+      <p class="small" id="loginKeyHint" style="margin:8px 0 0;font-weight:800;color:var(--gold)">승인키는 평소 쓰시는 관리자 PIN 6자리입니다.</p>
       <form id="loginForm" autocomplete="off">
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-label="관리자 PIN" placeholder="관리자 PIN">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-label="관리자 PIN 6자리" placeholder="관리자 PIN 6자리">
         <button class="btn gold" type="submit" id="loginBtn" style="width:100%;padding:12px;justify-content:center">인증하고 열기</button>
       </form>
       <p class="err" id="loginErr" role="alert"></p>
       <p class="small muted" style="margin:6px 0 0">PIN·토큰은 서버로만 전송되며 이 페이지 소스에는 어떤 비밀값도 없습니다.</p>
       <button class="btn sm" type="button" id="loginCancel" style="width:100%;justify-content:center;margin-top:8px">공개 화면만 보기</button>
+    </div>
+  </div>
+
+  <!-- 기회·작품 상세 모달 (카드 클릭 시 열림) -->
+  <div class="modal hidden" id="oppModal" role="dialog" aria-modal="true" aria-labelledby="oppModalTitle">
+    <div class="sheet" role="document">
+      <button class="mclose" type="button" id="oppModalClose" aria-label="상세 닫기">✕</button>
+      <div id="oppModalBody"></div>
     </div>
   </div>
 
@@ -281,7 +323,8 @@ button{font-family:inherit}
   <div class="work">
     <section class="panel">
       <h2>📥 대표님 승인 대기함 <small id="inboxCount">—</small></h2>
-      <div class="small muted" style="margin:0 0 10px" id="inboxHint">각 센터가 다중 검수(90/95점 게이트)를 통과해 올린 결과물입니다. 눌러서 상세를 열고 승인·보완·반려를 누르세요.</div>
+      <div class="small muted" style="margin:0 0 10px" id="inboxHint">각 센터가 다중 검수(90/95점 게이트)를 통과해 올린 결과물입니다. 카드를 눌러 상세를 열고 승인·보완·재검토·반려를 누르세요.</div>
+      <div id="inboxAuth"><div class="authBanner"><div class="small muted" style="line-height:1.55">지금은 <b>공개 화면</b>입니다. 승인·보완·재검토·반려를 실행하려면 관리자 인증이 필요합니다.</div><button class="btn gold" type="button" id="btnInboxLogin">👑 관리자 인증하고 승인함 열기</button></div></div>
       <div class="inbox" id="inboxList"><div class="muted small" style="padding:16px">불러오는 중…</div></div>
     </section>
     <section class="panel detail" id="detailPanel">
@@ -307,7 +350,7 @@ button{font-family:inherit}
   var BASE = ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/+$/, "");
   var K_TOK = "cpt.adm.tok.v1";
   var K_TOK_LS = "cpt.admin.token";
-  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, cv2: null, cv2Ts: 0, selId: null, selCenter: null, busy: false, timer: null, lastAt: "" };
+  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, cv2: null, cv2Ts: 0, selId: null, selCenter: null, modalId: null, pendingAction: null, busy: false, timer: null, lastAt: "" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -381,6 +424,18 @@ button{font-family:inherit}
     var key = v || "", map = { execute_now: ["즉시 실행", "ok"], priority: ["우선 실행", "gold"], queued: ["대기열", "info"], watch: ["관찰", "mut"], discard: ["자동 폐기", "bad"] };
     var m = map[key] || [key || "—", "mut"];
     return '<span class="chip ' + m[1] + '">' + esc(m[0]) + "</span>";
+  }
+  var STATUS_TXT = { awaiting_approval: ["승인 대기", "gold"], approved: ["✅ 승인됨", "ok"], revise_requested: ["🔁 REWORK · 보완 요청", "warn"],
+    rejected: ["⛔ 반려", "bad"], discarded: ["자동 폐기됨", "bad"], queued: ["대기열", "info"], discovered: ["발굴", "mut"],
+    submitted: ["제출 완료", "ok"], executing: ["실행 중", "info"], expired: ["마감 지남", "mut"] };
+  function statusText(s) { return (STATUS_TXT[s] || [s || "—", "mut"])[0]; }
+  function statusBadge(s) { var m = STATUS_TXT[s] || [s || "—", "mut"]; return '<span class="chip ' + m[1] + '">' + esc(m[0]) + "</span>"; }
+  function actButtons(disabled) {
+    var d = disabled ? " disabled" : "";
+    return '<button class="btn ok" type="button" data-act="approved"' + d + '>✅ 승인</button>' +
+      '<button class="btn warn" type="button" data-act="rework"' + d + '>🔁 보완·재검토 (REWORK)</button>' +
+      '<button class="btn" type="button" data-act="restore"' + d + '>♻️ 폐기 해제 · 재검토</button>' +
+      '<button class="btn bad" type="button" data-act="rejected"' + d + '>⛔ 반려</button>';
   }
   function centerOf(no) {
     var list = (state.pub && state.pub.centers) || [];
@@ -678,6 +733,9 @@ button{font-family:inherit}
     var items = inboxItems();
     var admin = !!state.adm;
     $("inboxCount").textContent = items.length + "건" + (admin ? " · 관리자" : " · 공개 화면");
+    $("inboxAuth").innerHTML = admin ? "" :
+      '<div class="authBanner"><div class="small muted" style="line-height:1.55">지금은 <b>공개 화면</b>입니다. 승인·보완·재검토·반려를 실행하려면 관리자 인증이 필요합니다. 버튼을 누르면 바로 PIN 인증창이 열립니다.</div>' +
+      '<button class="btn gold" type="button" id="btnInboxLogin">👑 관리자 인증하고 승인함 열기</button></div>';
     if (!items.length) {
       $("inboxList").innerHTML = '<div class="muted small" style="padding:16px">승인 대기 항목이 없습니다. 🛰 지금 스캔을 눌러 새 기회를 수집하세요.</div>';
       return;
@@ -686,16 +744,31 @@ button{font-family:inherit}
     $("inboxList").innerHTML = items.map(function (o) {
       var c = centerOf(o.center) || {};
       var dl = daysLeft(o.deadline);
-      return '<button type="button" class="item' + (o.id === state.selId ? " sel" : "") + '" data-id="' + esc(o.id) + '">' +
-        '<div class="l1">' + gateBadge(o) + '<span class="badge c">' + esc((c.emoji || "") + " " + (c.name || ("센터 " + o.center))) + "</span>" + verdictChip(o.verdict) +
+      return '<div class="item' + (o.id === state.selId ? " sel" : "") + '" role="button" tabindex="0" data-id="' + esc(o.id) + '" aria-label="' + esc(o.title) + ' 상세 보기">' +
+        '<div class="l1">' + gateBadge(o) + '<span class="badge c">' + esc((c.emoji || "") + " " + (c.name || ("센터 " + o.center))) + "</span>" + verdictChip(o.verdict) + statusBadge(o.status) +
         '<span class="chip mut" style="font-size:10.5px;padding:2px 8px">OS ' + esc(o.os) + "</span></div>" +
         '<div class="ttl">' + esc(o.title) + "</div>" +
         '<div class="meta"><span>💰 예상 ' + won(o.expected_revenue) + "</span>" +
         (o.deadline ? "<span>⏳ 마감 " + fmtDT(o.deadline) + (dl != null ? " (D" + (dl >= 0 ? "-" + dl : "+" + Math.abs(dl)) + ")" : "") + "</span>" : "") +
-        "<span>⚡ " + won(o.net_profit_per_hour) + "/h</span></div></button>";
+        "<span>⚡ " + won(o.net_profit_per_hour) + "/h</span></div>" +
+        '<div class="acts">' + actButtons(state.busy) + "</div>" +
+        '<div class="more">자세히 보기 →</div></div>';
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll(".item"), function (el) {
-      el.addEventListener("click", function () { state.selId = el.getAttribute("data-id"); renderInbox(); renderDetail(); });
+    Array.prototype.forEach.call($("inboxList").querySelectorAll(".item"), function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("[data-act]")) return;
+        openOppModal(el.getAttribute("data-id"));
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openOppModal(el.getAttribute("data-id")); }
+      });
+    });
+    Array.prototype.forEach.call($("inboxList").querySelectorAll("[data-act]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var it = b.closest ? b.closest(".item") : null;
+        runAction(it ? it.getAttribute("data-id") : null, b.getAttribute("data-act"), "");
+      });
     });
   }
 
@@ -724,25 +797,23 @@ button{font-family:inherit}
       return '<div class="sb">' + esc(k[1]) + " " + v.toFixed(0) + '<div class="bar"><i style="width:' + Math.max(2, Math.min(100, v)) + '%"></i></div></div>';
     }).join("") : "";
     var approval = o.approval || {};
-    var statusLine = approval.decision ? ("대표 결정: <b>" + esc({ approved: "승인", revise_requested: "보완 요청", rejected: "반려" }[approval.decision] || approval.decision) + "</b> · " + fmtDT(approval.at)) : ("현재 상태: <b>" + esc(o.status || "—") + "</b>");
+    var DEC_TXT = { approved: "승인", revise_requested: "보완·재검토(REWORK)", rejected: "반려" };
+    var statusLine = "현재 상태: <b>" + esc(statusText(o.status)) + "</b>" + (o.rework_count ? " · REWORK " + esc(o.rework_count) + "회" : "") + (o.restore_count ? " · 복구 " + esc(o.restore_count) + "회" : "") + (approval.decision ? " · 마지막 결정: <b>" + esc(DEC_TXT[approval.decision] || approval.decision) + "</b> · " + fmtDT(approval.at) : "");
     var adminBox = "";
     if (admin) {
       var note = (o.approval && o.approval.note) ? ('<div class="small muted" style="margin-top:4px">메모: ' + esc(o.approval.note) + "</div>") : "";
-      adminBox = '<div class="acts">' +
-        '<button class="btn ok" type="button" data-act="approved" ' + (state.busy ? "disabled" : "") + '>✅ 승인 (실행 승인)</button>' +
-        '<button class="btn warn" type="button" data-act="revise" ' + (state.busy ? "disabled" : "") + '>✏️ 보완 요청</button>' +
-        '<button class="btn bad" type="button" data-act="rejected" ' + (state.busy ? "disabled" : "") + '>⛔ 반려</button>' +
-        '<button class="btn sm" type="button" id="btnReReview" ' + (state.busy ? "disabled" : "") + '>🔁 재검수</button>' +
+      adminBox = '<div class="acts">' + actButtons(state.busy) +
+        '<button class="btn sm" type="button" id="btnReReview" ' + (state.busy ? "disabled" : "") + '>🔍 재검수</button>' +
         "</div>" +
-        '<textarea class="noteInput" id="actNote" rows="2" placeholder="승인/보완/반려 메모 (선택 — 내부 기록, 공개 화면에 노출되지 않음)"></textarea>' + note +
+        '<textarea class="noteInput" id="actNote" rows="2" placeholder="승인·보완·반려 메모 (선택 — 내부 기록, 공개 화면에 노출되지 않음)"></textarea>' + note +
         '<div class="revbox"><span class="small muted" style="font-weight:800">💰 현금 매출 기록</span>' +
         '<input type="number" id="revAmt" min="1" step="1" placeholder="금액(원)">' +
         '<label><input type="checkbox" id="revVer"> 입금 확인(verified)</label>' +
         '<button class="btn sm gold" type="button" id="btnRevSave">기록</button>' +
         '<span class="small muted">누적 실제 ' + won(o.actual_revenue || 0) + " / 입금 대기 " + won(o.pending_revenue || 0) + "</span></div>";
     } else {
-      adminBox = '<div class="acts"><button class="btn gold" type="button" id="btnLoginOpen">👑 관리자 인증하고 승인하기</button></div>' +
-        '<div class="small muted">공개 화면에는 검수 요약과 점수만 표시됩니다. 내부 메모·승인 기록은 관리자 인증 후에만 열립니다.</div>';
+      adminBox = '<div class="acts">' + actButtons(state.busy) + "</div>" +
+        '<div class="small muted">버튼을 누르면 관리자 PIN 인증창이 바로 열립니다. 승인키는 평소 쓰시는 관리자 PIN 6자리입니다.<br>공개 화면에는 검수 요약과 점수만 표시되며, 내부 메모·승인 기록은 관리자 인증 후에만 열립니다.</div>';
     }
     $("detailBody").innerHTML =
       '<div class="l1" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + gateBadge(o) + verdictChip(o.verdict) +
@@ -766,27 +837,146 @@ button{font-family:inherit}
       adminBox;
     if (admin) {
       Array.prototype.forEach.call($("detailBody").querySelectorAll("[data-act]"), function (b) {
-        b.addEventListener("click", function () { doDecision(b.getAttribute("data-act")); });
+        b.addEventListener("click", function () {
+          var noteEl = $("actNote");
+          runAction(state.selId, b.getAttribute("data-act"), noteEl ? noteEl.value.trim() : "");
+        });
       });
       var rr = $("btnReReview"); if (rr) rr.addEventListener("click", function () { doReview(); });
       var sb = $("btnRevSave"); if (sb) sb.addEventListener("click", function () { doRevenue(); });
     } else {
-      var lo = $("btnLoginOpen"); if (lo) lo.addEventListener("click", openLogin);
+      Array.prototype.forEach.call($("detailBody").querySelectorAll("[data-act]"), function (b) {
+        b.addEventListener("click", function () {
+          var noteEl = $("actNote");
+          runAction(state.selId, b.getAttribute("data-act"), noteEl ? noteEl.value.trim() : "");
+        });
+      });
     }
   }
 
-  function doDecision(decision) {
-    if (!state.adm || state.busy) return;
-    var noteEl = $("actNote");
-    var note = noteEl ? noteEl.value.trim() : "";
-    state.busy = true; renderDetail();
-    api("/api/aurora/centers/" + encodeURIComponent(state.selId) + "/decision", { method: "POST", body: { decision: decision, note: note } })
+  /* ── 대표 액션: 승인 · 🔁 REWORK · ♻️ 폐기 해제 · ⛔ 반려 ─────────── */
+  var ACT_TXT = { approved: "승인", rework: "보완·재검토(REWORK)", restore: "폐기 해제·재검토", rejected: "반려" };
+  function actionPath(act, id) {
+    var base = "/api/aurora/centers/" + encodeURIComponent(id);
+    if (act === "rework") return base + "/rework";
+    if (act === "restore") return base + "/restore";
+    return base + "/decision";
+  }
+  function runAction(id, act, note) {
+    if (state.busy) return;
+    if (!state.adm) { state.pendingAction = { id: id, act: act, note: note || "" }; openLogin(); return; }
+    id = id || state.modalId || state.selId;
+    if (!id) return;
+    if (!ACT_TXT[act]) { toast("⚠️ 알 수 없는 동작: " + act); return; }
+    state.busy = true; renderDetail(); renderOppModal();
+    var body = (act === "rework" || act === "restore") ? { note: note || "" } : { decision: act, note: note || "" };
+    api(actionPath(act, id), { method: "POST", body: body })
       .then(function (j) {
         state.busy = false;
-        if (j && j.ok) { toast("✅ 처리 완료 — " + ({ approved: "승인", revise_requested: "보완 요청", rejected: "반려" }[j.status] || j.status)); refresh(); }
-        else { toast("⚠️ 처리 실패: " + (j.error || j.__status || "오류")); renderDetail(); }
+        if (j && j.ok) {
+          var gs = (j.review && j.review.gate_score != null) ? " · 게이트 " + j.review.gate_score + "점" : "";
+          var msg = act === "approved" ? "✅ 승인 완료 — 실행·제출 진행 승인"
+            : act === "rejected" ? "⛔ 반려 완료 — 제외 목록으로 이동"
+            : act === "rework" ? "🔁 보완·재검토(REWORK) 완료" + gs + " · 상태 " + statusText(j.status)
+            : "♻️ 폐기 해제·재검토 완료" + gs + " · 상태 " + statusText(j.status);
+          toast(msg);
+          refresh(true);
+        } else if (j && j.__status === 401) {
+          clearTok(); state.adm = null; renderAll(); openLogin(); toast("세션이 만료됐습니다. 다시 인증해 주세요.");
+        } else {
+          var err = (j && j.error === "deadline_passed") ? "마감이 지난 기회는 복구할 수 없습니다." : ((j && (j.error || j.__status)) || "오류");
+          toast("⚠️ " + ACT_TXT[act] + " 실패 — " + err);
+          renderDetail(); renderOppModal();
+        }
       })
-      .catch(function () { state.busy = false; toast("⚠️ 서버에 연결하지 못했습니다."); renderDetail(); });
+      .catch(function () { state.busy = false; toast("⚠️ 서버에 연결하지 못했습니다. 처리되지 않았습니다."); renderDetail(); renderOppModal(); });
+  }
+
+  /* ── 기회·작품 상세 모달 ──────────────────────────────────────── */
+  function openOppModal(id) {
+    if (!id) return;
+    var o = findOpp(id);
+    if (!o) { toast("⚠️ 기회 정보를 찾지 못했습니다. ↻ 새로고침 후 다시 시도해 주세요."); return; }
+    state.modalId = id; state.selId = id;
+    Array.prototype.forEach.call(document.querySelectorAll("#inboxList .item"), function (el) {
+      el.classList.toggle("sel", el.getAttribute("data-id") === id);
+    });
+    renderDetail();
+    renderOppModal();
+    $("oppModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    $("oppModalClose").focus();
+  }
+  function closeOppModal() {
+    if (!state.modalId) return;
+    state.modalId = null;
+    $("oppModal").classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+  function renderOppModal() {
+    if (!state.modalId) return;
+    var body = $("oppModalBody");
+    var o = findOpp(state.modalId);
+    if (!o) { body.innerHTML = '<div class="muted small" style="padding:14px">기회 정보를 찾을 수 없습니다. ↻ 새로고침 후 다시 시도해 주세요.</div>'; return; }
+    var admin = !!state.adm;
+    var c = centerOf(o.center) || {};
+    var rv = o.review || {};
+    var dl = daysLeft(o.deadline);
+    var url = typeof o.source_url === "string" ? o.source_url : "";
+    var okUrl = /^https?:\/\//i.test(url);
+    var crit = (rv.critics || []).map(function (x) {
+      return '<div class="cr ' + (x.pass ? "pass" : "fail") + '"><div class="nm">' + (x.pass ? "✅ " : "⚠️ ") + esc(x.name) + '</div><div class="dt">' + esc(x.detail) + '</div><div class="sc">' + esc(x.score) + "</div></div>";
+    }).join("");
+    var subKeys = [["expected_revenue", "예상매출"], ["success_probability", "성공확률"], ["competition", "경쟁강도"], ["production_cost", "제작비"], ["repeatability", "반복가능성"], ["sellability", "판매가능성"], ["automation", "자동화율"], ["market", "시장성"], ["scalability", "확장성"]];
+    var subs = o.subscores ? subKeys.map(function (k) {
+      var v = Number(o.subscores[k[0]] || 0);
+      return '<div class="sb">' + esc(k[1]) + " " + v.toFixed(0) + '<div class="bar"><i style="width:' + Math.max(2, Math.min(100, v)) + '%"></i></div></div>';
+    }).join("") : "";
+    var approval = o.approval || {};
+    var DEC_TXT = { approved: "승인", revise_requested: "보완·재검토(REWORK)", rejected: "반려" };
+    var statusLine = "현재 상태: <b>" + esc(statusText(o.status)) + "</b>" +
+      (o.rework_count ? " · REWORK " + esc(o.rework_count) + "회" : "") + (o.restore_count ? " · 복구 " + esc(o.restore_count) + "회" : "") +
+      (approval.decision ? " · 마지막 결정: <b>" + esc(DEC_TXT[approval.decision] || approval.decision) + "</b> · " + fmtDT(approval.at) : "");
+    var linkHtml = okUrl
+      ? '<a class="linkBtn" id="oppModalLink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">🔗 원본/작품 열기</a>' +
+        '<div class="linkUrl">' + esc(url) + (o.source ? " · 출처: " + esc(o.source) : "") + "</div>"
+      : '<div class="noLink">🔗 원본/작품 링크 없음 — 이 기회에는 등록된 원본 공고·작품 URL이 없습니다.' + (o.source ? " (출처: " + esc(o.source) + ")" : "") + "</div>";
+    body.innerHTML =
+      '<div class="badges">' + statusBadge(o.status) + gateBadge(o) + verdictChip(o.verdict) +
+        '<span class="chip gold">OS ' + esc(o.os == null ? "—" : o.os) + '점</span>' +
+        '<span class="chip info">게이트 ' + esc(o.gate_score == null ? "—" : o.gate_score) + '점</span>' +
+        '<span class="chip ' + (o.verify_basis === "verified_source" ? "ok" : "warn") + '">' + (o.verify_basis === "verified_source" ? "출처 실데이터 확인" : "추정치 — 원문 대조 필요") + "</span></div>" +
+      '<div class="mtitle" id="oppModalTitle">' + esc(o.title) + "</div>" +
+      '<div class="msub">' + esc(c.emoji || "") + " " + esc(c.name || ("센터 " + o.center)) + (c.echo_name ? " · 🌊 " + esc(c.echo_name) : "") + (c.assigned_app ? " · " + esc(c.assigned_app) : "") +
+        "<br>업무 #" + esc(o.task_no) + " " + esc(o.task_title || "") + (o.organizer ? " · " + esc(o.organizer) : "") + "</div>" +
+      '<div class="kv">' +
+        "<div><span>OS 점수</span><b>" + esc(o.os == null ? "—" : o.os) + "점</b></div>" +
+        "<div><span>게이트 기준</span><b>" + esc(o.gate_label || (o.gate === "95" ? "최종 후보 (95점+)" : o.gate || "미검수")) + (o.gate_score == null ? "" : " · " + esc(o.gate_score) + "점") + "</b></div>" +
+        "<div><span>상금 · 예상 매출</span><b>" + won(o.expected_revenue) + "</b></div>" +
+        "<div><span>마감일</span><b>" + fmtDT(o.deadline) + (dl != null ? " (D" + (dl >= 0 ? "-" + dl : "+" + Math.abs(dl)) + ")" : "") + "</b></div>" +
+        "<div><span>시간당 기대값</span><b>" + won(o.net_profit_per_hour) + "/h</b></div>" +
+        "<div><span>예상 순이익</span><b>" + won(o.expected_profit) + "</b></div>" +
+        "<div><span>성공확률</span><b>" + Math.round(Number(o.success_probability || 0) * 100) + "%</b></div>" +
+        "<div><span>실제 현금 매출</span><b>" + won(o.actual_revenue) + "</b></div>" +
+        "<div style=\"grid-column:1/-1\"><span>기회 ID</span><b style=\"font-size:12px;word-break:break-all\">" + esc(o.id) + "</b></div>" +
+      "</div>" +
+      linkHtml +
+      '<div class="msec"><div class="small muted">' + statusLine + "</div></div>" +
+      (crit ? '<div class="msec"><h4>🧪 검수 사유 · 요약</h4><div class="crit">' + crit + "</div></div>" : "") +
+      (subs ? '<details class="msum"><summary>📊 세부 점수 9항목 보기</summary><div class="subs">' + subs + "</div></details>" : "") +
+      (admin && o.note ? '<div class="msec"><h4>📝 내부 메모 (관리자 전용)</h4><div class="small muted" style="line-height:1.6">' + esc(o.note) + "</div></div>" : "") +
+      (approval.note ? '<div class="msec small muted">마지막 대표 메모: ' + esc(approval.note) + "</div>" : "") +
+      '<div class="msec"><h4>👑 대표님 결정 — 승인키는 평소 쓰시는 관리자 PIN 6자리</h4>' +
+        (admin ? "" : '<div class="small muted" style="margin-bottom:8px;line-height:1.55">지금은 공개 화면입니다. 아래 버튼을 누르면 바로 관리자 PIN 인증창이 열립니다.</div>') +
+        '<textarea class="noteInput mnote" id="modalNote" rows="2" placeholder="승인·보완·반려 메모 (선택 — 내부 기록, 공개 화면에 노출되지 않음)"></textarea>' +
+      "</div>" +
+      '<div class="mactbar" id="modalActBar"><div class="macts">' + actButtons(state.busy) + "</div></div>";
+    Array.prototype.forEach.call(body.querySelectorAll("[data-act]"), function (b) {
+      b.addEventListener("click", function () {
+        var noteEl = $("modalNote");
+        runAction(o.id, b.getAttribute("data-act"), noteEl ? noteEl.value.trim() : "");
+      });
+    });
   }
   function doReview() {
     if (!state.adm || state.busy) return;
@@ -823,13 +1013,27 @@ button{font-family:inherit}
     $("centerTitle").textContent = (c.emoji || "") + " " + c.name + " — " + (c.echo_name || "") + " / " + (c.assigned_app || "");
     $("centerSub").textContent = "담당 업무 " + fmt(c.task_count || 100) + "개 · 수익모델 " + (c.revenue_model || "—") + " · 출근 " + (h.ok ? "가동 중" : "응답 없음") + (h.provider_order && h.provider_order.length ? " · 출발 공급사 " + h.provider_order.slice(0, 3).join(" → ") : "");
     $("centerDetail").innerHTML = rows.length ? rows.map(function (o) {
-      return '<div class="opp"><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">' + gateBadge(o) + verdictChip(o.verdict) +
-        '<span class="chip mut" style="font-size:10.5px;padding:2px 7px">OS ' + esc(o.os) + "</span></div>" +
-        '<div class="t" style="margin-top:6px">' + esc(o.title) + "</div>" +
-        '<div class="m"><span>#' + esc(o.task_no) + " " + esc(o.task_title || "") + "</span><span>💰 " + won(o.expected_revenue) + "</span>" +
-        (o.deadline ? "<span>⏳ " + fmtDT(o.deadline) + "</span>" : "") + "<span>⚡ " + won(o.net_profit_per_hour) + "/h</span></div></div>";
+      return '<div class="opp" role="button" tabindex="0" data-opp-id="' + esc(o.id) + '" aria-label="' + esc(o.title) + ' 상세 보기">' +
+        '<div class="badges">' + gateBadge(o) + verdictChip(o.verdict) + statusBadge(o.status) +
+        '<span class="badge c">OS ' + esc(o.os == null ? "—" : o.os) + "</span></div>" +
+        '<div class="t">' + esc(o.title) + "</div>" +
+        '<div class="m"><span>#' + esc(o.task_no) + " " + esc(o.task_title || "") + "</span>" +
+        (o.organizer ? "<span>🏛 " + esc(o.organizer) + "</span>" : "") +
+        "<span>💰 " + won(o.expected_revenue) + "</span>" +
+        (o.deadline ? "<span>⏳ " + fmtDT(o.deadline) + "</span>" : "") +
+        "<span>⚡ " + won(o.net_profit_per_hour) + "/h</span>" +
+        (o.rework_count ? "<span>🔁 REWORK " + esc(o.rework_count) + "회</span>" : "") +
+        (o.restore_count ? "<span>♻️ 복구 " + esc(o.restore_count) + "회</span>" : "") + "</div>" +
+        '<div class="more">자세히 보기 →</div></div>';
     }).join("") : '<div class="muted small">이 부서의 활성 기회가 없습니다. 🛰 지금 스캔을 눌러 수집하세요.</div>';
-    $("centerPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    Array.prototype.forEach.call($("centerDetail").querySelectorAll(".opp"), function (el) {
+      var id = el.getAttribute("data-opp-id");
+      el.addEventListener("click", function () { openOppModal(id); });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); openOppModal(id); }
+      });
+    });
+    if (!state.modalId) $("centerPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function findCenterAdmin(no) {
     var s = state.adm || {};
@@ -859,6 +1063,7 @@ button{font-family:inherit}
     renderInbox();
     renderDetail();
     if (state.selCenter) selectCenter(state.selCenter);
+    if (state.modalId) renderOppModal();
     var fl = state.fleet || {};
     $("liveTxt").textContent = "🌊 에코 " + (fl.up == null ? 0 : fl.up) + "/" + (fl.total || 10) + " 가동 · 승인 대기 " + inboxItems().length + "건";
     $("liveDot").className = "dot " + (fl.up === (fl.total || 10) && fl.up > 0 ? "up" : "down");
@@ -882,6 +1087,9 @@ button{font-family:inherit}
     }).catch(function () {
       $("liveTxt").textContent = "서버 연결 실패";
       $("liveDot").className = "dot down";
+      if (!state.pub && !state.adm) {
+        $("inboxList").innerHTML = '<div class="muted small" style="padding:16px;line-height:1.55">서버에 연결하지 못했습니다. 잠시 후 ↻ 새로고침을 눌러 주세요.</div>';
+      }
     });
   }
 
@@ -911,13 +1119,24 @@ button{font-family:inherit}
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; }); })
         .then(function (j) {
           $("loginBtn").textContent = "인증하고 열기";
-          if (j && j.ok && (j.token || j.admin_token)) { saveTok(String(j.token || j.admin_token)); closeLogin(); refresh(true); }
+          if (j && j.ok && (j.token || j.admin_token)) {
+            saveTok(String(j.token || j.admin_token));
+            var pa = state.pendingAction; state.pendingAction = null;
+            closeLogin();
+            refresh(true).then(function () { if (pa) runAction(pa.id, pa.act, pa.note || ""); });
+          }
           else { $("loginErr").textContent = (j && j.error) || "인증에 실패했습니다."; }
         })
         .catch(function () { $("loginBtn").textContent = "인증하고 열기"; $("loginErr").textContent = "서버에 연결하지 못했습니다."; });
     });
-    $("loginCancel").addEventListener("click", closeLogin);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLogin(); });
+    $("loginCancel").addEventListener("click", function () { state.pendingAction = null; closeLogin(); });
+    $("oppModalClose").addEventListener("click", closeOppModal);
+    $("oppModal").addEventListener("click", function (e) { if (e.target === $("oppModal")) closeOppModal(); });
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("#btnInboxLogin") : null;
+      if (t) { state.pendingAction = null; openLogin(); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { state.pendingAction = null; closeLogin(); closeOppModal(); } });
   }
 
   state.token = getTok();

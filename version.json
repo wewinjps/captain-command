@@ -3,8 +3,8 @@
   "name": "Captain AI",
   "version": "1.14.5",
   "build": "2026-12-18",
-  "v": "20261222g",
-  "cache": "captain-ai-v98",
+  "v": "20261222h",
+  "cache": "captain-ai-v99",
   "windows": {
     "free": "① 일반 AI · 평생 무료(로그인 계정은 체험 만료·미결제와 무관) · 사진/동영상/PDF 첨부 · 실시간 웹검색 · 읽어주기 · 그림 · 영상 · 파일 저장",
     "agent": "② AI 에이전트 · 5일 무료 체험 후 요금 플랜 · 지인 코드 무제한 · 브라우저 실행 · 자체 검수 · 대화 지시를 ③ 커맨드센터 24시간 가동으로 직결 · 자연어 자동화 의도 감지 → [자동화 시작] [이번만 실행] 확인 카드",
@@ -14,9 +14,9 @@
     "admin": "👑 관리자 모드(?adm=1) 상용화 총괄 컨트롤박스 · 가입자 통계(플랜·결제·국가·연령대) · 공지 관리 · 실시간 가동 점검·자동 복구(Self-Healing) · Ω 감사 로그"
   },
   "opening": "골드 방패 반갈림 오프닝 약 5초 (입구 대문 글을 읽을 시간)",
-  "updated_at": "2026-12-22T00:55:00+09:00",
+  "updated_at": "2026-12-22T08:50:00+09:00",
   "aurora": "🌌 오로라 컨트롤센터 — aurora.html (관리자 인증) · Router 3.0 · Aurora 5대 엔진(HEALTH/ROUTING/FREE OPTIMIZER/SECURITY/RECOVERY) · Self-Test(8종) · 21개 앱 · 1~7공장(7공장 🌊 에코 = 유튜브·SNS·공모전 1등 AI 허브 라이브 상태 포함) · 상품화 게이트 · 앱·공장 탭 상세 시트(역할·지금 하는 일·최근 결과물·재점검)",
   "rx": "🤖 ChatGPT 처방 붙여넣기 · 수리 실행 (?adm=1 상태 탭 · aurora.html) — 전체 관제탑 종합 진단 복사(21앱·1~7공장·Provider 12종·Router 3.0·RAM·DB·Queue·Self-Test 8종) + 화이트리스트 안전 수리 6종(recover·selfheal·cache·optimize·reprobe·selftest) · 코드/DB 수정은 차단 후 피클수리 전달",
   "ultimate": "🧬 Captain AI ULTIMATE — aurora.html 통합: Master Controller · 12 Brain 상태 · World Model 예측 vs 실제 매출(오늘 실제 매출: 0원 강조) · 12 Control Layer · Skill Factory/Experiment/Decision Auditor · Tool Registry(구글 무료 앱·폼·시트·드라이브 · 검은망고 · 자체 앱 0원) · /api/aurora/ultimate/*",
-  "hq": "🏢 CAPTAIN AI 본사 홈 — hq.html (PC 와이드 전용) · 10개 무인수익센터(🌊 에코 1~10호) AI 직원 출근·가동 · 🔥 쿠팡 수익공장 V2 ACTUAL COMMISSION 퍼널(18종×10앵글 180원본·검수·인기순 TOP10·10앵글 분포·Winner Replication·실제 커미션) · 대표 승인 대기함(90/95 게이트 · 원클릭 승인/보완/반려) · 수익 KPI 루프(발굴→점수화→검증→실행→현금 매출) · /api/aurora/centers* · /api/aurora/echo-fleet"
+  "hq": "🏢 CAPTAIN AI 본사 홈 — hq.html · 10개 무인수익센터(🌊 에코 1~10호) AI 직원 출근·가동 · 🔥 쿠팡 수익공장 V2 ACTUAL COMMISSION 퍼널(18종×10앵글 180원본·검수·인기순 TOP10·10앵글 분포·Winner Replication·실제 커미션) · 대표 승인 대기함(90/95 게이트 · 카드 클릭 상세 모달 · 🔗 원본 링크 · ✅ 승인 · 🔁 보완·재검토(REWORK) · ♻️ 폐기 해제 · ⛔ 반려 · 미인증 즉시 PIN 팝업) · 수익 KPI 루프(발굴→점수화→검증→실행→현금 매출) · 모바일 1열 반응형 카드 · /api/aurora/centers* · /api/aurora/echo-fleet"
 }
