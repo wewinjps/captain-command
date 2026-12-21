@@ -1,0 +1,2 @@
+User-agent: *
+Allow: /captain-command/links/

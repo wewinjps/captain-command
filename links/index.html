@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꿀팁노트 · 쿠팡 꿀템 번호 검색</title>
+<meta name="description" content="영상에서 본 번호를 그대로 검색하세요 — 꿀팁노트 쿠팡 꿀템 번호 검색 허브. 커피·간식·건강·뷰티·주방·문구 18종.">
+<link rel="canonical" href="https://wewinjps.github.io/captain-command/links/">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="꿀팁노트">
+<meta property="og:title" content="꿀팁노트 · 쿠팡 꿀템 번호 검색">
+<meta property="og:description" content="영상에서 본 👆N번👆 — 번호로 바로 찾는 쿠팡 꿀템 모음 18종">
+<meta property="og:url" content="https://wewinjps.github.io/captain-command/links/">
+<meta property="og:image" content="https://wewinjps.github.io/captain-command/links/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#list">목록으로 건너뛰기</a>
+
+<header class="hero">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">꿀</div>
+    <div class="brand-text">
+      <h1>꿀팁노트</h1>
+      <p>쿠팡 꿀템 번호 검색 허브</p>
+    </div>
+    <span class="brand-count" id="totalBadge">18종</span>
+  </div>
+  <p class="hero-line">영상에서 본 <b>👆N번👆</b><br>아래에 <em>번호</em>를 입력하면 바로 찾아드려요.</p>
+  <p class="hero-tip"><span aria-hidden="true">💡</span> 틱톡 앱 안에서 열었다면 오른쪽 위 <b>⋯ → 브라우저에서 열기</b>를 누르면 링크가 더 잘 열려요.</p>
+</header>
+
+<div class="search-sticky" id="searchSticky">
+  <div class="search-row">
+    <label class="search-box" for="q">
+      <span class="search-ico" aria-hidden="true">🔎</span>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="번호·상품명 검색 (예: 6, 커피, 주방세제)" aria-label="번호 또는 상품명 검색">
+      <button id="qClear" type="button" class="clear" aria-label="검색어 지우기" hidden>✕</button>
+    </label>
+  </div>
+  <nav class="chips" id="chips" aria-label="카테고리 선택"></nav>
+  <div class="numstrip" id="numstrip" aria-label="번호 바로가기"></div>
+</div>
+
+<div class="notice" role="note">
+  <div class="notice-in">
+    <b>공정위 고지</b>
+    <span>이 페이지의 제휴 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다. 쿠팡 파트너스 활동의 일환입니다.</span>
+  </div>
+</div>
+
+<main id="main">
+  <div class="result-head">
+    <p id="resultInfo" aria-live="polite">번호순 · 전체 18개</p>
+    <button id="resetBtn" type="button" class="reset" hidden>전체 보기</button>
+  </div>
+
+  <section id="list" class="list" aria-label="쿠팡 꿀템 목록"></section>
+
+  <div id="empty" class="empty" hidden>
+    <p class="empty-emoji" aria-hidden="true">🔍</p>
+    <p class="empty-title">찾는 번호가 없어요</p>
+    <p class="empty-sub">번호(1~18)나 상품명을 다시 확인해 주세요.</p>
+    <button type="button" id="emptyReset" class="btn-ghost">전체 목록 보기</button>
+  </div>
+  <div id="loadError" class="empty" hidden>
+    <p class="empty-emoji" aria-hidden="true">📡</p>
+    <p class="empty-title">목록을 불러오지 못했어요</p>
+    <p class="empty-sub">잠시 후 새로고침해 주세요.</p>
+    <button type="button" class="btn-ghost" onclick="location.reload()">새로고침</button>
+  </div>
+
+  <noscript><p class="noscript">이 페이지는 번호 검색을 위해 JavaScript를 사용합니다. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+</main>
+
+<footer class="foot">
+  <p class="foot-disc"><b>공정위 대가성 고지</b><br>이 페이지의 제휴 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다. 쿠팡 파트너스 활동의 일환입니다.</p>
+  <p class="foot-small">가격·할인율·재고·배송 조건은 확인 시점의 쿠팡 화면 기준이며 수시로 바뀔 수 있습니다. 결제 전 쿠팡 상품 페이지에서 꼭 확인하세요.</p>
+  <p class="foot-brand">🍯 꿀팁노트 · <span id="updatedAt"></span></p>
+</footer>
+
+<button id="toTop" type="button" class="to-top" aria-label="맨 위로" hidden>↑</button>
+
+<script src="app.js" defer></script>
+</body>
+</html>
