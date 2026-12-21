@@ -63,8 +63,8 @@ def main() -> int:
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222f" and ver.get("cache") == "captain-ai-v97", "version.json v=20261222f · cache v97")
-    check('var CACHE = "captain-ai-v97"' in sw and '"hq.html"' in sw, "sw.js CACHE v97 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222g" and ver.get("cache") == "captain-ai-v98", "version.json v=20261222g · cache v98")
+    check('var CACHE = "captain-ai-v98"' in sw and '"hq.html"' in sw, "sw.js CACHE v98 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
 
     print("\n[5] 🏭 에코 1~10호 24시간 무유휴 풀가동 매트릭스")
@@ -86,6 +86,30 @@ def main() -> int:
         check("live_remaining_channels" in (bd.get("echoes") or [{}])[0], "남은 LIVE 여력 채널 포함")
     except Exception as exc:                                  # noqa: BLE001
         check(False, "보드 JSON 파싱: " + str(exc)[:60])
+
+    print("\n[6] 🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널")
+    for id_ in ("coupangV2Panel", "cv2Line", "cv2Funnel", "cv2Top", "cv2Angles", "cv2Winners", "cv2Render", "cv2Pipe"):
+        check(('id="' + id_ + '"') in html, "id=" + id_)
+    for label in ("쿠팡 수익공장 V2", "ACTUAL COMMISSION 퍼널", "인기순 TOP 10", "10가지 앵글 분포",
+                  "Winner Replication", "실제 주문·커미션 데이터 축적 대기", "coupang-v2-board.json",
+                  "wewinjps/nighthawk-command/main/data/coupang-v2-board.json", "실제 커미션(원)",
+                  "실판매 인기순", "초기 추정 인기순", "허브/링크 클릭", "쿠팡 클릭"):
+        check(label in html, "V2 라벨 " + label)
+    cv2_p = os.path.join(ROOT, "data", "coupang-v2-board.json")
+    check(os.path.exists(cv2_p), "data/coupang-v2-board.json 사본 존재")
+    try:
+        cv2 = json.load(open(cv2_p, encoding="utf-8"))
+        k = cv2.get("kpi") or {}
+        check(k.get("generated_contents") == 180 and k.get("passed_qa") == 180,
+              "V2 보드 생성 180 · 검수 통과 180")
+        check(k.get("dup_flagged") == 0 and k.get("render_queued") == 12, "V2 중복 플래그 0 · 렌더 큐 12")
+        check(k.get("orders") == 0 and k.get("commission_krw") == 0, "V2 실측 주문·커미션 0원 유지")
+        check((cv2.get("winners") or {}).get("status") == "cold_start", "V2 winners cold_start")
+        check(len(cv2.get("top_products") or []) == 10 and len(cv2.get("angle_summary") or []) == 10,
+              "V2 TOP 10 · 앵글 10종")
+        check(len(cv2.get("pipeline_10_steps") or []) == 10, "V2 파이프라인 10단계(ECO 1~10)")
+    except Exception as exc:                                  # noqa: BLE001
+        check(False, "V2 보드 JSON 파싱: " + str(exc)[:60])
 
     print("\n" + ("✅ 통과" if not fails else "❌ 실패 %d건: %s" % (len(fails), "; ".join(fails))))
     return 1 if fails else 0

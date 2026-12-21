@@ -4,7 +4,7 @@
  "tagline": "쿠팡 꿀템 번호 검색 허브",
  "hub_url": "https://wewinjps.github.io/captain-command/links/",
  "disclosure": "이 페이지의 제휴 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다. 쿠팡 파트너스 활동의 일환입니다.",
- "updated_at": "2026-12-22T07:44:23+09:00",
+ "updated_at": "2026-12-22T08:02:21+09:00",
  "count": 18,
  "categories": [
   {
@@ -72,7 +72,10 @@
    "unit": "100g당 4,255원",
    "url": "https://link.coupang.com/a/jowaCcTCIC",
    "image": "img/01.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 1,
+   "popularity_score": 96.8,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 2,
@@ -107,7 +110,10 @@
    "unit": "1입당 679원",
    "url": "https://link.coupang.com/a/jowcuTqN2a",
    "image": "img/02.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 2,
+   "popularity_score": 96.8,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 3,
@@ -141,7 +147,10 @@
    "unit": "100g당 13,938원",
    "url": "https://link.coupang.com/a/jov7iUlI8O",
    "image": "img/03.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 15,
+   "popularity_score": 78.3,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 4,
@@ -175,7 +184,10 @@
    "unit": "100g당 6,985원",
    "url": "https://link.coupang.com/a/jowr67LXc4",
    "image": "img/04.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 14,
+   "popularity_score": 78.3,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 5,
@@ -209,7 +221,10 @@
    "unit": "100g당 7,575원",
    "url": "https://link.coupang.com/a/jokEHMRTXg",
    "image": "img/05.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 13,
+   "popularity_score": 78.3,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 6,
@@ -243,7 +258,10 @@
    "unit": "100g당 3,337원",
    "url": "https://link.coupang.com/a/jowyxPnkJw",
    "image": "img/06.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 8,
+   "popularity_score": 85.9,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 7,
@@ -277,7 +295,10 @@
    "unit": "100g당 6,502원",
    "url": "https://link.coupang.com/a/jowoUy4RW0",
    "image": "img/07.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 12,
+   "popularity_score": 79.0,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 8,
@@ -311,7 +332,10 @@
    "unit": "100g당 4,902원",
    "url": "https://link.coupang.com/a/jowmsPPwFE",
    "image": "img/08.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 16,
+   "popularity_score": 76.6,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 9,
@@ -345,7 +369,10 @@
    "discount_pct": 5,
    "unit": "1정당 157원",
    "url": "https://link.coupang.com/a/jokCxZAIii",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 4,
+   "popularity_score": 95.2,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 10,
@@ -379,7 +406,10 @@
    "unit": "1정당 37원",
    "url": "https://link.coupang.com/a/joweW2B1tl",
    "image": "img/10.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 9,
+   "popularity_score": 83.7,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 11,
@@ -413,7 +443,10 @@
    "unit": "1정당 97원",
    "url": "https://link.coupang.com/a/jowhxDDvKS",
    "image": "img/11.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 10,
+   "popularity_score": 83.7,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 12,
@@ -448,7 +481,10 @@
    "unit": "100ml당 4,941원",
    "url": "https://link.coupang.com/a/jowk3O0t2G",
    "image": "img/12.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 17,
+   "popularity_score": 75.5,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 13,
@@ -482,7 +518,10 @@
    "unit": "100ml당 1,493원",
    "url": "https://link.coupang.com/a/jowjQcOodU",
    "image": "img/13.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 5,
+   "popularity_score": 89.4,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 14,
@@ -516,7 +555,10 @@
    "unit": "1L당 10,765원",
    "url": "https://link.coupang.com/a/jowqQkFmEK",
    "image": "img/14.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 7,
+   "popularity_score": 86.5,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 15,
@@ -549,7 +591,10 @@
    "discount_pct": 33,
    "unit": "1L당 5,336원",
    "url": "https://link.coupang.com/a/jov3X53ndA",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 3,
+   "popularity_score": 95.7,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 16,
@@ -583,7 +628,10 @@
    "unit": "1L당 5,356원",
    "url": "https://link.coupang.com/a/jokGHLpRtc",
    "image": "img/16.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 6,
+   "popularity_score": 88.8,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 17,
@@ -617,7 +665,10 @@
    "unit": "1자루당 6,790원",
    "url": "https://link.coupang.com/a/jowuXQpiua",
    "image": "img/17.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 11,
+   "popularity_score": 81.1,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   },
   {
    "id": 18,
@@ -651,7 +702,10 @@
    "unit": "1색당 1,238원",
    "url": "https://link.coupang.com/a/jowwrEbC7o",
    "image": "img/18.jpg",
-   "checked_at": "2026-12-22"
+   "checked_at": "2026-12-22",
+   "popularity_rank": 18,
+   "popularity_score": 69.5,
+   "sort_basis": "초기 추정 인기순 — 할인율·생활 필수성·단가 경쟁력·수요 키워드 기반 추정치(실측 아님). 실제 쿠팡 클릭·주문·커미션이 쌓이면 실판매 인기순으로 자동 승격."
   }
  ]
 }

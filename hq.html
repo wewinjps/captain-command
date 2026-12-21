@@ -154,7 +154,28 @@ button{font-family:inherit}
 .mxTable{width:100%;border-collapse:collapse;font-size:11.5px}
 .mxTable th,.mxTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}
 .mxTable th{color:var(--mut);font-size:10.5px;font-weight:800}
-@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
+/* 🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널 */
+.cv2grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.cv2sub{font-size:12.5px;font-weight:900;color:#fff;margin:2px 0 8px;display:flex;align-items:center;gap:6px}
+.cv2sub small{margin-left:auto;font-size:10.5px;color:var(--mut);font-weight:700}
+.cv2row{display:grid;grid-template-columns:28px minmax(0,1fr) 56px;gap:9px;align-items:center;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:6px;min-width:0}
+.cv2row .rk{font-weight:900;color:var(--gold);text-align:center;font-size:13px}
+.cv2row .tt{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv2row .mt{color:var(--mut);font-weight:700;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv2row .bar{margin-top:5px;height:5px}
+.cv2row .sc{font-weight:900;font-size:15px;text-align:right;color:var(--gold);line-height:1.1}
+.cv2row .sc small{display:block;font-size:9.5px;color:var(--mut);font-weight:700;margin-top:2px}
+.cv2ang{display:grid;grid-template-columns:92px minmax(0,1fr) 40px 46px;gap:8px;align-items:center;font-size:11px;margin-bottom:5px}
+.cv2ang .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv2ang .bar{margin-top:0;height:6px}
+.cv2ang .ct{text-align:right;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.cv2box{background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.6;margin-top:4px}
+.cv2box b{color:#fff}
+.cv2pipe{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+.cv2pipe th,.cv2pipe td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.cv2pipe th{color:var(--mut);font-size:10.5px;font-weight:800;white-space:nowrap}
+.cv2pipe td.st{font-weight:800;white-space:nowrap}
+@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
 @media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -207,6 +228,33 @@ button{font-family:inherit}
     </details>
   </section>
 
+  <!-- ②-b 🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널 (2026-12-22 #58293·#58309·#58334) -->
+  <section class="panel" id="coupangV2Panel">
+    <h2>🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널 <small id="cv2Line">불러오는 중…</small></h2>
+    <div class="small muted" style="margin:0 0 10px" id="cv2Hint">상품 → 10가지 앵글 콘텐츠 → 검수 → 분산 → 허브 번호검색 → 쿠팡 클릭 → 실제 커미션 → 승자 패턴 복제. <b>주문·커미션은 실제 확인된 값만</b> 표시하며 추정치로 채우지 않습니다. <span id="cv2Sort"></span></div>
+    <div class="loop" id="cv2Funnel"></div>
+    <div class="cv2grid">
+      <div>
+        <div class="cv2sub">📊 인기순 TOP 10 <small>Revenue Score · 초기 추정 인기순 → 실판매 인기순 자동 승격</small></div>
+        <div id="cv2Top"><div class="muted small" style="padding:10px">불러오는 중…</div></div>
+        <details style="margin-top:10px">
+          <summary class="small muted" style="cursor:pointer;font-weight:800">🎬 9:16 15초 렌더 큐 (상위 12건 순차)</summary>
+          <div style="overflow:auto;margin-top:8px"><table class="cv2pipe" id="cv2Render"></table></div>
+        </details>
+      </div>
+      <div>
+        <div class="cv2sub">🧩 10가지 앵글 분포 A-01~A-10 <small>건수 · 평균 점수</small></div>
+        <div id="cv2Angles"></div>
+        <div class="cv2sub" style="margin-top:14px">🏆 Winner Replication</div>
+        <div id="cv2Winners"></div>
+        <details style="margin-top:12px">
+          <summary class="small muted" style="cursor:pointer;font-weight:800">🏭 파이프라인 10단계 · 에코 1~10호 역할 매핑</summary>
+          <div style="overflow:auto;margin-top:8px"><table class="cv2pipe" id="cv2Pipe"></table></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- ③ 10개 부서 오피스 보드 -->
   <section class="panel">
     <h2>🏢 10개 무인수익센터 — AI 직원(🌊 에코 1~10호) 출근·가동 현황 <small id="fleetLine">—</small></h2>
@@ -243,7 +291,7 @@ button{font-family:inherit}
   var BASE = ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/+$/, "");
   var K_TOK = "cpt.adm.tok.v1";
   var K_TOK_LS = "cpt.admin.token";
-  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, selId: null, selCenter: null, busy: false, timer: null, lastAt: "" };
+  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, cv2: null, cv2Ts: 0, selId: null, selCenter: null, busy: false, timer: null, lastAt: "" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -400,6 +448,116 @@ button{font-family:inherit}
         (c.remain == null ? "—" : fmt(c.remain)) + "</td><td>" + esc(authTxt) + "</td><td>" + esc(c.state || "") + "</td></tr>";
     }).join("");
     $("mxChannelTable").innerHTML = "<thead><tr><th>에코</th><th>채널</th><th>오늘</th><th>상한</th><th>남음</th><th>연결</th><th>상태</th></tr></thead><tbody>" + rows + "</tbody>";
+  }
+
+  /* ── 렌더: 🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널 ────────────── */
+  var CV2_URLS = ["https://raw.githubusercontent.com/wewinjps/nighthawk-command/main/data/coupang-v2-board.json", "https://wewinjps.github.io/nighthawk-command/data/coupang-v2-board.json", "data/coupang-v2-board.json"];
+  function loadCoupangV2(force) {
+    if (!force && state.cv2Ts && (Date.now() - state.cv2Ts) < 60000) return Promise.resolve(null);
+    function grab(u) {
+      var url = u + (u.indexOf("http") === 0 ? "?t=" : "?v=") + Date.now();
+      return fetch(url, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).catch(function () { return null; });
+    }
+    return Promise.all(CV2_URLS.map(grab)).then(function (list) {
+      var best = null, bestTs = -1;
+      list.forEach(function (j) {
+        if (!j || !j.kpi) return;
+        var t = Date.parse(j.generated_at || "") || 0;
+        if (t > bestTs) { best = j; bestTs = t; }
+      });
+      if (best) { state.cv2 = best; state.cv2Ts = Date.now(); renderCoupangV2(); }
+      else if (!state.cv2) { $("cv2Line").textContent = "보드 대기 중 — 다음 회차에 갱신"; }
+    });
+  }
+  function renderCoupangV2() {
+    var b = state.cv2;
+    if (!b) return;
+    var k = b.kpi || {}, qa = b.qa || {}, w = b.winners || {};
+    var gen = String(b.generated_at || "").replace("T", " ").slice(5, 16);
+    $("cv2Line").textContent = "실측 " + gen + " · 상품 " + fmt(b.product_count || 0) + "종 × 10앵글 · QA " +
+      fmt(k.passed_qa) + "/" + fmt(k.generated_contents) + " · 중복 플래그 " + fmt(k.dup_flagged) +
+      " · 최대 유사도 " + esc(qa.max_similarity == null ? "—" : qa.max_similarity) + " · 렌더 큐 " + fmt(k.render_queued);
+    $("cv2Sort").textContent = b.sort_mode === "actual_sales_popularity"
+      ? ("정렬: 실판매 인기순(실측) — " + (b.sort_basis || ""))
+      : ("정렬: 초기 추정 인기순(추정치) — " + (b.sort_basis || ""));
+
+    var steps = [
+      ["생성 원본", k.generated_contents, "18종 × 10앵글 원본", "info"],
+      ["검수 통과", k.passed_qa, "고지·금지어·중복", "ok"],
+      ["실발행", k.published_live, "실제 게시만", "mut"],
+      ["허브/링크 클릭", Number(k.link_clicks || 0) + Number(k.hub_visits || 0), "허브 방문·링크 클릭", "a"],
+      ["쿠팡 클릭", k.coupang_clicks, "제휴 링크 이동", "info"],
+      ["주문", k.orders, "실제 주문만", "warn"],
+      ["실제 커미션(원)", won(k.commission_krw), "실측 누적", "pink"]
+    ];
+    $("cv2Funnel").innerHTML = steps.map(function (s) {
+      var v = (typeof s[1] === "number") ? fmt(s[1]) : (s[1] == null ? "—" : String(s[1]));
+      return '<div class="st ' + s[3] + '"><em>' + esc(s[0]) + '</em><b>' + esc(v) + '</b><small>' + esc(s[2]) + '</small></div>';
+    }).join("");
+
+    var tops = b.top_products || [];
+    $("cv2Top").innerHTML = tops.slice(0, 10).map(function (p, i) {
+      var sc = Number(p.revenue_score || 0);
+      var pct = Math.max(2, Math.min(100, sc));
+      return '<div class="cv2row">' +
+        '<div class="rk">' + esc(p.popularity_rank || p.rank || (i + 1)) + '</div>' +
+        '<div style="min-width:0">' +
+          '<div class="tt" title="' + esc(p.title) + '">' + esc((p.code || "") + " · " + p.title) + '</div>' +
+          '<div class="mt">' + esc(p.category_label || "") + " · " + esc(p.unit || "") + " · " + esc(p.discount_pct) + "% 할인" +
+            (p.render_queued ? (" · 🎬 렌더큐 " + fmt(p.render_queued)) : "") +
+            (Number(p.commission_krw || 0) > 0 ? (" · 💰 " + won(p.commission_krw)) : "") + '</div>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>' +
+        '<div class="sc">' + esc(sc.toFixed(1)) + '<small>RS</small></div>' +
+      '</div>';
+    }).join("") || '<div class="muted small" style="padding:10px">상품 점수 데이터가 없습니다.</div>';
+
+    var angs = b.angle_summary || [];
+    var maxN = 1;
+    angs.forEach(function (a) { if (Number(a.count || 0) > maxN) maxN = Number(a.count); });
+    $("cv2Angles").innerHTML = angs.map(function (a) {
+      var pct = Math.max(3, Math.round(100 * Number(a.count || 0) / maxN));
+      return '<div class="cv2ang">' +
+        '<span class="nm" title="' + esc(a.angle_name) + '">' + esc(a.angle + " " + a.angle_name) + '</span>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="ct">' + fmt(a.count) + '건</span>' +
+        '<span class="ct">' + esc(Number(a.avg_revenue_score || 0).toFixed(0)) + '점</span>' +
+      '</div>';
+    }).join("") || '<div class="muted small">앵글 데이터가 없습니다.</div>';
+
+    if (w.status === "cold_start") {
+      $("cv2Winners").innerHTML = '<div class="cv2box"><span class="chip warn">🧊 cold_start</span> <b>' +
+        '실제 주문·커미션 데이터 축적 대기</b><div class="muted small" style="margin-top:6px">' +
+        esc(w.notice || "") + ' — 추정치로 승자를 만들지 않습니다. 쿠팡파트너스 실적 CSV/JSON 을 ' +
+        '<code>--import-report</code> 로 넣으면 즉시 앵글·플랫폼별 승자가 나옵니다.</div></div>';
+    } else {
+      var wl = (w.winner_angles || []).slice(0, 3).map(function (x) {
+        return '<span class="chip gold" style="margin:2px 4px 2px 0">' + esc(x.angle + " " + (x.angle_name || "")) +
+          " · " + won(x.commission_krw) + '</span>';
+      }).join("");
+      var rc = (w.replication_queue || []).length;
+      $("cv2Winners").innerHTML = '<div class="cv2box"><span class="chip ok">' + esc(w.status || "") + '</span> ' +
+        (wl || '<span class="muted small">승자 앵글 집계 중</span>') +
+        '<div class="muted small" style="margin-top:6px">' + esc(w.notice || "") +
+        " · 증폭 큐 " + fmt(rc) + '건</div></div>';
+    }
+
+    var rq = b.render_queue || [];
+    $("cv2Render").innerHTML = "<thead><tr><th>#</th><th>content_id</th><th>상품</th><th>앵글</th><th>플랫폼</th><th>훅</th></tr></thead><tbody>" +
+      (rq.map(function (r) {
+        return "<tr><td>" + esc(r.rank) + "</td><td>" + esc(r.content_id) + "</td><td>" + esc(r.product_title) + "</td><td>" + esc(r.angle + " " + r.angle_name) +
+          "</td><td>" + esc(r.platform) + "</td><td>" + esc(r.hook) + "</td></tr>";
+      }).join("") || '<tr><td colspan="6" class="muted">렌더 큐 없음</td></tr>') + "</tbody>";
+
+    var pipe = b.pipeline_10_steps || [];
+    $("cv2Pipe").innerHTML = "<thead><tr><th>단계</th><th>역할</th><th>담당 에코</th><th>내용</th></tr></thead><tbody>" +
+      (pipe.map(function (s) {
+        return "<tr><td class=\"st\">" + esc(s.step) + "</td><td class=\"st\">" + esc(s.stage) + "</td><td>" + esc((s.eco_name || "") + (s.center ? " · " + s.center : "")) +
+          "</td><td>" + esc(s.what || "") + "</td></tr>";
+      }).join("") || '<tr><td colspan="4" class="muted">파이프라인 데이터 없음</td></tr>') + "</tbody>";
   }
 
   /* ── 렌더: 루프 + KPI ─────────────────────────────────────────── */
@@ -662,6 +820,7 @@ button{font-family:inherit}
 
   function refresh(force) {
     loadBoard(force);
+    loadCoupangV2(force);
     var jobs = [api("/api/aurora/centers/public"), api("/api/aurora/echo-fleet" + (force ? "?force=1" : ""))];
     var hadTok = !!state.token;
     if (hadTok) jobs.push(api("/api/aurora/centers"));
