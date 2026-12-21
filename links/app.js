@@ -172,7 +172,7 @@
       : '<div class="thumb noimg" aria-hidden="true">' + esc(c.emoji) + '</div>';
     var pct = it.discount_pct ? '<span class="off">' + esc(it.discount_pct) + '%</span>' : '';
     var was = it.original_price ? '<s class="was">' + won(it.original_price) + '</s>' : '';
-    var rankBadge = (state.sort === 'popular' && it.popularity_rank)
+    var rankBadge = (state.sort === 'popular' && it.popularity_rank && !isHit)
       ? '<span class="rank-badge">인기 ' + esc(it.popularity_rank) + '위</span>' : '';
     var cidAttr = state.attr.cid ? ' data-content-id="' + esc(state.attr.cid) + '"' : '';
     var srcAttr = state.attr.src ? ' data-src="' + esc(state.attr.src) + '"' : '';
