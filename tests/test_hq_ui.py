@@ -63,8 +63,8 @@ def main() -> int:
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222c" and ver.get("cache") == "captain-ai-v94", "version.json v=20261222c · cache v94")
-    check('var CACHE = "captain-ai-v94"' in sw and '"hq.html"' in sw, "sw.js CACHE v94 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222d" and ver.get("cache") == "captain-ai-v95", "version.json v=20261222d · cache v95")
+    check('var CACHE = "captain-ai-v95"' in sw and '"hq.html"' in sw, "sw.js CACHE v95 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
 
     print("\n[5] 🏭 에코 1~10호 24시간 무유휴 풀가동 매트릭스")
@@ -81,6 +81,9 @@ def main() -> int:
         check(all(e.get("active_mode") in ("primary", "secondary_spillover") for e in bd.get("echoes") or []),
               "보드 active_mode 유효")
         check(len(bd.get("external_channels") or []) >= 20, "보드 채널별 실측 행 존재")
+        check((bd.get("summary") or {}).get("assignment_ok") is True
+              and (bd.get("summary") or {}).get("channels_duplicated") == 0, "보드 채널 1:1 분담(중복 0)")
+        check("live_remaining_channels" in (bd.get("echoes") or [{}])[0], "남은 LIVE 여력 채널 포함")
     except Exception as exc:                                  # noqa: BLE001
         check(False, "보드 JSON 파싱: " + str(exc)[:60])
 

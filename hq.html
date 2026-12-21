@@ -358,9 +358,10 @@ button{font-family:inherit}
     var gen = String(b.generated_at || "").replace("T", " ").slice(5, 16);
     $("mxLine").textContent = "실측 " + gen + " · 오늘 실발행 " + fmt(s.today_published) + "/" + fmt(s.today_safe_cap) +
       (s.today_cap_pct == null ? "" : " (" + s.today_cap_pct + "%)") +
+      " · 남은 상한 " + fmt(s.today_remaining == null ? 0 : s.today_remaining) + " (LIVE 여력 " + fmt(s.today_live_remaining == null ? 0 : s.today_live_remaining) + ")" +
       " · 누적 고유발행 " + fmt(s.total_published_unique) + " · 주임무 " + fmt(s.primary_mode) +
       " · 부가임무 자동전환 " + fmt(s.spillover_mode) +
-      " · 채널 자동LIVE " + fmt(s.external_channels_live) + "/" + fmt(s.external_channels_total);
+      " · 채널 1:1 분담 " + fmt(s.external_channels_total) + "곳(중복 " + fmt(s.channels_duplicated == null ? 0 : s.channels_duplicated) + ") · 자동LIVE " + fmt(s.external_channels_live) + "/" + fmt(s.external_channels_total);
     var html = (b.echoes || []).map(function (e) {
       var primary = e.active_mode === "primary";
       var pct = e.cap_used_pct == null ? 2 : Math.max(2, Math.min(100, Number(e.cap_used_pct)));
@@ -369,6 +370,9 @@ button{font-family:inherit}
           esc(c.label) + " " + fmt(c.used) + "/" + capTxt(c.cap) + "</span>";
       }).join("");
       var sec1 = (e.secondary_missions || [])[0] || {};
+      var rem = (e.live_remaining_channels || []).map(function (c) {
+        return '<span class="ch on">' + esc(c.label) + " +" + fmt(c.remain) + "</span>";
+      }).join("");
       return '<div class="mx">' +
         '<div class="mh"><b>🌊 ' + esc(e.echo_no) + '호</b><span class="cen">' + esc(e.center_name || "") + " · " + esc(e.assigned_app || "") + '</span>' +
         '<span class="chip ' + (e.auth_status === "live" ? "ok" : (e.auth_status === "mixed" ? "info" : "warn")) + '" style="margin-left:auto">' + esc(e.auth_label || "") + "</span></div>" +
@@ -378,6 +382,7 @@ button{font-family:inherit}
         '<div class="stat"><small>누적 ' + (e.total_published == null ? "—" : fmt(e.total_published)) + " · " + esc(e.total_label || "") + "</small></div>" +
         '<div><span class="chip ' + (primary ? "modePrimary" : "modeSpill") + '">' + (primary ? "🟢 주임무 가동 중" : "🟠 부가임무 자동 전환") + "</span></div>" +
         '<div class="now" title="' + esc(e.reason || "") + '">▶ ' + esc(e.active_mission || "") + "</div>" +
+        (rem ? '<div class="chs"><span class="small muted" style="font-weight:800">⬆ 지금 올릴 수 있는 채널</span>' + rem + "</div>" : "") +
         '<div class="chs">' + chs + "</div>" +
         (primary ? "" : '<div class="small muted">전환 사유: ' + esc(e.reason || "") + "</div>") +
         (sec1.mission ? '<div class="small muted">부가 1순위: ' + esc(sec1.mission) + "</div>" : "") +
