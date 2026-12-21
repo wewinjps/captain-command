@@ -26,6 +26,7 @@ body{
   padding-bottom:env(safe-area-inset-bottom);
 }
 button{font:inherit;cursor:pointer}
+[hidden]{display:none !important}
 a{color:inherit}
 .skip{position:absolute;left:-9999px;top:0;background:#fff;padding:8px 12px;z-index:99}
 .skip:focus{left:8px;top:8px;border-radius:8px}
