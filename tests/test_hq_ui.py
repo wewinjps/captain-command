@@ -88,12 +88,17 @@ def main() -> int:
         check(False, "보드 JSON 파싱: " + str(exc)[:60])
 
     print("\n[6] 🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널")
-    for id_ in ("coupangV2Panel", "cv2Line", "cv2Funnel", "cv2Top", "cv2Angles", "cv2Winners", "cv2Render", "cv2Pipe"):
+    for id_ in ("coupangV2Panel", "cv2Line", "cv2Funnel", "cv2Attr", "cv2Top", "cv2Angles", "cv2Winners",
+                "cv2Failure", "cv2Quality", "cv2Render", "cv2Pipe"):
         check(('id="' + id_ + '"') in html, "id=" + id_)
     for label in ("쿠팡 수익공장 V2", "ACTUAL COMMISSION 퍼널", "인기순 TOP 10", "10가지 앵글 분포",
                   "Winner Replication", "실제 주문·커미션 데이터 축적 대기", "coupang-v2-board.json",
                   "wewinjps/nighthawk-command/main/data/coupang-v2-board.json", "실제 커미션(원)",
-                  "실판매 인기순", "초기 추정 인기순", "허브/링크 클릭", "쿠팡 클릭"):
+                  "실판매 인기순", "초기 추정 인기순", "허브/링크 클릭", "쿠팡 클릭",
+                  "Failure Hunter", "Quality Gate", "actual_clicks", "actual_orders",
+                  "actual_commission_krw", "actual_refund_krw", "net_revenue_krw", "expected_revenue_krw",
+                  "HOOK_PROBLEM", "CTA_PRODUCT_PROBLEM", "PRICE_COMPETITIVENESS_PROBLEM", "NO_DATA_YET",
+                  "DISCARD", "REWORK", "PUBLISH_QUEUE", "순수익(커미션−환불)"):
         check(label in html, "V2 라벨 " + label)
     cv2_p = os.path.join(ROOT, "data", "coupang-v2-board.json")
     check(os.path.exists(cv2_p), "data/coupang-v2-board.json 사본 존재")
@@ -108,6 +113,20 @@ def main() -> int:
         check(len(cv2.get("top_products") or []) == 10 and len(cv2.get("angle_summary") or []) == 10,
               "V2 TOP 10 · 앵글 10종")
         check(len(cv2.get("pipeline_10_steps") or []) == 10, "V2 파이프라인 10단계(ECO 1~10)")
+        fhc = (cv2.get("failure_hunter") or {}).get("counts") or {}
+        check(fhc.get("NO_DATA_YET") == 180, "V2 Failure Hunter 초기 NO_DATA_YET 180")
+        qgc = (cv2.get("quality_gate") or {}).get("counts") or {}
+        check(sum(qgc.values()) == 180 and k.get("rework") == qgc.get("REWORK")
+              and k.get("publish_queue") == qgc.get("PUBLISH_QUEUE")
+              and k.get("discarded") == qgc.get("DISCARD") and k.get("winners") == qgc.get("WINNER"),
+              "V2 Quality Gate 상태별 집계(kpi)")
+        ra = cv2.get("revenue_attribution") or {}
+        check(ra.get("actual_clicks") == 0 and ra.get("actual_orders") == 0
+              and ra.get("actual_commission_krw") == 0 and ra.get("actual_refund_krw") == 0
+              and ra.get("net_revenue_krw") == 0 and ra.get("expected_revenue_krw") == 0,
+              "V2 Revenue Attribution 초기 0원")
+        check(k.get("net_revenue_krw") == 0 and k.get("actual_refund_krw") == 0,
+              "V2 kpi net_revenue_krw · actual_refund_krw 0원")
     except Exception as exc:                                  # noqa: BLE001
         check(False, "V2 보드 JSON 파싱: " + str(exc)[:60])
 

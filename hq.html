@@ -175,7 +175,18 @@ button{font-family:inherit}
 .cv2pipe th,.cv2pipe td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .cv2pipe th{color:var(--mut);font-size:10.5px;font-weight:800;white-space:nowrap}
 .cv2pipe td.st{font-weight:800;white-space:nowrap}
-@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
+.cv2attr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.cv2attr>div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:6px 9px;min-width:0}
+.cv2attr em{display:block;font-style:normal;font-size:10px;color:var(--mut);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv2attr b{display:block;font-size:15px;margin-top:2px}
+.cv2attr .hot b{color:var(--gold)}
+.cv2cls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cv2cls.q{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cv2cls>div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0}
+.cv2cls em{display:block;font-style:normal;font-size:9.5px;color:var(--mut);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv2cls b{display:block;font-size:17px;margin-top:2px}
+.cv2cls .w b{color:var(--ok)} .cv2cls .p b{color:var(--warn)} .cv2cls .d b{color:var(--bad)} .cv2cls .n b{color:var(--mut)}
+@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.cv2attr{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
 @media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -233,6 +244,7 @@ button{font-family:inherit}
     <h2>🔥 쿠팡 수익공장 V2 · ACTUAL COMMISSION 퍼널 <small id="cv2Line">불러오는 중…</small></h2>
     <div class="small muted" style="margin:0 0 10px" id="cv2Hint">상품 → 10가지 앵글 콘텐츠 → 검수 → 분산 → 허브 번호검색 → 쿠팡 클릭 → 실제 커미션 → 승자 패턴 복제. <b>주문·커미션은 실제 확인된 값만</b> 표시하며 추정치로 채우지 않습니다. <span id="cv2Sort"></span></div>
     <div class="loop" id="cv2Funnel"></div>
+    <div class="cv2attr" id="cv2Attr"></div>
     <div class="cv2grid">
       <div>
         <div class="cv2sub">📊 인기순 TOP 10 <small>Revenue Score · 초기 추정 인기순 → 실판매 인기순 자동 승격</small></div>
@@ -247,6 +259,10 @@ button{font-family:inherit}
         <div id="cv2Angles"></div>
         <div class="cv2sub" style="margin-top:14px">🏆 Winner Replication</div>
         <div id="cv2Winners"></div>
+        <div class="cv2sub" style="margin-top:14px">🩺 Failure Hunter <small>실패 원인 자동 분류</small></div>
+        <div id="cv2Failure"></div>
+        <div class="cv2sub" style="margin-top:14px">🏅 Quality Gate <small>DISCARD · REWORK · PUBLISH_QUEUE · WINNER</small></div>
+        <div id="cv2Quality"></div>
         <details style="margin-top:12px">
           <summary class="small muted" style="cursor:pointer;font-weight:800">🏭 파이프라인 10단계 · 에코 1~10호 역할 매핑</summary>
           <div style="overflow:auto;margin-top:8px"><table class="cv2pipe" id="cv2Pipe"></table></div>
@@ -496,6 +512,38 @@ button{font-family:inherit}
       var v = (typeof s[1] === "number") ? fmt(s[1]) : (s[1] == null ? "—" : String(s[1]));
       return '<div class="st ' + s[3] + '"><em>' + esc(s[0]) + '</em><b>' + esc(v) + '</b><small>' + esc(s[2]) + '</small></div>';
     }).join("");
+
+    /* Revenue Attribution — 예상(expected)과 분리된 실제(actual) 순수익 (초기 0원 정직 표시) */
+    var ra = b.revenue_attribution || {};
+    var attr = [
+      ["실제 클릭", "actual_clicks", k.actual_clicks, ""],
+      ["실제 주문", "actual_orders", k.actual_orders, ""],
+      ["실제 커미션", "actual_commission_krw", won(k.actual_commission_krw), "hot"],
+      ["환불", "actual_refund_krw", won(k.actual_refund_krw), ""],
+      ["순수익(커미션−환불)", "net_revenue_krw", won(k.net_revenue_krw), "hot"],
+      ["예상(분리·미합산)", "expected_revenue_krw", won(ra.expected_revenue_krw), ""]
+    ];
+    $("cv2Attr").innerHTML = attr.map(function (x) {
+      return '<div class="' + x[3] + '"><em title="' + esc(x[1]) + '">' + esc(x[0]) + '</em><b>' + esc(x[2]) + '</b></div>';
+    }).join("");
+
+    /* Failure Hunter */
+    var fh = b.failure_hunter || {}, fhc = fh.counts || {};
+    var fhDefs = [["HOOK_PROBLEM", "HOOK 훅 교체", "p"], ["CTA_PRODUCT_PROBLEM", "CTA·상품 소구", "p"],
+                  ["PRICE_COMPETITIVENESS_PROBLEM", "가격 경쟁력", "p"], ["WINNER", "WINNER", "w"],
+                  ["NO_DATA_YET", "NO_DATA_YET", "n"]];
+    $("cv2Failure").innerHTML = '<div class="cv2cls">' + fhDefs.map(function (d) {
+      return '<div class="' + d[2] + '" title="' + esc(d[0]) + '"><em>' + esc(d[1]) + '</em><b>' + fmt(fhc[d[0]] || 0) + '</b></div>';
+    }).join("") + '</div><div class="muted small" style="margin-top:6px">' + esc(fh.notice || "") + '</div>';
+
+    /* Quality Gate — 엄격 3단 분류 + 실주문 WINNER */
+    var qg = b.quality_gate || {}, qc = qg.counts || {};
+    var qDefs = [["DISCARD", "DISCARD <70", "d"], ["REWORK", "REWORK 70~85", "p"],
+                 ["PUBLISH_QUEUE", "PUBLISH_QUEUE ≥85", "w"], ["WINNER", "WINNER (주문>0)", "w"]];
+    $("cv2Quality").innerHTML = '<div class="cv2cls q">' + qDefs.map(function (d) {
+      return '<div class="' + d[2] + '" title="' + esc(d[0]) + '"><em>' + esc(d[1]) + '</em><b>' + fmt(qc[d[0]] || 0) + '</b></div>';
+    }).join("") + '</div><div class="muted small" style="margin-top:6px">' + esc(qg.notice || "") +
+      ' · 평균 ' + esc(qg.avg_quality_score == null ? "—" : qg.avg_quality_score) + '점</div>';
 
     var tops = b.top_products || [];
     $("cv2Top").innerHTML = tops.slice(0, 10).map(function (p, i) {
