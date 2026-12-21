@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://wewinjps.github.io/captain-command/hq.html">
 <link rel="icon" href="favicon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://donjul-api.onrender.com; connect-src 'self' https://donjul-api.onrender.com; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://donjul-api.onrender.com; connect-src 'self' https://donjul-api.onrender.com https://wewinjps.github.io; manifest-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
 <style>
 :root{--bg:#070b18;--bg2:#0d1428;--card:#111a33;--card2:#0e172e;--line:rgba(255,255,255,.10);--tx:#e7edfb;--mut:#93a3c4;
   --gold:#f3c05c;--gold2:#d99b2b;--ok:#4ade80;--warn:#fbbf24;--bad:#fb7185;--info:#60a5fa;--a:#a78bfa;--pink:#f472b6}
@@ -135,8 +135,27 @@ button{font-family:inherit}
 .opp{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .opp .t{font-size:12.5px;font-weight:800;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .opp .m{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px;font-weight:700}
-@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
-@media (max-width:720px){.offices{grid-template-columns:1fr}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 🏭 에코 1~10호 · 24시간 무유휴 풀가동 매트릭스 */
+.matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mx{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mx .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mx .mh b{font-size:13.5px;font-weight:900}
+.mx .mh .cen{font-size:11px;color:var(--mut);font-weight:700}
+.mx .pm{font-size:11.5px;color:#d7e2f7;line-height:1.45;min-height:33px}
+.mx .stat{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);font-weight:700}
+.mx .stat b{font-size:19px;color:#fff;letter-spacing:-.3px}
+.mx .stat small{font-size:10.5px}
+.mx .now{font-size:11px;color:#c7d2e8;line-height:1.4;background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:8px;padding:5px 7px}
+.mx .chs{display:flex;flex-wrap:wrap;gap:4px}
+.mx .ch{font-size:10px;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--mut)}
+.mx .ch.on{color:var(--ok);border-color:rgba(74,222,128,.4)} .mx .ch.full{color:var(--warn);border-color:rgba(251,191,36,.4)} .mx .ch.off{opacity:.6}
+.chip.modePrimary{color:var(--ok);border-color:rgba(74,222,128,.4)}
+.chip.modeSpill{color:var(--warn);border-color:rgba(251,191,36,.45)}
+.mxTable{width:100%;border-collapse:collapse;font-size:11.5px}
+.mxTable th,.mxTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}
+.mxTable th{color:var(--mut);font-size:10.5px;font-weight:800}
+@media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
+@media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -177,7 +196,18 @@ button{font-family:inherit}
     <div class="kpis" id="kpiRow"></div>
   </section>
 
-  <!-- ② 10개 부서 오피스 보드 -->
+  <!-- ② 🏭 에코 1~10호 · 24시간 무유휴 풀가동 매트릭스 (주임무 → 부가임무 자동 전환) -->
+  <section class="panel" id="fleetMatrixPanel">
+    <h2>🏭 에코 1~10호 · 24시간 무유휴 풀가동 매트릭스 <small id="mxLine">불러오는 중…</small></h2>
+    <div class="small muted" style="margin:0 0 10px" id="mxHint">주임무를 오늘 안전 상한까지 소진하고, 상한 도달·토큰/로그인/승인 대기면 부가임무로 자동 전환합니다. 수치는 <b>platform-rate-guard 장부 실측</b>과 <b>platform_rate_guard CAPS</b>만 쓰며, 자동 발행이 안 되는 채널은 <b>1클릭 큐·토큰 필요</b>로 정직하게 표시합니다.</div>
+    <div class="matrix" id="matrixGrid"><div class="muted small" style="padding:10px">불러오는 중…</div></div>
+    <details style="margin-top:12px">
+      <summary class="small muted" style="cursor:pointer;font-weight:800">📡 채널별 오늘 실발행 / 안전상한 / 연결 상태 한눈에 보기</summary>
+      <div style="overflow:auto;margin-top:8px"><table class="mxTable" id="mxChannelTable"></table></div>
+    </details>
+  </section>
+
+  <!-- ③ 10개 부서 오피스 보드 -->
   <section class="panel">
     <h2>🏢 10개 무인수익센터 — AI 직원(🌊 에코 1~10호) 출근·가동 현황 <small id="fleetLine">—</small></h2>
     <div class="offices" id="officeGrid"></div>
@@ -213,7 +243,7 @@ button{font-family:inherit}
   var BASE = ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/+$/, "");
   var K_TOK = "cpt.adm.tok.v1";
   var K_TOK_LS = "cpt.admin.token";
-  var state = { token: "", pub: null, adm: null, fleet: null, selId: null, selCenter: null, busy: false, timer: null, lastAt: "" };
+  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, selId: null, selCenter: null, busy: false, timer: null, lastAt: "" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -297,6 +327,69 @@ button{font-family:inherit}
     var hubs = (state.fleet && state.fleet.hubs) || [];
     for (var i = 0; i < hubs.length; i++) if (Number(hubs[i].fleet_no) === Number(no)) return hubs[i];
     return null;
+  }
+
+  /* ── 렌더: 🏭 에코 1~10호 · 24시간 무유휴 풀가동 매트릭스 ───────────── */
+  var BOARD_URLS = ["https://wewinjps.github.io/nighthawk-command/data/fleet-live-board.json", "data/fleet-live-board.json"];
+  function loadBoard(force) {
+    if (!force && state.boardTs && (Date.now() - state.boardTs) < 60000) return Promise.resolve(null);
+    function tryOne(i) {
+      if (i >= BOARD_URLS.length) return Promise.resolve(null);
+      var u = BOARD_URLS[i] + (BOARD_URLS[i].indexOf("http") === 0 ? "?t=" : "?v=") + Date.now();
+      return fetch(u, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).catch(function () { return tryOne(i + 1); });
+    }
+    return tryOne(0).then(function (j) {
+      if (j && j.echoes && j.echoes.length) { state.board = j; state.boardTs = Date.now(); renderMatrix(); }
+    });
+  }
+  function capTxt(v) { return v == null ? "∞" : fmt(v); }
+  function chCls(c) {
+    if (!c || c.auth !== "live") return "off";
+    if (c.cap != null && Number(c.used) >= Number(c.cap)) return "full";
+    return "on";
+  }
+  function renderMatrix() {
+    var b = state.board;
+    if (!b) return;
+    var s = b.summary || {};
+    var gen = String(b.generated_at || "").replace("T", " ").slice(5, 16);
+    $("mxLine").textContent = "실측 " + gen + " · 오늘 실발행 " + fmt(s.today_published) + "/" + fmt(s.today_safe_cap) +
+      (s.today_cap_pct == null ? "" : " (" + s.today_cap_pct + "%)") +
+      " · 누적 고유발행 " + fmt(s.total_published_unique) + " · 주임무 " + fmt(s.primary_mode) +
+      " · 부가임무 자동전환 " + fmt(s.spillover_mode) +
+      " · 채널 자동LIVE " + fmt(s.external_channels_live) + "/" + fmt(s.external_channels_total);
+    var html = (b.echoes || []).map(function (e) {
+      var primary = e.active_mode === "primary";
+      var pct = e.cap_used_pct == null ? 2 : Math.max(2, Math.min(100, Number(e.cap_used_pct)));
+      var chs = (e.channels_measured || []).map(function (c) {
+        return '<span class="ch ' + chCls(c) + '" title="' + esc((c.auth_why || "") + " · " + (c.state || "")) + '">' +
+          esc(c.label) + " " + fmt(c.used) + "/" + capTxt(c.cap) + "</span>";
+      }).join("");
+      var sec1 = (e.secondary_missions || [])[0] || {};
+      return '<div class="mx">' +
+        '<div class="mh"><b>🌊 ' + esc(e.echo_no) + '호</b><span class="cen">' + esc(e.center_name || "") + " · " + esc(e.assigned_app || "") + '</span>' +
+        '<span class="chip ' + (e.auth_status === "live" ? "ok" : (e.auth_status === "mixed" ? "info" : "warn")) + '" style="margin-left:auto">' + esc(e.auth_label || "") + "</span></div>" +
+        '<div class="pm">' + esc(e.primary_short || e.primary_mission || "") + "</div>" +
+        '<div class="stat"><b>' + fmt(e.today_published) + "</b>/" + (e.daily_safe_cap == null ? "∞" : fmt(e.daily_safe_cap)) + " <small>오늘 실발행 / 안전상한</small></div>" +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="stat"><small>누적 ' + (e.total_published == null ? "—" : fmt(e.total_published)) + " · " + esc(e.total_label || "") + "</small></div>" +
+        '<div><span class="chip ' + (primary ? "modePrimary" : "modeSpill") + '">' + (primary ? "🟢 주임무 가동 중" : "🟠 부가임무 자동 전환") + "</span></div>" +
+        '<div class="now" title="' + esc(e.reason || "") + '">▶ ' + esc(e.active_mission || "") + "</div>" +
+        '<div class="chs">' + chs + "</div>" +
+        (primary ? "" : '<div class="small muted">전환 사유: ' + esc(e.reason || "") + "</div>") +
+        (sec1.mission ? '<div class="small muted">부가 1순위: ' + esc(sec1.mission) + "</div>" : "") +
+        "</div>";
+    }).join("");
+    $("matrixGrid").innerHTML = html || '<div class="muted small">보드 데이터가 없습니다.</div>';
+    var rows = (b.external_channels || []).map(function (c) {
+      var authTxt = c.auth === "live" ? "자동 LIVE" : (c.auth === "queue_only" ? "1클릭 큐" : "토큰 필요");
+      return "<tr><td>🌊 " + esc(c.echo_no) + "호</td><td>" + esc(c.label) + "</td><td>" + fmt(c.used) + "</td><td>" + capTxt(c.cap) + "</td><td>" +
+        (c.remain == null ? "—" : fmt(c.remain)) + "</td><td>" + esc(authTxt) + "</td><td>" + esc(c.state || "") + "</td></tr>";
+    }).join("");
+    $("mxChannelTable").innerHTML = "<thead><tr><th>에코</th><th>채널</th><th>오늘</th><th>상한</th><th>남음</th><th>연결</th><th>상태</th></tr></thead><tbody>" + rows + "</tbody>";
   }
 
   /* ── 렌더: 루프 + KPI ─────────────────────────────────────────── */
@@ -558,6 +651,7 @@ button{font-family:inherit}
   }
 
   function refresh(force) {
+    loadBoard(force);
     var jobs = [api("/api/aurora/centers/public"), api("/api/aurora/echo-fleet" + (force ? "?force=1" : ""))];
     var hadTok = !!state.token;
     if (hadTok) jobs.push(api("/api/aurora/centers"));

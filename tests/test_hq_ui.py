@@ -63,9 +63,26 @@ def main() -> int:
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222b" and ver.get("cache") == "captain-ai-v93", "version.json v=20261222b · cache v93")
-    check('var CACHE = "captain-ai-v93"' in sw and '"hq.html"' in sw, "sw.js CACHE v93 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222c" and ver.get("cache") == "captain-ai-v94", "version.json v=20261222c · cache v94")
+    check('var CACHE = "captain-ai-v94"' in sw and '"hq.html"' in sw, "sw.js CACHE v94 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
+
+    print("\n[5] 🏭 에코 1~10호 24시간 무유휴 풀가동 매트릭스")
+    for id_ in ("fleetMatrixPanel", "matrixGrid", "mxLine", "mxChannelTable"):
+        check(('id="' + id_ + '"') in html, "id=" + id_)
+    for label in ("24시간 무유휴 풀가동 매트릭스", "주임무 가동 중", "부가임무 자동 전환", "안전상한",
+                  "fleet-live-board.json", "wewinjps.github.io/nighthawk-command/data/fleet-live-board.json"):
+        check(label in html, "매트릭스 라벨 " + label)
+    board_p = os.path.join(ROOT, "data", "fleet-live-board.json")
+    check(os.path.exists(board_p), "data/fleet-live-board.json 사본 존재")
+    try:
+        bd = json.load(open(board_p, encoding="utf-8"))
+        check(len(bd.get("echoes") or []) == 10, "보드 에코 10대")
+        check(all(e.get("active_mode") in ("primary", "secondary_spillover") for e in bd.get("echoes") or []),
+              "보드 active_mode 유효")
+        check(len(bd.get("external_channels") or []) >= 20, "보드 채널별 실측 행 존재")
+    except Exception as exc:                                  # noqa: BLE001
+        check(False, "보드 JSON 파싱: " + str(exc)[:60])
 
     print("\n" + ("✅ 통과" if not fails else "❌ 실패 %d건: %s" % (len(fails), "; ".join(fails))))
     return 1 if fails else 0
