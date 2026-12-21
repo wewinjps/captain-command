@@ -561,7 +561,7 @@
       '<div id="admDiagBox"></div>' +
       '<div class="adm-diagbox" id="admDiagExportBox" hidden>' +
         '<div class="adm-h">🩺 ChatGPT 진단 리포트 · 폰에 붙여넣기</div>' +
-        '<p class="adm-note">위 버튼을 누르면 서버가 <b>오로라 전체 관제탑 종합 진단 리포트</b>(20개 앱 · 1~6공장 · 무료 Provider 12종 · Router 3.0 · RAM · DB · Queue · Self-Test 8종 · 최근 복구 이력 + 이 화면의 앱/서버 진단)를 만들어 클립보드에 넣습니다. 폰 ChatGPT 에 그대로 붙여넣으면 원인 분석과 <b>최소 수정 패치안</b>을 받습니다. API 키 원문·비밀번호·금고 비밀값·개인정보·고객 대화는 담기지 않습니다.</p>' +
+        '<p class="adm-note">위 버튼을 누르면 서버가 <b>오로라 전체 관제탑 종합 진단 리포트</b>(21개 앱 · 1~7공장 · 무료 Provider 12종 · Router 3.0 · RAM · DB · Queue · Self-Test 8종 · 최근 복구 이력 + 이 화면의 앱/서버 진단)를 만들어 클립보드에 넣습니다. 폰 ChatGPT 에 그대로 붙여넣으면 원인 분석과 <b>최소 수정 패치안</b>을 받습니다. API 키 원문·비밀번호·금고 비밀값·개인정보·고객 대화는 담기지 않습니다.</p>' +
         '<textarea id="admDiagExportText" readonly spellcheck="false" aria-label="ChatGPT 진단 리포트 미리보기" placeholder="리포트를 만들면 여기에 표시됩니다."></textarea>' +
         '<div class="adm-acts">' +
           '<button class="adm-btn ghost" type="button" id="admDiagSelect">전체 선택</button>' +
@@ -1247,7 +1247,7 @@
     var btn = $("admDiagExport");
     if (btn && btn.disabled) return;
     if (btn) { btn.disabled = true; btn.textContent = "🩺 리포트 만드는 중…"; }
-    out("🩺 ChatGPT 수리용 종합 진단 리포트를 만드는 중… (오로라 전체 관제탑 실시간 점검 포함 · 보통 5~20초)\n20개 앱 · 1~6공장 · Provider 12종 · Router·RAM·DB·Self-Test 8종과 서버 상태·모델 리그·최근 실패 단계를 모아 익명화합니다. 키 원문·개인정보는 담기지 않습니다.");
+    out("🩺 ChatGPT 수리용 종합 진단 리포트를 만드는 중… (오로라 전체 관제탑 실시간 점검 포함 · 보통 5~20초)\n21개 앱 · 1~7공장 · Provider 12종 · Router·RAM·DB·Self-Test 8종과 서버 상태·모델 리그·최근 실패 단계를 모아 익명화합니다. 키 원문·개인정보는 담기지 않습니다.");
     var symptom = "";
     try { var pk = $("pkReason"); if (pk && pk.value) symptom = String(pk.value).trim().slice(0, 600); } catch (e) {}
     swCacheName().then(function (sw) {
