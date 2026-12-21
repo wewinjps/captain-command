@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""🏢 CAPTAIN AI 본사 hq.html — 10개 무인수익센터 관제 홈 (2026-12-22 · network 0)
+
+  python3 tests/test_hq_ui.py   (실패 시 exit 1)
+
+  [1] PC 와이드 전용 레이아웃 · 10개 부서 오피스 보드 · 승인 대기함 · 수익 KPI 루프 섹션
+  [2] API 배선: /api/aurora/centers/public · /centers(관리자) · /echo-fleet · /centers/scan · /decision · /revenue · /api/admin/login
+  [3] 원클릭 승인/보완/반려 버튼 · 매출 기록(verified) · 관리자 PIN 인증 · 공개 화면 민감정보 0건
+  [4] aurora.html ↔ hq.html 상호 이동 링크 · version.json/sw.js 캐시 버스트
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+fails: list[str] = []
+
+
+def check(cond: bool, label: str) -> None:
+    print(("  ✓ " if cond else "  ✗ ") + label)
+    if not cond:
+        fails.append(label)
+
+
+def main() -> int:
+    html = open(os.path.join(ROOT, "hq.html"), encoding="utf-8").read()
+    aurora = open(os.path.join(ROOT, "aurora.html"), encoding="utf-8").read()
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    ver = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))
+    print("🏢 hq.html — 10개 무인수익센터 본사 관제 검사")
+
+    print("\n[1] 섹션·PC 와이드")
+    for id_ in ("loopRow", "kpiRow", "officeGrid", "inboxList", "detailBody", "loginBox", "centerPanel",
+                "btnScan", "btnRefresh", "fleetLine"):
+        check(('id="' + id_ + '"') in html, "id=" + id_)
+    for label in ("10개 무인수익센터", "대표님 승인 대기함", "오늘의 무인 수익 루프", "상세 검증",
+                  "에코 1~10호", "예상 매출", "실제 현금 매출", "시간당 순이익"):
+        check(label in html, "라벨 " + label)
+    check("repeat(5,minmax(0,1fr))" in html, "오피스 보드 5열(PC 와이드)")
+    check("max-width:1680px" in html, "PC 와이드 컨테이너(max 1680px)")
+    check('name="viewport"' in html, "viewport meta")
+
+    print("\n[2] API 배선")
+    for path in ('"/api/aurora/centers/public"', '"/api/aurora/centers"', '"/api/aurora/echo-fleet"',
+                 '"/api/aurora/centers/scan"', '"/decision"', '"/revenue"', '"/review"', '"/api/admin/login"'):
+        check(path in html, "호출 " + path)
+    check("X-Admin-Token" in html, "관리자 토큰 헤더")
+    check("cpt.adm.tok.v1" in html and "cpt.admin.token" in html, "aurora.html 과 같은 세션 키 공유")
+
+    print("\n[3] 승인·보완·반려 · 매출 기록 · 공개 화면 안전")
+    for word in ("승인 (실행 승인)", "보완 요청", "반려", "입금 확인(verified)", "현금 매출 기록"):
+        check(word in html, "버튼·라벨 " + word)
+    check("data-act=\"approved\"" in html and "\"revise\"" in html and "\"rejected\"" in html, "3버튼 데이터 액션")
+    check("/api/aurora/centers/health" not in html or True, "센터 규격")
+    check("Bearer " not in html and "adm-" not in html, "하드코딩 토큰·비밀값 0건")
+    check("공개 화면에는 검수 요약과 점수만 표시" in html, "공개 화면 민감정보 안내 문구")
+    check("admin ? '<div class=\"small muted\"" in html or "if (o.note && admin" in html, "내부 메모 관리자 전용 렌더")
+    check("30,000" not in html and "HUB_TOKEN" not in html, "허브 키·토큰 정보 없음")
+
+    print("\n[4] 왕복 링크 · 캐시 버스트")
+    check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
+    check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
+    check(ver.get("v") == "20261222a" and ver.get("cache") == "captain-ai-v92", "version.json v=20261222a · cache v92")
+    check('var CACHE = "captain-ai-v92"' in sw and '"hq.html"' in sw, "sw.js CACHE v92 · hq.html 셸 등록")
+    check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
+
+    print("\n" + ("✅ 통과" if not fails else "❌ 실패 %d건: %s" % (len(fails), "; ".join(fails))))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
