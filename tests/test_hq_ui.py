@@ -63,8 +63,8 @@ def main() -> int:
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222d" and ver.get("cache") == "captain-ai-v95", "version.json v=20261222d · cache v95")
-    check('var CACHE = "captain-ai-v95"' in sw and '"hq.html"' in sw, "sw.js CACHE v95 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222e" and ver.get("cache") == "captain-ai-v96", "version.json v=20261222e · cache v96")
+    check('var CACHE = "captain-ai-v96"' in sw and '"hq.html"' in sw, "sw.js CACHE v96 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
 
     print("\n[5] 🏭 에코 1~10호 24시간 무유휴 풀가동 매트릭스")
