@@ -480,9 +480,8 @@ button{font-family:inherit}
     $("cv2Line").textContent = "실측 " + gen + " · 상품 " + fmt(b.product_count || 0) + "종 × 10앵글 · QA " +
       fmt(k.passed_qa) + "/" + fmt(k.generated_contents) + " · 중복 플래그 " + fmt(k.dup_flagged) +
       " · 최대 유사도 " + esc(qa.max_similarity == null ? "—" : qa.max_similarity) + " · 렌더 큐 " + fmt(k.render_queued);
-    $("cv2Sort").textContent = b.sort_mode === "actual_sales_popularity"
-      ? ("정렬: 실판매 인기순(실측) — " + (b.sort_basis || ""))
-      : ("정렬: 초기 추정 인기순(추정치) — " + (b.sort_basis || ""));
+    $("cv2Sort").textContent = "정렬 기준: " + (b.sort_mode === "actual_sales_popularity"
+      ? "실판매 인기순(실측)" : "초기 추정 인기순(추정치)") + " · " + (b.sort_basis || "");
 
     var steps = [
       ["생성 원본", k.generated_contents, "18종 × 10앵글 원본", "info"],
@@ -531,7 +530,7 @@ button{font-family:inherit}
     if (w.status === "cold_start") {
       $("cv2Winners").innerHTML = '<div class="cv2box"><span class="chip warn">🧊 cold_start</span> <b>' +
         '실제 주문·커미션 데이터 축적 대기</b><div class="muted small" style="margin-top:6px">' +
-        esc(w.notice || "") + ' — 추정치로 승자를 만들지 않습니다. 쿠팡파트너스 실적 CSV/JSON 을 ' +
+        esc(w.notice || "") + ' 쿠팡파트너스 실적 CSV/JSON 을 ' +
         '<code>--import-report</code> 로 넣으면 즉시 앵글·플랫폼별 승자가 나옵니다.</div></div>';
     } else {
       var wl = (w.winner_angles || []).slice(0, 3).map(function (x) {
