@@ -63,8 +63,8 @@ def main() -> int:
     print("\n[4] 왕복 링크 · 캐시 버스트")
     check('href="hq.html"' in aurora, "aurora.html → hq.html 링크")
     check('href="aurora.html"' in html, "hq.html → aurora.html 링크")
-    check(ver.get("v") == "20261222a" and ver.get("cache") == "captain-ai-v92", "version.json v=20261222a · cache v92")
-    check('var CACHE = "captain-ai-v92"' in sw and '"hq.html"' in sw, "sw.js CACHE v92 · hq.html 셸 등록")
+    check(ver.get("v") == "20261222b" and ver.get("cache") == "captain-ai-v93", "version.json v=20261222b · cache v93")
+    check('var CACHE = "captain-ai-v93"' in sw and '"hq.html"' in sw, "sw.js CACHE v93 · hq.html 셸 등록")
     check("hq" in ver and "hq.html" in ver["hq"], "version.json hq 설명")
 
     print("\n" + ("✅ 통과" if not fails else "❌ 실패 %d건: %s" % (len(fails), "; ".join(fails))))

@@ -336,7 +336,7 @@ button{font-family:inherit}
     $("fleetLine").textContent = fl.enabled === false ? "에코 함대 라이브 조회 꺼짐" : (fl.line || "—");
     var html = centers.map(function (c) {
       var st = c.stats || {};
-      var h = hubOf(c.no) || {};
+      var h = hubOf(c.echo_hub || c.no) || {};   // 센터 → 담당 에코 허브(1:1)
       var ok = !!h.ok;
       var pct = h.percent == null ? 0 : Number(h.percent);
       var sel = Number(state.selCenter) === Number(c.no) ? " sel" : "";
@@ -508,7 +508,7 @@ button{font-family:inherit}
     renderOffices();
     var c = centerOf(no);
     if (!c) return;
-    var h = hubOf(no) || {};
+    var h = hubOf(c.echo_hub || no) || {};   // 센터 → 담당 에코 허브(1:1)
     var snap = state.adm || state.pub || {};
     var rows = state.adm ? ((findCenterAdmin(no) || {}).opportunities || []) : (c.opportunities || []);
     $("centerPanel").classList.remove("hidden");
