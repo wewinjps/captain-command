@@ -219,6 +219,23 @@ button{font-family:inherit}
 .cv2cls em{display:block;font-style:normal;font-size:9.5px;color:var(--mut);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv2cls b{display:block;font-size:17px;margin-top:2px}
 .cv2cls .w b{color:var(--ok)} .cv2cls .p b{color:var(--warn)} .cv2cls .d b{color:var(--bad)} .cv2cls .n b{color:var(--mut)}
+/* 💰 Revenue Command — Revenue OS v1.1 최상위 KPI (2026-12-22 · #58805·#58816) */
+.revgrid{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr));gap:9px}
+.revbox{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:13px;padding:11px 12px;min-width:0}
+.revbox em{display:block;font-style:normal;font-size:11px;color:var(--mut);font-weight:800;letter-spacing:.2px}
+.revbox b{display:block;font-size:22px;margin-top:4px;letter-spacing:-.4px;overflow-wrap:anywhere;line-height:1.15}
+.revbox small{display:block;font-size:10.5px;color:var(--mut);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
+.revbox.target b{color:var(--gold)} .revbox.ok b{color:var(--ok)} .revbox.warn b{color:var(--warn)} .revbox.bad b{color:var(--bad)} .revbox.info b{color:var(--info)}
+.revbar{margin-top:8px;height:8px}
+.revchannels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.revch{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+.revch .rh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.revch .rk{font-weight:900;font-size:12px;color:var(--gold)}
+.revch .rn{font-weight:800;font-size:12px;overflow-wrap:anywhere}
+.revch .rm{font-size:10.5px;color:var(--mut);font-weight:700;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+.revch .rm b{color:#dbe4f7}
+@media (max-width:1180px){.revgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.revbox.target{grid-column:span 2}.revchannels{grid-template-columns:1fr}}
+@media (max-width:720px){.revgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.revbox.target,.revbox.kill{grid-column:1/-1}.revbox b{font-size:19px}.revchannels{grid-template-columns:1fr}.revch .rn{font-size:11.5px}}
 @media (max-width:1180px){.offices{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix{grid-template-columns:repeat(3,minmax(0,1fr))}.centerDetail{grid-template-columns:repeat(2,minmax(0,1fr))}.cv2grid{grid-template-columns:1fr}.cv2attr{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{grid-template-columns:repeat(4,minmax(0,1fr))}.loop .st::after{content:""}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.work{grid-template-columns:1fr}}
 @media (max-width:720px){.offices{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.centerDetail{grid-template-columns:1fr}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px 12px 50px}.top h1{font-size:19px}.panel{padding:14px 13px}.panel h2{flex-wrap:wrap;line-height:1.4}.panel h2 small{margin-left:0;flex-basis:100%;font-size:11px}.opp .t{-webkit-line-clamp:3;font-size:14px}.opp .m{font-size:12px}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.crit .cr{flex-wrap:wrap}.crit .cr .nm{min-width:0}.subs{grid-template-columns:repeat(2,minmax(0,1fr))}.item .acts .btn{min-height:44px;font-size:13px;padding:10px 8px}.modal{align-items:flex-end;padding:0}.modal .sheet{max-width:none;max-height:94vh;border-radius:18px 18px 0 0;padding:16px 14px 18px}.modal .mtitle{font-size:17px}.modal .mactbar .macts .btn{min-height:52px}.modal .mactbar{margin:8px -14px -18px;padding:10px 14px 16px}}
 </style>
@@ -262,6 +279,41 @@ button{font-family:inherit}
       <div id="oppModalBody"></div>
     </div>
   </div>
+
+  <!-- ⓪ 💰 Revenue Command — Revenue OS v1.1 최상위 의사결정 레이어 (2026-12-22 · #58805·#58816) -->
+  <section class="panel" id="revenueCommandPanel">
+    <h2>💰 Revenue Command <small id="revAt">불러오는 중…</small></h2>
+    <div class="revgrid">
+      <div class="revbox target">
+        <em>🎯 첫 매출 목표 ₩10,000</em>
+        <b id="revTargetNow">₩0</b>
+        <small id="revTargetSub">달성률 0% · 목표까지 ₩10,000</small>
+        <div class="bar revbar"><i id="revTargetBar" style="width:0%"></i></div>
+      </div>
+      <div class="revbox ok" id="revConfirmedBox">
+        <em>REVENUE_CONFIRMED</em>
+        <b id="revConfirmed">0건</b>
+        <small>실제 입금·정산 증거 확인분만 · <b>현재 실측 0원</b></small>
+      </div>
+      <div class="revbox info">
+        <em>WAITING</em>
+        <b id="revWaiting">0건</b>
+        <small>제출 후 결과·입금 대기 실측 건수</small>
+      </div>
+      <div class="revbox warn">
+        <em>EV 기대합계 · 예상</em>
+        <b id="revEv">₩0</b>
+        <small>예상수익×성공확률−제작비 · <b>실매출 아님</b></small>
+      </div>
+      <div class="revbox ok kill" id="revKillBox">
+        <em>REVENUE KILL SWITCH</em>
+        <b id="revKill">ARMED · 정상</b>
+        <small id="revKillSub">예상손실 초과 · API 비용 · 중복 제출 · 정책 위반 · 계정 위험 · 수익 불일치 시 자동 중지</small>
+      </div>
+    </div>
+    <div class="revchannels" id="revChannels"><div class="muted small">불러오는 중…</div></div>
+    <div class="small muted" id="revHonesty" style="margin-top:8px">실제 입금 확인 전까지 실제 매출은 ₩0으로 고정 표시합니다. EV(기대값)는 예상치이며 실제 매출과 합산하지 않습니다.</div>
+  </section>
 
   <!-- ① 최상위 수익 KPI 보드 · 루프 -->
   <section class="panel" id="loopPanel">
@@ -350,7 +402,7 @@ button{font-family:inherit}
   var BASE = ((C.live && C.live.base) || "https://donjul-api.onrender.com").replace(/\/+$/, "");
   var K_TOK = "cpt.adm.tok.v1";
   var K_TOK_LS = "cpt.admin.token";
-  var state = { token: "", pub: null, adm: null, fleet: null, board: null, boardTs: 0, cv2: null, cv2Ts: 0, selId: null, selCenter: null, modalId: null, pendingAction: null, busy: false, timer: null, lastAt: "" };
+  var state = { token: "", pub: null, adm: null, fleet: null, rev: null, board: null, boardTs: 0, cv2: null, cv2Ts: 0, selId: null, selCenter: null, modalId: null, pendingAction: null, busy: false, timer: null, lastAt: "" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -1062,9 +1114,47 @@ button{font-family:inherit}
     if (li) li.addEventListener("click", openLogin);
   }
 
+  /* ── 💰 Revenue Command (Revenue OS v1.1 · 최상위 의사결정 레이어) ── */
+  function renderRevenue() {
+    var r = state.rev;
+    if (!r || !r.ok) { $("revAt").textContent = "Revenue OS 불러오는 중…"; return; }
+    var k = r.kpi || {}, ft = r.first_target || {}, ks = r.kill_switch || {};
+    var cur = Number(ft.current_krw || k.actual_revenue || 0);
+    var tgt = Number(ft.target_krw || 10000);
+    var pct = Math.max(0, Math.min(100, Number(ft.rate_pct || 0)));
+    $("revAt").textContent = "Revenue OS " + (r.build || "") + " · 저장소 " + (r.storage_mode || "-");
+    $("revTargetNow").textContent = "₩" + fmt(cur);
+    $("revTargetSub").textContent = "달성률 " + pct + "% · 목표 ₩" + fmt(tgt) + (cur >= tgt ? " 달성" : " · 목표까지 ₩" + fmt(Math.max(0, tgt - cur)));
+    $("revTargetBar").style.width = pct + "%";
+    $("revConfirmed").textContent = fmt(k.revenue_confirmed || 0) + "건";
+    $("revWaiting").textContent = fmt(k.waiting || 0) + "건";
+    $("revEv").textContent = "₩" + fmt(k.ev_net_total || 0);
+    var killTrig = !!ks.triggered;
+    $("revKill").textContent = killTrig ? "TRIGGERED" : "ARMED · 정상";
+    $("revKillBox").className = "revbox kill " + (killTrig ? "bad" : "ok");
+    $("revKillSub").textContent = killTrig
+      ? ("자동 중지됨 — " + (ks.code || "") + " " + (ks.reason || "") + " · 사람 승인(override) 전 재개 불가")
+      : "예상손실 초과 · API 비용 · 중복 제출 · 정책 위반 · 계정 위험 · 수익 불일치 시 자동 중지";
+    var chs = r.channels || [];
+    if (!chs.length) { $("revChannels").innerHTML = '<div class="muted small">Phase 1 채널 정보 없음</div>'; return; }
+    $("revChannels").innerHTML = chs.map(function (c) {
+      var rec = c.recommendation || "NOT_STARTED";
+      var recTxt = { AUTO_KILL: "AUTO_KILL 권고", AUTO_SCALE: "AUTO_SCALE 권고", OBSERVING: "관찰 중", REVIEW: "중단 검토", NOT_STARTED: "시작 전" }[rec] || rec;
+      var stCls = (c.status === "PENDING_TOKEN") ? "warn" : (c.status === "CONNECTED" ? "ok" : "info");
+      return '<div class="revch" data-channel="' + esc(c.id) + '">' +
+        '<div class="rh"><span class="rk">' + esc(c.key) + '</span><span class="rn">' + esc(c.name) + '</span>' +
+        chip(c.status === "PENDING_TOKEN" ? "PENDING_TOKEN" : (c.status || "CANDIDATE"), stCls) +
+        chip(recTxt, rec === "AUTO_KILL" ? "bad" : (rec === "AUTO_SCALE" ? "ok" : "mut")) + '</div>' +
+        '<div class="rm">실매출 <b>₩' + fmt(c.actual_revenue || 0) + '</b> · 실비용 <b>₩' + fmt(c.actual_cost || 0) + '</b> · 후보 <b>' + fmt(c.opportunities || 0) + '</b>건' +
+        (c.id === "threads_coupang" && c.status === "PENDING_TOKEN" ? '<br>토큰 연결 전(PENDING_TOKEN) — 게시물→쿠팡 유입→구매 7일 실측' : '') +
+        (c.actual_revenue > 0 ? '' : '<br>실측 매출 0원 · ' + esc(c.desc || '')) + '</div></div>';
+    }).join("");
+  }
+
   /* ── 데이터 로드 ──────────────────────────────────────────── */
   function renderAll() {
     renderAuthBox();
+    renderRevenue();
     renderLoop();
     renderOffices();
     renderInbox();
@@ -1080,24 +1170,23 @@ button{font-family:inherit}
   function refresh(force) {
     loadBoard(force);
     loadCoupangV2(force);
-    var jobs = [api("/api/aurora/centers/public"), api("/api/aurora/echo-fleet" + (force ? "?force=1" : ""))];
+    var jobs = [api("/api/aurora/centers/public"), api("/api/aurora/echo-fleet" + (force ? "?force=1" : "")), api("/api/revenue-os/summary")];
     var hadTok = !!state.token;
     if (hadTok) jobs.push(api("/api/aurora/centers"));
     return Promise.all(jobs).then(function (res) {
       state.pub = res[0] && res[0].ok ? res[0] : state.pub;
       state.fleet = res[1] && res[1].total ? res[1] : state.fleet;
+      state.rev = res[2] && res[2].ok ? res[2] : state.rev;
       if (hadTok) {
-        if (res[2] && res[2].ok) { state.adm = res[2]; }
-        else if (res[2] && res[2].__status === 401) { clearTok(); state.adm = null; toast("세션이 만료됐습니다. 다시 인증해 주세요."); }
+        var admRes = res[3];
+        if (admRes && admRes.ok) { state.adm = admRes; }
+        else if (admRes && admRes.__status === 401) { clearTok(); state.adm = null; toast("세션이 만료됐습니다. 다시 인증해 주세요."); }
       }
       renderAll();
     }).catch(function () {
       $("liveTxt").textContent = "서버 연결 실패";
       $("liveDot").className = "dot down";
-      if (!state.pub && !state.adm) {
-        $("inboxList").innerHTML = '<div class="muted small" style="padding:16px;line-height:1.55">서버에 연결하지 못했습니다. 잠시 후 ↻ 새로고침을 눌러 주세요.</div>';
-      }
-    });
+      var ra = $("revAt"); if (ra) ra.textContent = "Revenue OS 서버 연결 실패 — ↻ 새로고침";
   }
 
   function bind() {
