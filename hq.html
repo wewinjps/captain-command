@@ -1187,6 +1187,10 @@ button{font-family:inherit}
       $("liveTxt").textContent = "서버 연결 실패";
       $("liveDot").className = "dot down";
       var ra = $("revAt"); if (ra) ra.textContent = "Revenue OS 서버 연결 실패 — ↻ 새로고침";
+      if (!state.pub && !state.adm) {
+        $("inboxList").innerHTML = '<div class="muted small" style="padding:16px;line-height:1.55">서버에 연결하지 못했습니다. 잠시 후 ↻ 새로고침을 눌러 주세요.</div>';
+      }
+    });
   }
 
   function bind() {
