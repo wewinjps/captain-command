@@ -537,7 +537,10 @@ button{font-family:inherit}
       " · 남은 상한 " + fmt(s.today_remaining == null ? 0 : s.today_remaining) + " (LIVE 여력 " + fmt(s.today_live_remaining == null ? 0 : s.today_live_remaining) + ")" +
       " · 누적 고유발행 " + fmt(s.total_published_unique) + " · 주임무 " + fmt(s.primary_mode) +
       " · 부가임무 자동전환 " + fmt(s.spillover_mode) +
-      " · 채널 1:1 분담 " + fmt(s.external_channels_total) + "곳(중복 " + fmt(s.channels_duplicated == null ? 0 : s.channels_duplicated) + ") · 자동LIVE " + fmt(s.external_channels_live) + "/" + fmt(s.external_channels_total);
+      " · 채널 1:1 분담 " + fmt(s.external_channels_total) + "곳(중복 " + fmt(s.channels_duplicated == null ? 0 : s.channels_duplicated) + ") · 자동LIVE " + fmt(s.external_channels_live) + "/" + fmt(s.external_channels_total) +
+      " · ⛔ 무유입중단 " + fmt(s.paused_channels == null ? 0 : s.paused_channels) + "곳(0/일) · 실매출 " + fmt(s.net_revenue_krw == null ? 0 : s.net_revenue_krw) + "원 · WINNER " + fmt(s.winner_count == null ? 0 : s.winner_count) +
+      " · 숙성·제목개선 " + fmt((s.optimize_and_continue || 0) + (s.warming_up || 0)) + " · 리라이트 " + fmt(s.rewrite_needed == null ? 0 : s.rewrite_needed) +
+      " · 판매처게이트 " + fmt(s.storefront_categories_passed == null ? 0 : s.storefront_categories_passed) + "/" + fmt((s.storefront_categories_passed || 0) + (s.storefront_categories_paused || 0)) + " 카테고리 통과" + (s.storefront_source_present ? "" : "(실측 대기)");
     var html = (b.echoes || []).map(function (e) {
       var primary = e.active_mode === "primary";
       var pct = e.cap_used_pct == null ? 2 : Math.max(2, Math.min(100, Number(e.cap_used_pct)));
@@ -556,6 +559,7 @@ button{font-family:inherit}
         '<div class="stat"><b>' + fmt(e.today_published) + "</b>/" + (e.daily_safe_cap == null ? "∞" : fmt(e.daily_safe_cap)) + " <small>오늘 실발행 / 안전상한</small></div>" +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="stat"><small>누적 ' + (e.total_published == null ? "—" : fmt(e.total_published)) + " · " + esc(e.total_label || "") + "</small></div>" +
+        (e.gate_code ? '<div class="small muted" title="' + esc(e.blocker || "") + '">⛔ 판매처 게이트 ' + esc(e.gate_code) + " — " + esc(String(e.blocker || "").slice(0, 80)) + '</div>' : "") +
         '<div><span class="chip ' + (primary ? "modePrimary" : "modeSpill") + '">' + (primary ? "🟢 주임무 가동 중" : "🟠 부가임무 자동 전환") + "</span></div>" +
         '<div class="now" title="' + esc(e.reason || "") + '">▶ ' + esc(e.active_mission || "") + "</div>" +
         (rem ? '<div class="chs"><span class="small muted" style="font-weight:800">⬆ 지금 올릴 수 있는 채널</span>' + rem + "</div>" : "") +
@@ -566,7 +570,7 @@ button{font-family:inherit}
     }).join("");
     $("matrixGrid").innerHTML = html || '<div class="muted small">보드 데이터가 없습니다.</div>';
     var rows = (b.external_channels || []).map(function (c) {
-      var authTxt = c.auth === "live" ? "자동 LIVE" : (c.auth === "queue_only" ? "1클릭 큐" : "토큰 필요");
+      var authTxt = c.paused ? "중단(0/일)" : (c.auth === "live" ? "자동 LIVE" : (c.auth === "queue_only" ? "1클릭 큐" : "토큰 필요"));
       return "<tr><td>🌊 " + esc(c.echo_no) + "호</td><td>" + esc(c.label) + "</td><td>" + fmt(c.used) + "</td><td>" + capTxt(c.cap) + "</td><td>" +
         (c.remain == null ? "—" : fmt(c.remain)) + "</td><td>" + esc(authTxt) + "</td><td>" + esc(c.state || "") + "</td></tr>";
     }).join("");
