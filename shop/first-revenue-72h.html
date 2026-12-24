@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소상공인·셀러 실전 도구 3종 — POP 제작 · 매장 운영 엑셀 · 상품등록 문구 | MoneyArchiveLab</title>
+<meta name="description" content="매장 사진 1~3장으로 만드는 맞춤 POP, 매출·재고·원가·손익 엑셀 5시트, 상품명·상세설명·키워드 20. 소상공인·셀러를 위한 실전 도구 3종. Ko-fi 결제 · AI 활용 · 인간 검수/편집.">
+<link rel="canonical" href="https://wewinjps.github.io/captain-command/shop/first-revenue-72h.html">
+<meta property="og:title" content="소상공인·셀러 실전 도구 3종 — POP · 매장 운영 엑셀 · 상품등록 문구">
+<meta property="og:description" content="매장 사진 1~3장 → 맞춤 POP · 매출·재고·원가·손익 엑셀 5시트 · 상품명 3안·상세설명·키워드 20">
+<meta property="og:type" content="website">
+<meta name="robots" content="index,follow">
+<style>
+:root{--navy:#0E2B42;--navy2:#123C5A;--blue:#1F6FB2;--soft:#EEF4FA;--line:#D8E3EE;--ink:#16283A;--muted:#5A6B7C;--good:#1B7F4B;--gold:#FFD84D;--orange:#C2410C;--purple:#5B2E91}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.65;word-break:keep-all}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+a{color:var(--blue);text-decoration:none}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 18px}
+.brand{font-weight:900;color:var(--navy);font-size:15px}
+.brand span{color:var(--blue)}
+.navchips{display:flex;gap:6px;flex-wrap:wrap}
+.navchips a{font-size:13px;font-weight:700;color:var(--navy);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+.hero{background:linear-gradient(135deg,#0B2236 0%,#123C5A 55%,#1F6FB2 100%);color:#fff;padding:46px 0 40px}
+.kicker{display:inline-block;background:rgba(255,216,77,.16);color:var(--gold);border:1px solid rgba(255,216,77,.45);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800;letter-spacing:.02em}
+.hero h1{font-size:34px;line-height:1.25;letter-spacing:-.02em;margin:14px 0 10px;font-weight:900}
+.hero h1 em{color:#9CC6E8;font-style:normal}
+.hero p{color:#CFE2F3;font-size:16.5px;max-width:720px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-block;font-weight:900;font-size:16px;padding:13px 20px;border-radius:12px;background:var(--gold);color:#1A1200;border:0;cursor:pointer}
+.btn.sec{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.small{font-size:14px;padding:10px 14px;border-radius:10px}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.orange{background:var(--orange);color:#fff}
+.btn.purple{background:var(--purple);color:#fff}
+.factbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+.factbar div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px}
+.factbar b{display:block;font-size:15px;color:#fff}
+.factbar span{font-size:12.5px;color:#BFD6EA}
+section.prod{padding:44px 0 12px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 11px;color:#fff}
+.tag.o3{background:var(--orange)} .tag.o1{background:var(--navy2)} .tag.o10{background:var(--purple)}
+.prod h2{font-size:27px;line-height:1.28;letter-spacing:-.02em;margin:10px 0 6px;font-weight:900;color:#0B2236}
+.prod .sub{color:var(--muted);font-size:15.5px;max-width:760px}
+.pricepill{display:inline-block;background:var(--gold);color:#1A1200;font-weight:900;font-size:19px;border-radius:10px;padding:5px 13px;margin-right:8px}
+.heroimgs{display:grid;gap:10px;margin:18px 0 6px}
+.heroimgs.three{grid-template-columns:repeat(3,1fr)}
+.heroimgs.two{grid-template-columns:1.25fr 1fr}
+.heroimgs img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#fff}
+.heroimgs figure figcaption{font-size:12px;color:var(--muted);margin-top:4px;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#F8FBFE}
+.box h3{font-size:16px;margin-bottom:6px;color:#0B2236}
+.box ul{margin-left:18px;font-size:14.5px}
+.box li{margin:3px 0}
+ul.clean{list-style:none;margin:0}
+ul.clean li{padding-left:16px;position:relative;font-size:14.5px;margin:4px 0}
+ul.clean li:before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th{background:var(--navy2);color:#fff;text-align:left;padding:8px 9px;font-weight:800}
+td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}
+tr:nth-child(even) td{background:#F8FBFE}
+.steps{counter-reset:s;list-style:none;margin:10px 0}
+.steps li{position:relative;padding-left:34px;margin:7px 0;font-size:14.8px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;text-align:center;line-height:24px;font-size:13px}
+.ctarow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+.note{font-size:12.8px;color:var(--muted);line-height:1.55}
+.leadstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.leadstat div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#F8FBFE}
+.leadstat small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.leadstat b{font-size:17px;color:var(--navy)}
+#faq{padding:40px 0 30px}
+#faq h2{font-size:23px;font-weight:900;margin-bottom:10px}
+.qa{border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:8px 0;background:#fff}
+.qa > b{display:block;margin-bottom:3px}
+.qa p{font-size:14.5px;color:#33475B}
+footer{border-top:1px solid var(--line);padding:22px 0 46px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;flex-direction:column;gap:6px}
+@media(max-width:760px){
+ .hero h1{font-size:26px}.prod h2{font-size:22px}.factbar{grid-template-columns:1fr}
+ .grid2,.grid3,.heroimgs.two{grid-template-columns:1fr}.heroimgs.three{grid-template-columns:1fr 1fr 1fr}
+ .leadstat{grid-template-columns:1fr 1fr}
+ .navchips{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">MoneyArchiveLab <span>· 꿀팁노트</span></div>
+  <nav class="navchips">
+    <a href="#eco03">① POP 제작</a><a href="#eco01">② 매장 운영 엑셀</a><a href="#eco10">③ 상품등록 문구</a><a href="#faq">안내</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">소상공인 · 셀러 실전 도구 3종 · 2026-12-24 오픈</span>
+  <h1>매장 사진 한 장, 엑셀 한 개,<br><em>문장 세 줄</em>로 달라집니다</h1>
+  <p>팔리는 POP · 매출·재고·원가·손익 엑셀 · 상품명·상세설명 문구. 세 가지 모두 <b>AI 활용 · 인간 검수/편집</b>으로 만들고, Ko-fi(PayPal) 결제로 바로 받습니다.</p>
+  <div class="ctas">
+    <a class="btn" href="#eco03">🥇 POP 즉시 제작 보기 ($7~)</a>
+    <a class="btn sec" href="#eco01">🥈 매장 운영팩 ($15)</a>
+    <a class="btn sec" href="#eco10">🥉 상품등록·상세설명 ($7~)</a>
+  </div>
+  <div class="factbar">
+    <div><b>즉시 다운로드</b><span>Ko-fi 결제 완료 후 주문 키트·파일 즉시 제공</span></div>
+    <div><b>48시간 내 초안</b><span>맞춤 제작 상품은 영업일 기준 48시간 안에 초안</span></div>
+    <div><b>0원 결제 확인</b><span>이 페이지에서 결제하지 않습니다 — 결제는 Ko-fi에서만</span></div>
+  </div>
+</div></section>
+
+<!-- ══════════ ECO-03 ══════════ -->
+<section class="prod" id="eco03"><div class="wrap">
+  <span class="tag o3">🥇 ECO-3 · 소상공인·마트 POP 즉시 제작</span>
+  <h2>매장 사진 1~3장만 보내주시면,<br>팔리는 POP으로 만들어 드립니다</h2>
+  <p class="sub">마트·과일가게·정육점·수산·카페·베이커리에서 바로 쓰는 가격표·행사판(POP). 25종 틀에서 매장에 맞게 골라 <b>1200×1600 고해상도 PNG/JPG</b>로 납품합니다.</p>
+
+  <div class="heroimgs three">
+    <figure><img src="img/eco03_sample_01.jpg" alt="오늘 마감할인 POP 샘플 — 딸기 500g 9,900원" loading="lazy"><figcaption>① 오늘 마감할인형</figcaption></figure>
+    <figure><img src="img/eco03_sample_02.jpg" alt="2+1 묶음 특가 POP 샘플 — 계란 15구 5,980원" loading="lazy"><figcaption>② 2+1 묶음 특가형</figcaption></figure>
+    <figure><img src="img/eco03_sample_03.jpg" alt="원산지·신선 강조 POP 샘플 — 사과 1.5kg 8,900원" loading="lazy"><figcaption>③ 원산지·신선 강조형</figcaption></figure>
+  </div>
+  <p class="note">무료 샘플 3종 원본(1200×1600 JPG): <a href="img/eco03_sample_01.jpg" download>① 마감할인</a> · <a href="img/eco03_sample_02.jpg" download>② 2+1 묶음</a> · <a href="img/eco03_sample_03.jpg" download>③ 원산지·신선</a> &nbsp;— 샘플은 가상의 '행복마트' 예시입니다.</p>
+
+  <div class="grid3">
+    <div class="box"><h3>이런 POP을 만들 수 있어요</h3><ul class="clean">
+      <li>오늘 마감할인 · 2+1 묶음 특가</li>
+      <li>원산지·신선 강조 · 주말 전단 메인</li>
+      <li>강렬 타임세일 · 초특가 번개세일 · 대문짝 가격</li>
+      <li>카페·베이커리 · 정육·한우 · 수산·활어 · 흑백 잉크절약형 등 <b>25종</b></li>
+    </ul></div>
+    <div class="box"><h3>보내주실 것 (7가지)</h3><ul class="clean">
+      <li>① 매장 이름 ② 품목명·규격</li>
+      <li>③ 정상가·판매가 (할인율 자동 계산)</li>
+      <li>④ 행사 문구 ⑤ 판매기간</li>
+      <li>⑥ 매장 사진 1~3장 ⑦ 원하는 스타일</li>
+    </ul></div>
+    <div class="box"><h3>납품</h3><ul class="clean">
+      <li>세로 1200×1600px (A4·A3 비율)</li>
+      <li>고해상도 PNG/JPG · 매장 인쇄·게시용</li>
+      <li>48시간 내 초안 · 수정 1회 포함</li>
+      <li>가격·원산지 표기는 <b>매장 확인 내용만</b> 반영</li>
+    </ul></div>
+  </div>
+
+  <h3 style="margin-top:16px;font-size:18px">티어 (미국 달러 기준)</h3>
+  <table>
+    <tr><th>티어</th><th>가격</th><th>내용</th><th>수정</th><th>초안</th></tr>
+    <tr><td><b>STARTER</b></td><td><b>$7</b></td><td>맞춤 POP 1종</td><td>1회</td><td>48시간</td></tr>
+    <tr><td>STANDARD</td><td>$15</td><td>맞춤 POP 3종 (톤 통일)</td><td>2회</td><td>72시간</td></tr>
+    <tr><td>PRO</td><td>$29</td><td>맞춤 POP 5종 + 가로 전단 1종 + 행사 문구 카피 5세트</td><td>3회</td><td>5일</td></tr>
+  </table>
+  <p class="note">$15·$29 티어는 Ko-fi 메시지로 요청하시면 전용 결제로 안내해 드립니다.</p>
+
+  <ol class="steps">
+    <li><b>Ko-fi에서 결제</b> — $7 스타터. 주문 키트(안내 PDF·주문서)가 즉시 열립니다.</li>
+    <li><b>Ko-fi 메시지로 주문서 전달</b> — 위 7가지를 주문서 양식(<a href="downloads/eco03_주문서_양식.txt" download>주문서 받기</a>)에 채워 보내 주세요.</li>
+    <li><b>48시간 내 초안 회신</b> → 수정 1회 → <b>최종 PNG/JPG 납품</b></li>
+  </ol>
+
+  <div class="ctarow">
+    <a class="btn orange" href="https://ko-fi.com/s/aac2496d19?utm_source=captain_shop&amp;utm_medium=hub&amp;utm_campaign=fr72h&amp;utm_content=eco03_landing" target="_blank" rel="noopener">Ko-fi에서 POP 맞춤 제작 시작 ($7) →</a>
+    <a class="btn blue small" href="https://ko-fi.com/moneyarchivelab" target="_blank" rel="noopener">Ko-fi 메시지로 문의</a>
+    <span class="note">결제는 Ko-fi(PayPal)에서 처리됩니다.</span>
+  </div>
+  <p class="note">⚠️ 샘플 3종은 가상의 '행복마트' 예시이며 실제 매장·상품과 무관합니다. 식품 효능·치료 등 표시광고 제한 표현은 넣지 않습니다. 납품 POP은 구매 매장 1곳 인쇄·온라인 게시용(재판매·재배포 금지).</p>
+</div></section>
+
+<!-- ══════════ ECO-01 ══════════ -->
+<section class="prod" id="eco01"><div class="wrap">
+  <span class="tag o1">🥈 ECO-1 · 소상공인 매장 운영팩</span>
+  <h2>매출·재고·원가·손익을<br>엑셀 하나로 끝</h2>
+  <p class="sub">엑셀(.xlsx) 5시트 + 사용설명서 PDF 4쪽 + CSV 샘플 2종. <b>노란색 칸만 입력하면</b> 회색 수식 칸이 자동으로 계산합니다. Excel·Google 스프레드시트·LibreOffice 호환.</p>
+
+  <div class="heroimgs two">
+    <figure><img src="img/eco01_cover.jpg" alt="소상공인 매장 운영팩 표지 — 매출·재고·원가·손익 엑셀 5시트" loading="lazy"></figure>
+    <figure><img src="img/eco01_manual_p1.jpg" alt="사용설명서 1쪽 — 시트 5개 구성" loading="lazy"></figure>
+  </div>
+
+  <div class="grid2">
+    <div class="box"><h3>시트 5개 구성</h3><ul class="clean">
+      <li><b>① 매출관리</b> — 날짜·채널·품목·수량·단가·개당 원가 → 매출액·원가·이익·이익률·채널별 비중 자동</li>
+      <li><b>② 재고관리</b> — 기초·입고·출고 → 현재재고·재고금액 자동, 안전재고 이하면 <b>'재주문'</b> 알림</li>
+      <li><b>③ 원가계산</b> — 메뉴 1개 재료비·포장비·인건비·기타 → 총원가·공헌이익·마진율 (메뉴 3개 예시)</li>
+      <li><b>④ 손익계산</b> — 반품·수수료율·변동비·고정비 → 공헌이익·영업이익·<b>손익분기 매출</b> 자동</li>
+      <li><b>⑤ 사용설명서(대시보드)</b> — 핵심 지표 8개 자동 연결 + 사용법</li>
+    </ul></div>
+    <div class="box"><h3>실제로 열어 검증했습니다</h3><ul class="clean">
+      <li>시트 5개 · 수식 <b>370개</b> · 재계산 검증에서 수식 오류 <b>0건</b></li>
+      <li>예시 데이터(가상의 베이커리 카페 30일)로 대시보드까지 연결 확인</li>
+      <li>사용설명서 PDF 4쪽 (5분 시작 가이드 · 작동 원리 · FAQ)</li>
+      <li>CSV 샘플 2종 동봉: <a href="downloads/eco01_sample_매출관리.csv" download>매출관리 샘플</a> · <a href="downloads/eco01_sample_재고관리.csv" download>재고관리 샘플</a></li>
+    </ul></div>
+  </div>
+
+  <h3 style="margin-top:6px;font-size:18px">예시 숫자 (가상의 동네 베이커리 카페 · 2026년 12월 30일)</h3>
+  <div class="leadstat">
+    <div><small>이번 달 매출 합계</small><b>5,955,000원</b></div>
+    <div><small>이익 (매출−원가)</small><b>4,509,600원</b></div>
+    <div><small>영업이익 (15.5%)</small><b style="color:var(--good)">921,850원</b></div>
+    <div><small>손익분기 매출</small><b>4,596,806원</b></div>
+  </div>
+  <p class="note">※ 위 숫자는 예시 데이터로 실제 파일이 계산한 값입니다. 예시를 지우고 내 매장 숫자로 바꾸면 대시보드와 손익계산이 즉시 따라 바뀝니다. 수익을 보장하는 숫자가 아닙니다.</p>
+
+  <div class="ctarow">
+    <a class="btn blue" href="https://ko-fi.com/s/d07db3ba93?utm_source=captain_shop&amp;utm_medium=hub&amp;utm_campaign=fr72h&amp;utm_content=eco01_landing" target="_blank" rel="noopener">Ko-fi에서 매장 운영팩 받기 ($15) →</a>
+    <span class="pricepill">$15</span><span class="note">결제 즉시 ZIP 다운로드 · 구매자 1인·매장 1곳 라이선스</span>
+  </div>
+  <p class="note">⚠️ 예시 수치는 가상이며 실제 매출·수익을 보장하지 않습니다. 내부 관리용 도구이며 세무·회계 신고용 장부가 아닙니다.</p>
+</div></section>
+
+<!-- ══════════ ECO-10 ══════════ -->
+<section class="prod" id="eco10"><div class="wrap">
+  <span class="tag o10">🥉 ECO-10 · B2B 상품등록·상세설명 제작팩</span>
+  <h2>상품명·상세설명을<br>팔리는 문장으로</h2>
+  <p class="sub">스마트스토어·쿠팡·오픈마켓에 올릴 상품명과 상세설명을, 정보가 다 담기고 읽히는 구조로 정리해 드립니다. <b>상품 1개에 결과물 6종.</b></p>
+
+  <div class="heroimgs two">
+    <figure><img src="img/eco10_cover.jpg" alt="B2B 상품등록·상세설명 제작팩 표지 — BEFORE 캔들 향초 대용량 선물 → AFTER 은은하게 45시간 타는 비건 소이 캔들 200g" loading="lazy"></figure>
+    <figure><img src="img/eco10_portfolio_p2.jpg" alt="포트폴리오 2쪽 — 수제 캔들 BEFORE→AFTER 사례" loading="lazy"></figure>
+  </div>
+
+  <div class="grid2">
+    <div class="box"><h3>상품 1개당 결과물 6종</h3><ul class="clean">
+      <li><b>상품명 3안</b> — 규격·수치·소재·차별점을 앞세운 이름</li>
+      <li><b>상세설명 초안</b> — 후킹 → 스펙 → 사용법 → 주의사항</li>
+      <li><b>핵심 장점 5</b> · <b>구매 포인트 5</b></li>
+      <li><b>검색 키워드 20</b> — 복사해서 바로 입력</li>
+      <li><b>SNS 문구 3</b> — 인스타그램·릴스·스토리용</li>
+    </ul></div>
+    <div class="box"><h3>가상 예시 3종 BEFORE → AFTER</h3><ul class="clean">
+      <li>수제 캔들: "캔들 향초 대용량 선물" → "은은하게 45시간 타는 비건 소이 캔들 200g — 국내 수제 · 선물 포장"</li>
+      <li>텀블러: "보온보냉 잘 되는 텀블러" → "316L · 6시간 보온 · 12시간 보냉 · 누수 방지 뚜껑"</li>
+      <li>감귤청: "감귤청 수제청 1kg" → "제주 감귤청 1kg — 과육 65% · 액상과당 0 · 카페 레시피 카드"</li>
+      <li>포트폴리오 PDF 5쪽 · 주문서 양식: <a href="downloads/eco10_주문서_양식.txt" download>주문서 받기</a></li>
+    </ul></div>
+  </div>
+
+  <h3 style="margin-top:6px;font-size:18px">가격 (미국 달러 기준)</h3>
+  <table>
+    <tr><th>티어</th><th>가격</th><th>내용</th><th>수정</th><th>초안</th></tr>
+    <tr><td><b>STARTER</b></td><td><b>$7</b></td><td>상품 1개 패키지 (결과물 6종)</td><td>1회</td><td>48시간</td></tr>
+    <tr><td>STANDARD</td><td>$29</td><td>상품 5개 패키지 + 톤 통일</td><td>2회</td><td>3일</td></tr>
+    <tr><td>PRO</td><td>$95</td><td>상품 20개 + 카테고리 공통 문구 가이드</td><td>3회</td><td>5일</td></tr>
+  </table>
+
+  <ol class="steps">
+    <li><b>Ko-fi에서 결제</b> — $7 스타터. 주문 키트(포트폴리오 PDF·주문서·체크리스트)가 즉시 열립니다.</li>
+    <li><b>Ko-fi 메시지로 주문서 전달</b> — 상품 정보·사진 2~5장(또는 판매 링크)·강조할 특징 3~5개·주 고객·원하는 톤</li>
+    <li><b>48시간 내 초안 회신</b> → 수정 1회 → <b>최종본(복사용 텍스트 + PDF) 납품</b></li>
+  </ol>
+
+  <div class="ctarow">
+    <a class="btn purple" href="https://ko-fi.com/s/f17970e01f?utm_source=captain_shop&amp;utm_medium=hub&amp;utm_campaign=fr72h&amp;utm_content=eco10_landing" target="_blank" rel="noopener">Ko-fi에서 상품등록 문구 의뢰 ($7) →</a>
+    <a class="btn blue small" href="https://ko-fi.com/moneyarchivelab" target="_blank" rel="noopener">Ko-fi 메시지로 문의</a>
+    <span class="note">결제는 Ko-fi(PayPal)에서 처리됩니다.</span>
+  </div>
+  <p class="note">⚠️ 포트폴리오 3개 사례는 가상의 예시이며 실제 브랜드·상품과 무관합니다. 원재료 비율·인증·수치 등은 판매자가 확인해 주신 내용만 문구에 반영하며, 수익·효과를 보장하는 표현은 넣지 않습니다.</p>
+</div></section>
+
+<!-- ══════════ 안내 ══════════ -->
+<section id="faq"><div class="wrap">
+  <h2>자주 묻는 안내</h2>
+  <div class="qa"><b>결제는 어떻게 하나요?</b><p>모든 상품은 <b>Ko-fi Shop</b>에서 결제합니다(미국 달러 · PayPal). 이 페이지에서 카드 정보를 받지 않습니다. 결제가 끝나면 Ko-fi가 주문 키트 파일을 바로 제공합니다.</p></div>
+  <div class="qa"><b>맞춤 제작은 어떻게 요청하나요?</b><p>결제 후 <b>Ko-fi 메시지</b>(ko-fi.com/moneyarchivelab)로 주문서를 보내주시면 됩니다. 전화·DM·콜드메일로 먼저 연락드리지 않습니다(인바운드 전용).</p></div>
+  <div class="qa"><b>AI가 만든 건가요?</b><p>네. 세 상품 모두 <b>AI 활용 · 인간 검수/편집</b>으로 제작했습니다. 샘플·예시 속 상품 사진과 매장은 가상의 예시입니다.</p></div>
+  <div class="qa"><b>수익이 보장되나요?</b><p>아니요. 어떤 상품도 매출·수익을 보장하지 않습니다. 예시 숫자는 파일이 어떻게 계산되는지 보여주는 가상의 값입니다.</p></div>
+  <div class="qa"><b>환불·라이선스는?</b><p>디지털 상품 특성상 다운로드 후 환불은 어렵고, 파일 오류·손상은 재발급해 드립니다. 맞춤 제작은 착수 전 환불·착수 후 수정으로 대응합니다. 라이선스는 <b>구매자 1인·매장 1곳</b> 사용이며 재판매·재배포는 금지입니다.</p></div>
+  <div class="qa"><b>이 페이지의 링크에 붙은 파라미터는 무엇인가요?</b><p>유입 경로(어디서 들어오셨는지)를 확인하기 위한 UTM 표시입니다. 개인을 식별하는 정보는 수집하지 않습니다.</p></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>MoneyArchiveLab · 꿀팁노트</b> — 소상공인·셀러 실전 도구</div>
+  <div>문의: <a href="https://ko-fi.com/moneyarchivelab" target="_blank" rel="noopener">Ko-fi 메시지</a> · AI 활용 · 인간 검수/편집 제작 · 예시 수치는 가상이며 수익을 보장하지 않습니다.</div>
+  <div>© 2026 MoneyArchiveLab. 가격은 미국 달러(USD) 기준이며 Ko-fi 결제 시점의 환율이 적용됩니다.</div>
+</div></footer>
+</body>
+</html>
